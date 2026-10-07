@@ -1,0 +1,9 @@
+{
+ "note": "md5 of the frozen v0.1 dataset splits and the 55 challenge cases; boundary work must not change them",
+ "md5": {
+  "test.jsonl": "b87178f20371df45940881dcbff00f0c",
+  "train.jsonl": "404ec7930c0041a1a1ab5ca31d2ac1d6",
+  "validation.jsonl": "2b15d46d7c40ba79127cb860a7cb140a",
+  "tests/test_cases.json": "2aa089f8db9a70b392ce15c68657a257"
+ }
+}

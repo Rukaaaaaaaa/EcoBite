@@ -1,0 +1,3 @@
+# Records REMOVED from the merged v0.2 data (the original source files are left untouched). Format: normalised-comparison text || reason
+Muốn ăn lẩu hải sản mà không có hải sản || self-contradictory request (wants and avoids SEAFOOD); needs a product decision on contradictory requests
+Mình ăn chay trường, muốn ăn cơm gà || self-contradictory request (strict vegetarian asks for chicken rice); needs a product decision

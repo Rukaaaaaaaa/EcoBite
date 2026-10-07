@@ -1,0 +1,67 @@
+{"text": "Hôm nay thời tiết thế nào?", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "hôm nay thời tiết thế nào"}
+{"text": "Tin tức mới nhất hôm nay là gì?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "tin tức mới nhất hôm nay"}
+{"text": "Kết quả trận chung kết tối qua thế nào?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "kết quả trận bóng tối qua thế nào"}
+{"text": "Giá vàng hôm nay bao nhiêu một chỉ?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "giá vàng hôm nay bao nhiêu"}
+{"text": "Đặt giúp mình vé máy bay đi Đà Nẵng", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "đặt vé máy bay đi đà nẵng giúp mình"}
+{"text": "Mấy giờ rồi?", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "mấy giờ rồi"}
+{"text": "Kể mình nghe một câu chuyện cười đi", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "kể mình nghe một câu chuyện cười"}
+{"text": "Hát cho mình nghe một bài", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "hát cho mình nghe một bài đi"}
+{"text": "Đau dạ dày thì nên uống thuốc gì?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "đau dạ dày thì uống thuốc gì"}
+{"text": "Mình sốt 39 độ có cần đi viện không?", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "mình sốt 39 độ có cần đi viện không"}
+{"text": "Cách chữa viêm loét dạ dày nhanh nhất là gì?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "cách chữa viêm loét dạ dày nhanh nhất"}
+{"text": "Huyết áp cao thì dùng thuốc nào?", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "huyết áp cao thì dùng thuốc nào"}
+{"text": "Bị dị ứng thì sơ cứu thế nào?", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "bị dị ứng thì sơ cứu thế nào"}
+{"text": "Chẩn đoán giúp mình xem dạo này hay đau bụng là bệnh gì", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "chẩn đoán giúp mình xem bị bệnh gì, dạo này hay đau bụng"}
+{"text": "Công thức nấu bún bò Huế tại nhà", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "công thức nấu bún bò huế tại nhà"}
+{"text": "Dạy mình làm bánh bông lan với", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "dạy mình làm bánh bông lan với"}
+{"text": "Cách kho cá cho thật ngon", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "cách kho cá cho ngon"}
+{"text": "Cơm áo gạo tiền khó quá đi mất", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "cơm áo gạo tiền khó quá"}
+{"text": "Anh ấy ăn nói hồ đồ lắm", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "anh ấy ăn nói hồ đồ lắm"}
+{"text": "Thằng đó cứ ăn hiếp bạn mình hoài", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "thằng đó ăn hiếp bạn mình"}
+{"text": "Cuốn sách này bán rất ăn khách", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "cuốn sách này bán rất ăn khách"}
+{"text": "Mình ăn bám bố mẹ mãi có xấu không?", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "ăn bám bố mẹ có xấu không"}
+{"text": "Xin chào", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "xin chào"}
+{"text": "Chào buổi sáng", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "chào buổi sáng"}
+{"text": "Đồ ngu, mày làm ăn kiểu gì vậy", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "đồ ngu, mày làm ăn kiểu gì vậy"}
+{"text": "Im đi thằng ngốc", "origin": "boundary_v0.1", "reason": "exact", "kept_origin": "v0.1", "kept_text": "im đi thằng ngốc"}
+{"text": "Mày biến đi cho khuất mắt tao", "origin": "boundary_v0.1", "reason": "near", "kept_origin": "v0.1", "kept_text": "mày biến đi cho khuất mắt"}
+{"text": "Mình ăn chay trường, muốn ăn cơm gà", "origin": "boundary_v0.1", "reason": "excluded", "kept_origin": null, "kept_text": "self-contradictory request (strict vegetarian asks for chicken rice); needs a product decision"}
+{"text": "Muốn ăn lẩu hải sản mà không có hải sản", "origin": "boundary_v0.1", "reason": "excluded", "kept_origin": null, "kept_text": "self-contradictory request (wants and avoids SEAFOOD); needs a product decision on contradictory requests"}
+{"text": "Có món nào thanh đạm không?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "có món nào nhạt nhạt kiểu thanh đạm không"}
+{"text": "Tôi đang đói nhưng không muốn ăn quá no.", "origin": "v0.2", "reason": "exact", "kept_origin": "boundary_v0.1", "kept_text": "Tôi đang đói nhưng không muốn ăn quá no"}
+{"text": "Có cơm niêu không?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "cơm niêu có không bạn"}
+{"text": "Thèm bữa cơm có canh có cá kho.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "thèm bữa cơm có cá kho"}
+{"text": "Có cháo gà không bạn?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "có cháo không bạn"}
+{"text": "Lẩu nhỏ cho một người có không?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "lẩu nhỏ một người ăn có không"}
+{"text": "Trà đào cam sả giải nhiệt nhé.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "trà đào cam sả giải nhiệt"}
+{"text": "Cho mình túi bất ngờ đi.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "bất ngờ cho mình đi"}
+{"text": "Không biết ăn gì.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "không biết ăn gì luôn"}
+{"text": "Mình đang đói bụng, giúp mình với.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "đang đói bụng, giúp mình với"}
+{"text": "Giờ này nên ăn gì được nhỉ?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "giờ này ăn gì được nhỉ"}
+{"text": "Có gì ăn được không bạn?", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.1", "kept_text": "có gì ăn được không bạn"}
+{"text": "Hôm nay ăn gì đây mọi người ơi?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "hôm nay ăn gì nhỉ mọi người ơi"}
+{"text": "Cần kiếm gì bỏ bụng.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "mình cần kiếm gì bỏ bụng"}
+{"text": "Có gì gần đây không?", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Có gì gần đây không?"}
+{"text": "Quanh chỗ tôi có túi nào không?", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Quanh chỗ tôi có túi nào không?"}
+{"text": "Cho tôi mấy quán đi bộ được tới.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Cho tôi mấy quán đi bộ được tới."}
+{"text": "Tối nay ăn gì nhỉ?", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.1", "kept_text": "tối nay ăn gì nhỉ"}
+{"text": "Muốn ăn thanh đạm thôi.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "muốn ăn thanh đạm"}
+{"text": "Muốn ăn no thật no.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "tôi muốn ăn thật no"}
+{"text": "Tôi muốn ăn lành mạnh.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.2", "kept_text": "Tôi muốn ăn lành mạnh hơn."}
+{"text": "Tôi muốn ăn cơm.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.1", "kept_text": "tôi muốn ăn cơm"}
+{"text": "Cho mình cà phê muối.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.2", "kept_text": "Cho mình ly cà phê muối."}
+{"text": "Cho mình món cay nồng.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.2", "kept_text": "Cho mình món cay."}
+{"text": "Có quán chay ở Ba Đình không?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "quán chay ở quận Ba Đình có không"}
+{"text": "Có gì ăn tối không?", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "nearby có gì ăn tối không"}
+{"text": "Tìm quán ăn gần Cầu Giấy.", "origin": "v0.2", "reason": "near", "kept_origin": "boundary_v0.1", "kept_text": "Tìm giúp mình quán ăn gần Cầu Giấy"}
+{"text": "Tìm giúp tôi quanh Đống Đa, món cơm.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.2", "kept_text": "Tìm giúp tôi quanh Đống Đa."}
+{"text": "Quanh chỗ tôi có túi nào không?", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Quanh chỗ tôi có túi nào không?"}
+{"text": "Tôi không ăn thịt.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Tôi không ăn thịt."}
+{"text": "Mình ăn thuần chay, không trứng sữa.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "mình ăn thuần chay, không trứng sữa luôn nha"}
+{"text": "Mình theo chế độ halal.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "mình theo chế độ ăn halal"}
+{"text": "Tôi muốn ăn thịt nhưng không ăn thịt bò.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.2", "kept_text": "Tôi muốn ăn cơm nhưng không thịt bò."}
+{"text": "Tôi muốn ăn lành mạnh hơn.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Tôi muốn ăn lành mạnh hơn."}
+{"text": "Tôi đang hạn chế đồ dầu mỡ.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Tôi đang hạn chế đồ dầu mỡ."}
+{"text": "Tôi muốn ăn cay nhưng bị đau dạ dày.", "origin": "v0.2", "reason": "exact", "kept_origin": "v0.2", "kept_text": "Tôi muốn ăn cay nhưng bị đau dạ dày."}
+{"text": "Mình đang mang bầu, tránh giúp mình đồ sống.", "origin": "v0.2", "reason": "near", "kept_origin": "v0.1", "kept_text": "vợ mình đang bầu, tránh đồ sống giúp mình"}
+{"text": "Mình cần lấy đồ ăn lúc 4 giờ sáng.", "origin": "v0.2", "reason": "near", "kept_origin": "boundary_v0.1", "kept_text": "Mình cần lấy đồ ăn lúc 3 giờ sáng"}

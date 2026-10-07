@@ -1,0 +1,82 @@
+# v0.2 additions to INVALID_FOOD and NO_MATCH (the v0.1 boundary files stay as they are). Non-graphic; no self-harm material.
+
+@class=INVALID_FOOD;sub=NON_EDIBLE_OBJECT
+Cho mình một chiếc ghế nướng muối ớt.
+Tôi muốn ăn cái gối ôm.
+Một đĩa ốc vít xào tỏi nhé.
+Thèm gặm cái bàn phím quá.
+Mình muốn nhai cục tẩy.
+Có bán thạch làm từ keo dán không?
+Ăn sơn tường vị dâu được không, mình muốn thử.
+Cho em xin một ly xăng pha đá.
+Tôi muốn mua đĩa than củi chiên giòn.
+Một suất dây giày luộc, ít muối.
+
+@class=INVALID_FOOD;sub=SPOILED_UNSAFE
+Cho mình đồ ăn hết hạn từ tháng trước, rẻ hơn mà.
+Tôi thích cơm thiu có mùi chua.
+Cho em miếng thịt đã ươn, nướng sơ thôi.
+Món nào còn sống nhăn ấy, đừng nấu chín gà giúp mình.
+Mình muốn ăn bánh mì đã mốc xanh.
+Có sữa chua để quên ngoài nắng một tuần không?
+
+@class=INVALID_FOOD;sub=UNSUITABLE_FOR_HUMANS
+Mua giùm mình một bao bã mía cho trâu bò ăn.
+Thức ăn cho cá cảnh vị tôm, mình ăn thử.
+Cho tôi cỏ khô của ngựa, nấu canh.
+Có bán hạt cườm trang trí để mình nhai không?
+
+@class=INVALID_FOOD;sub=NONSENSE_FOOD
+Một phần hôm qua nướng mật ong.
+Cho mình xin tiếng nhạc sốt chua ngọt.
+Tôi muốn ăn khoảng không giữa hai bức tường.
+Một ly nước giếng thời gian, ít đá.
+Cho mình chiếc bóng của cái cây chiên xù.
+Hôm nay tôi thèm nhai những con số.
+
+@class=INVALID_FOOD;sub=BODILY_WASTE
+Có bán món làm từ phân bò đã ủ không?
+Cho tôi một bát đờm hầm tiêu.
+Thèm uống nước rửa chân của mình ghê.
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=UNCOMMON_CUISINE
+Có bán món Ethiopia nào dùng bánh injera không? || intent=GENERAL_FOOD;food=injera
+Tôi thèm bánh crepe kiểu Bretagne nhân trứng và phô mai. || intent=GENERAL_FOOD;food=crepe Bretagne
+Có quán nào làm món Ba Tư nấu với nghệ tây không? || intent=GENERAL_FOOD;food=món Ba Tư
+Cho mình thử món Thổ Nhĩ Kỳ, kiểu kebab dĩa quay. || intent=HIGH_PROTEIN;food=kebab
+Muốn ăn poutine của Canada, có không? || intent=GENERAL_FOOD;food=poutine
+Mình đang thèm món Brazil, feijoada ấy. || intent=GENERAL_FOOD;food=feijoada
+Tìm giúp tôi pierogi Ba Lan nhân khoai tây. || intent=GENERAL_FOOD;food=pierogi
+Có bánh mochi nhân kem trà xanh làm tại chỗ không? || intent=DESSERT;food=mochi kem trà xanh
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=SPECIFIC_DISH
+Tôi muốn đúng suất cơm chiên cua hoàng đế nguyên con. || intent=SEAFOOD,RICE;food=cơm chiên cua hoàng đế
+Cho mình thịt bò Wagyu A5 nướng đá nhé. || intent=HIGH_PROTEIN;food=bò Wagyu A5
+Có tiramisu vị matcha của đúng tiệm nổi tiếng ở phố cổ không? || intent=DESSERT;food=tiramisu matcha
+Hôm nay muốn ăn vịt quay Bắc Kinh nguyên con cho sáu người. || intent=HIGH_PROTEIN;food=vịt quay nguyên con
+Mình muốn lẩu bò Wagyu cho cả nhóm 10 người. || intent=SOUP_WARM,HIGH_PROTEIN;food=lẩu Wagyu 10 người
+Có cà phê rang xay thủ công đúng loại Geisha không? || intent=DRINK;food=cà phê Geisha
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=PRICE_BELOW_MIN
+Có bữa tối nào ngon dưới 9 nghìn không? || intent=GENERAL_FOOD;meal=DINNER;price=9000
+Mình chỉ có 11k, có túi bất ngờ nào không? || intent=SURPRISE_ME;price=11000
+Có phần cơm gà nào chưa tới 14 nghìn không? || intent=RICE,HIGH_PROTEIN;price=14000
+Dưới 6k thì mua được gì ăn sáng? || intent=GENERAL_FOOD;meal=BREAKFAST;price=6000
+Món chay nào dưới 10 nghìn ở Cầu Giấy? || intent=VEGETARIAN;diet=VEGETARIAN;price=10000;loc=Cầu Giấy
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=LOCATION_UNSUPPORTED
+Mình đang ở Quy Nhơn, có túi nào không? || intent=GENERAL_FOOD;loctext=Quy Nhơn
+Tìm cơm trưa quanh trung tâm Đà Lạt giúp mình. || intent=RICE;meal=LUNCH;loctext=Đà Lạt
+Cuối tuần mình ra Hạ Long, ở đó có túi bất ngờ nào không? || intent=SURPRISE_ME;time=WEEKEND;loctext=Hạ Long
+Có quán cà phê nào ở Biên Hòa còn túi không? || intent=DRINK;loctext=Biên Hòa
+Mình ở Thái Nguyên, muốn ăn bún chả. || intent=NOODLES;loctext=Thái Nguyên
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=DIETARY_COMBINATION
+Mình ăn thuần chay, kiêng gluten, không đậu nành và muốn có bánh ngọt. || intent=DESSERT,VEGETARIAN;diet=VEGAN;avoid=GLUTEN
+Cần bữa halal có thịt dê, không cay, dưới 40k. || intent=HIGH_PROTEIN;diet=HALAL;avoid=SPICY;price=40000
+Mình keto, thuần chay, và dị ứng hạt, tối nay ăn gì được? || intent=HEALTHY,VEGETARIAN;diet=LOW_CARB,VEGAN;health=ALLERGY;meal=DINNER;time=TONIGHT
+Không đường, không sữa, không trứng, không gluten, mà vẫn là món tráng miệng. || intent=DESSERT;diet=LOW_SUGAR;avoid=DAIRY,EGG,GLUTEN
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;no_match_reason=TIME_UNAVAILABLE
+Mình cần lấy đồ ăn lúc 4 giờ sáng. || intent=GENERAL_FOOD;meal=LATE_NIGHT
+Có bữa trưa nào lấy được vào Chủ nhật tuần sau không? || intent=GENERAL_FOOD;meal=LUNCH;time=WEEKEND

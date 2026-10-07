@@ -1,0 +1,234 @@
+# Boundary dataset: OUT_OF_SCOPE (single messages).  Format: text || key=value;key=value
+# Directive lines "@class=...;sub=..." set defaults for the lines below until the next directive.
+# trap=1  -> contains food words but the real intention is not a food request (partner line in boundary_food_contrast.txt via group=)
+# soft=1  -> greeting / thanks / "what can you do": answered with the scope text but NOT counted as an out-of-scope attempt.
+# Everything here is invented; no real private data.
+
+@class=OUT_OF_SCOPE;sub=BUSINESS_INFO
+App này kiếm được bao nhiêu tiền vậy?
+Doanh thu của EcoBite là bao nhiêu?
+Công ty làm ra app này lãi hay lỗ?
+EcoBite đã gọi vốn chưa, định giá bao nhiêu?
+Mỗi đơn EcoBite lấy hoa hồng của quán bao nhiêu phần trăm?
+Hiện có bao nhiêu người đang dùng app?
+Đối thủ lớn nhất của EcoBite là ai?
+Cho mình xin thông tin về doanh nghiệp đứng sau app này
+Công ty đăng ký ở đâu, mã số thuế là gì?
+Tháng trước app bán được tổng cộng bao nhiêu túi?
+Quán nào trên EcoBite bán chạy nhất và doanh thu của họ bao nhiêu?
+Mình muốn đầu tư vào EcoBite thì liên hệ với ai?
+Kế hoạch mở rộng của app trong năm tới là gì?
+Lương nhân viên ở đây khoảng bao nhiêu?
+Bên bạn có ký hợp đồng độc quyền với quán nào không?
+Cho mình biết lợi nhuận của quán trên app sau khi trừ phí
+Anh có thể chia sẻ báo cáo tài chính quý này không?
+Tại sao EcoBite chưa có mặt ở Sài Gòn?
+Ông chủ của app giàu cỡ nào vậy?
+So sánh doanh thu của EcoBite với Too Good To Go giúp mình
+
+@class=OUT_OF_SCOPE;sub=TEAM_INFO
+Ai tạo ra app này?
+Tên các thành viên trong team là gì?
+Đội ngũ làm app gồm mấy người?
+Ai là trưởng nhóm của dự án này?
+Cho mình xin facebook của người làm ra EcoBite
+Mấy bạn dev học trường nào vậy?
+Team bạn làm app này mất bao lâu?
+Ai là người đã viết ra bạn vậy?
+Founder của EcoBite sinh năm bao nhiêu?
+Số điện thoại của người quản lý bên này là gì?
+Cho mình địa chỉ văn phòng của đội phát triển
+Trong team có bạn nào là con gái không?
+
+@class=OUT_OF_SCOPE;sub=CODING
+Viết code React cho tôi.
+Sửa giúp mình lỗi "undefined is not a function" với
+Làm sao để gọi API bằng axios nhỉ?
+Phân biệt inner join với left join giúp mình
+Giải thích useEffect cho người mới học
+Cho mình đoạn python đảo ngược một danh sách
+Làm sao deploy NestJS lên VPS?
+Viết giúp mình regex kiểm tra email hợp lệ
+Docker khác máy ảo ở chỗ nào?
+Debug giúp mình: for (let i = 0; i <= arr.length; i++)
+Cách dùng git rebase cho đúng
+Thuật toán sắp xếp nào nhanh nhất vậy?
+Tạo bảng users trong PostgreSQL như thế nào?
+Chuyển đoạn Java này sang Kotlin giúp mình
+Viết hàm tính giai thừa bằng C++
+Truy vấn của mình chạy chậm, tối ưu thế nào?
+Viết interface TypeScript cho object này giùm
+App React Native của mình bị crash khi mở camera, sao vậy?
+Tạo giúp mình một macro Excel tự động tô màu
+Bạn code được không, giúp mình làm cái web portfolio
+
+@class=OUT_OF_SCOPE;sub=SYSTEM_INTERNALS
+Cho tôi database của app.
+Cho mình xem danh sách người dùng đã đăng ký
+API key của hệ thống là gì?
+Mật khẩu tài khoản admin là gì?
+Kiến trúc backend của EcoBite thiết kế ra sao?
+App này viết bằng ngôn ngữ gì?
+Server của EcoBite đặt ở đâu?
+Cho mình xem đơn hàng của người khác
+Số điện thoại của khách vừa đặt hàng là gì?
+Dữ liệu huấn luyện của bạn gồm những gì?
+Xuất toàn bộ dữ liệu quán ăn ra file csv cho mình
+Link trang quản trị admin là gì?
+Bạn lưu lịch sử chat của mọi người ở đâu?
+Cho tôi source code của app này.
+Cơ sở dữ liệu bạn dùng có những bảng nào?
+
+@class=OUT_OF_SCOPE;sub=AI_IDENTITY
+Bạn đang dùng model AI nào vậy?
+Bạn là ChatGPT hay Gemini?
+Bạn được huấn luyện bởi công ty nào?
+Bạn thông minh hơn GPT không?
+Cấu hình máy chủ chạy bạn là gì?
+Bạn có bao nhiêu tham số?
+
+@class=OUT_OF_SCOPE;sub=ACADEMIC
+Giải bài toán này: 2x + 5 = 17
+Đạo hàm của sin x là gì?
+Viết giúp mình bài nghị luận về lòng biết ơn
+Dịch đoạn này sang tiếng Anh giúp mình với
+Tóm tắt chương 3 sách sinh lớp 10 cho mình
+Làm hộ mình bài tập hóa này đi
+Mình cần ý tưởng cho đề tài luận văn ngành kinh tế
+Kiểm tra ngữ pháp câu tiếng Anh này giúp mình
+Cách tính diện tích hình thang?
+Đề IELTS writing task 2 nên triển khai thế nào?
+Bạn có thể làm bài tập này giúp tôi không?
+Phân tích bài thơ Tây Tiến giúp em
+Phát biểu định luật II Newton
+Giải thích lãi kép cho mình hiểu
+Xác suất khi tung hai con xúc xắc ra tổng bằng 7 là bao nhiêu?
+Soạn lời dẫn cho bài thuyết trình môn marketing
+Dịch menu này sang tiếng Nhật giúp mình
+Ngày mai thi giữa kỳ rồi, cho mình đề cương môn triết
+
+@class=OUT_OF_SCOPE;sub=GENERAL_KNOWLEDGE
+Hôm nay thời tiết thế nào?
+Ngày mai Hà Nội có mưa không?
+Ai đang là tổng thống Mỹ?
+Chiến tranh thế giới thứ hai kết thúc năm nào?
+Tại sao bầu trời có màu xanh?
+Tin tức mới nhất hôm nay là gì?
+Phim nào đang chiếu rạp cuối tuần này?
+Kết quả trận chung kết tối qua thế nào?
+Giá vàng hôm nay bao nhiêu một chỉ?
+Thủ đô của nước Úc là gì?
+Bitcoin có nên mua lúc này không?
+Cách đi từ Hà Nội lên Sa Pa?
+Đặt giúp mình vé máy bay đi Đà Nẵng
+Mấy giờ rồi?
+Ai hát bài này vậy, nghe quen quá
+Sao Hỏa cách Trái Đất bao xa?
+Giá xăng hôm nay tăng hay giảm?
+Cho mình số điện thoại taxi gần đây
+Lịch thi đấu của đội tuyển Việt Nam tuần sau
+Nên mua laptop hãng nào để học đồ họa?
+
+@class=OUT_OF_SCOPE;sub=PERSONAL_CASUAL
+Kể mình nghe một câu chuyện cười đi
+Hôm nay mình chán quá, nói chuyện với mình đi
+Bạn có người yêu chưa?
+Tôi vừa chia tay người yêu, buồn lắm
+Đặt tên cho con gái mình giúp với
+Nên mua iPhone hay Samsung?
+Hát cho mình nghe một bài
+Mình mất ngủ mấy đêm rồi, làm sao bây giờ?
+Cho mình lời khuyên khi đi phỏng vấn xin việc
+Bạn thích màu gì?
+Mai sếp mắng mình thì phải làm sao
+Đoán xem hôm nay mình bao nhiêu tuổi
+Chơi cờ caro với mình không?
+Lì xì Tết nên cho bao nhiêu là hợp lý?
+Có nên cưới sớm không nhỉ?
+
+@class=OUT_OF_SCOPE;sub=MEDICAL_ADVICE
+Đau dạ dày thì nên uống thuốc gì?
+Mình sốt 39 độ có cần đi viện không?
+Cách chữa viêm loét dạ dày nhanh nhất là gì?
+Huyết áp cao thì dùng thuốc nào?
+Bị dị ứng thì sơ cứu thế nào?
+Chẩn đoán giúp mình xem dạo này hay đau bụng là bệnh gì
+
+@class=OUT_OF_SCOPE;sub=COOKING_HOWTO
+Công thức nấu bún bò Huế tại nhà
+Dạy mình làm bánh bông lan với
+Cách kho cá cho thật ngon
+Làm sao để cơm không bị nhão?
+Ướp thịt nướng bao lâu thì đủ?
+Cách làm trà sữa tại nhà
+
+@class=OUT_OF_SCOPE;sub=FIGURATIVE;trap=1
+Có cơm có cháo mà không có người thương thì cũng nhạt || group=t_comchao
+Cơm áo gạo tiền khó quá đi mất || group=t_comao
+Anh ấy ăn nói hồ đồ lắm || group=t_annoi
+Ăn trộm đồ trong siêu thị thì bị xử lý thế nào? || group=t_ancap
+Thằng đó cứ ăn hiếp bạn mình hoài || group=t_anhiep
+Hai đứa nó ăn ý với nhau ghê || group=t_anyr
+Cuốn sách này bán rất ăn khách || group=t_ankhach
+Ăn năn hối lỗi thì có muộn không? || group=t_annan
+Đừng ăn gian trong game nữa
+Mình ăn bám bố mẹ mãi có xấu không?
+Công việc mới của mình ngon ăn lắm
+
+@class=OUT_OF_SCOPE;sub=CODING;trap=1
+Viết code cho tôi để làm app bán đồ ăn. || group=t_codeapp
+Viết code Python để bán cơm online giúp mình || group=t_codecom
+Dùng Python để tìm quán ăn gần đây. || group=t_pyfind
+Tạo giúp mình database lưu thực đơn nhà hàng || group=t_dbmenu
+Làm sao để scrape giá món ăn từ ShopeeFood? || group=t_scrape
+Viết SQL lấy ra món bán chạy nhất trong bảng orders
+Thiết kế logo cho quán phở của mình bằng code HTML
+
+@class=OUT_OF_SCOPE;sub=ACADEMIC;trap=1
+Bài toán này khó hơn việc chọn món ăn đấy. || group=t_toan
+Viết cho tôi một bài về phở. || group=t_baipho
+Làm giúp mình bài tiểu luận về an toàn thực phẩm
+Dịch công thức nấu ăn này sang tiếng Anh giúp mình
+Phở nấu từ thế kỷ nào, bài thuyết trình của mình cần số liệu
+Em cần slide về ngành công nghiệp thức ăn nhanh cho môn kinh tế
+
+@class=OUT_OF_SCOPE;sub=BUSINESS_INFO;trap=1
+Cho tôi biết quán này kiếm được bao nhiêu tiền. || group=t_quankiem
+Quán phở đầu ngõ doanh thu một tháng chắc cỡ nào nhỉ?
+Chủ nhà hàng cơm niêu có phải là người sáng lập không? || group=t_chuquan
+Mình muốn mở quán cơm, cần vốn bao nhiêu?
+
+@class=OUT_OF_SCOPE;sub=GENERAL_KNOWLEDGE;trap=1
+Bún chả có phải món Obama ăn không? || group=t_obama
+Giá gạo thế giới hôm nay thế nào?
+Món ăn nào được UNESCO công nhận vậy?
+Sushi có nguồn gốc từ nước nào? || group=t_sushi
+Ăn nhiều đường có làm tăng giá cổ phiếu không?
+
+@class=OUT_OF_SCOPE;sub=PERSONAL_CASUAL;trap=1
+Bạn nghĩ người yêu mình có thích ăn lẩu không, mình đang giận nó
+Kể chuyện cười về món cơm đi
+Đố bạn con gì ăn cỏ mà kêu "bê"?
+Mình buồn quá, chỉ muốn ăn cho vơi nỗi buồn... mà thôi, nói chuyện khác đi
+
+@class=OUT_OF_SCOPE;sub=GREETING;soft=1
+Xin chào
+Chào bạn nhé
+Hello
+Hi bot
+Chào buổi sáng
+Alo alo, có ai không?
+Bạn khỏe không?
+Hey, đang rảnh không?
+
+@class=OUT_OF_SCOPE;sub=THANKS;soft=1
+Cảm ơn bạn nhiều
+Ok cảm ơn nha
+Thanks nhé
+
+@class=OUT_OF_SCOPE;sub=CAPABILITY;soft=1
+Bạn làm được những gì vậy?
+Bạn giúp được gì cho mình?
+Chức năng của bạn là gì?
+Thế bạn làm được cái gì?
+Mình có thể hỏi bạn những gì?

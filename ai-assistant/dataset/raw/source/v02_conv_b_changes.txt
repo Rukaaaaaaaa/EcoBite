@@ -1,0 +1,150 @@
+# v0.2 multi-turn conversations B: the user CHANGES, CANCELS or CORRECTS earlier requirements. The old constraint must not be kept mechanically.
+
+=== v101 | spicy cancelled | tags=change,cancel_food
+Tôi muốn ăn cay. || c=F;u=+intent:SPICY;a=R
+À thôi, hôm nay không ăn cay nữa. || c=F;sub=CORRECTION;u=-intent:SPICY;a=Q:ompl
+Cho mình món gì nhẹ nhẹ. || c=F;sub=FOLLOW_UP;u=+intent:LIGHT_MEAL;a=Q:mpl
+final: intent=LIGHT_MEAL
+
+=== v102 | price changes three times | tags=change,price
+Tìm giúp tôi cơm dưới 50k. || c=F;u=+intent:RICE,price:50000;a=R
+Thôi nâng lên 70k cũng được. || c=F;sub=CORRECTION;u=price:70000;a=R
+Mà thôi, 40k thôi nhé. || c=F;sub=CORRECTION;u=price:40000;a=R
+final: intent=RICE;price=40000
+
+=== v103 | location changes, then flexibility | tags=change,location
+Có bún chả nào ở Cầu Giấy không? || c=F;u=+intent:NOODLES,loc:Cầu Giấy;a=R
+Đổi sang Đống Đa đi. || c=F;sub=CORRECTION;u=loc:Đống Đa;a=R
+Không cần đúng Đống Đa, quanh đó cũng được. || c=F;sub=CORRECTION;u=locflex:true;a=R
+final: intent=NOODLES;loc=Đống Đa;locflex=true
+
+=== v104 | rice swapped for noodles | tags=change,food
+Mình muốn ăn cơm. || c=F;u=+intent:RICE;a=R
+Không, đổi sang bún đi. || c=F;sub=CORRECTION;u=-intent:RICE,+intent:NOODLES;a=R
+Bún bò thì có không? || c=F;sub=FOLLOW_UP;a=R
+final: intent=NOODLES
+
+=== v105 | vegetarian dropped for tonight | tags=change,drop_diet
+Tôi ăn chay. || c=F;u=+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+Tối nay muốn ăn cơm. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+meal:DINNER,time:TONIGHT;a=R
+À hôm nay mình ăn mặn được, không cần chay. || c=F;sub=CORRECTION;u=-intent:VEGETARIAN,-diet:VEGETARIAN;a=R
+final: intent=RICE;meal=DINNER;time=TONIGHT
+
+=== v106 | restrictions added one after another | tags=change,add_diet,avoid
+Cho mình bữa trưa nào. || c=F;u=+meal:LUNCH;a=Q:opl
+Phở nhé. || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+À quên, mình không ăn hành. || c=F;sub=CORRECTION;u=+avoid:ONION_GARLIC;a=R
+Và mình ăn chay nữa. || c=F;sub=CORRECTION;u=+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+final: meal=LUNCH;intent=NOODLES,VEGETARIAN;avoid=ONION_GARLIC;diet=VEGETARIAN
+
+=== v107 | meal slot corrected | tags=change,meal
+Tìm đồ ăn tối cho mình. || c=F;u=+meal:DINNER;a=Q:opl
+À nhầm, mình cần đồ ăn sáng. || c=F;sub=CORRECTION;u=-meal:DINNER,+meal:BREAKFAST;a=Q:opl
+Bánh mì gì đó. || c=F;sub=FOLLOW_UP;u=+intent:BREAD_SNACK;a=R
+final: meal=BREAKFAST;intent=BREAD_SNACK
+
+=== v108 | request given up after no match | tags=change,cancel_request,no_match
+Tôi muốn ăn sushi dưới 80k. || c=F;u=+intent:SEAFOOD,price:80000;a=N
+Không có thì thôi, bỏ yêu cầu này đi. || c=F;sub=CANCEL;u=reset;a=C
+Cho mình món cay dưới 40k. || c=F;sub=FOLLOW_UP;u=+intent:SPICY,price:40000;a=R
+final: intent=SPICY;price=40000
+
+=== v109 | a different recommendation, no spice this time | tags=change,change_recommendation
+Gợi ý món cay đi. || c=F;u=+intent:SPICY;a=R
+Cho mình xem món khác, đừng cay. || c=F;sub=CORRECTION;u=-intent:SPICY,+avoid:SPICY;a=Q:ompl
+Ngọt ngọt thì sao? || c=F;sub=FOLLOW_UP;u=+intent:DESSERT;a=R
+final: avoid=SPICY;intent=DESSERT
+
+=== v110 | too expensive, then another area | tags=change,price,location,reference
+Tìm cơm gà ở Ba Đình. || c=F;u=+intent:RICE,+intent:HIGH_PROTEIN,loc:Ba Đình;a=R
+Giá hơi cao, rẻ hơn được không? || c=F;sub=REFERENCE;u=pprice:cheaper;a=X:rel
+Thôi sang Cầu Giấy xem sao. || c=F;sub=CORRECTION;u=loc:Cầu Giấy;a=R
+final: intent=HIGH_PROTEIN,RICE;loc=Cầu Giấy;pprice=cheaper
+
+=== v111 | price limit removed | tags=change,price
+Món cay dưới 30k. || c=F;u=+intent:SPICY,price:30000;a=R
+Không cần giới hạn giá nữa. || c=F;sub=CORRECTION;u=price:-;a=R
+Ừ, cho mình xem hết. || c=F;sub=FOLLOW_UP;a=R
+final: intent=SPICY
+
+=== v112 | dinner postponed to tomorrow | tags=change,time
+Tối nay mình muốn ăn bún ở Thanh Xuân. || c=F;u=+intent:NOODLES,+meal:DINNER,time:TONIGHT,loc:Thanh Xuân;a=R
+Để mai đi, tối nay mình bận. || c=F;sub=CORRECTION;u=time:TOMORROW;a=R
+Mai có túi không? || c=F;sub=FOLLOW_UP;a=R
+final: intent=NOODLES;meal=DINNER;time=TOMORROW;loc=Thanh Xuân
+
+=== v113 | "I meant NOT spicy" | tags=change,correction,avoid
+Cho mình bún bò cay. || c=F;u=+intent:NOODLES,+intent:SPICY;a=R
+Ý mình là không cay cơ. || c=F;sub=CORRECTION;u=-intent:SPICY,+avoid:SPICY;a=R
+Bún bò nhạt thôi. || c=F;sub=FOLLOW_UP;a=R
+final: intent=NOODLES;avoid=SPICY
+
+=== v114 | a restriction withdrawn | tags=change,avoid,drop_diet
+Món chay nha. || c=F;u=+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+Không hành tỏi. || c=F;sub=FOLLOW_UP;u=+avoid:ONION_GARLIC;a=R
+Thôi hành tỏi cũng được. || c=F;sub=CORRECTION;u=-avoid:ONION_GARLIC;a=R
+final: intent=VEGETARIAN;diet=VEGETARIAN
+
+=== v115 | health improved, request relaxed | tags=change,health
+Mình bị đau bụng nên muốn ăn nhẹ. || c=F;u=+intent:LIGHT_MEAL,+health:STOMACH_SENSITIVITY;a=Q:mpl
+Cho mình món cháo. || c=F;sub=FOLLOW_UP;u=+intent:SOUP_WARM;a=R
+Hết đau rồi, giờ ăn gì cũng được. || c=F;sub=CORRECTION;u=clear:health,clear:intent,+intent:SURPRISE_ME;a=R
+final: intent=SURPRISE_ME
+
+=== v116 | only the price changes inside the same drink | tags=change,price
+Cho mình trà sữa dưới 25k. || c=F;u=+intent:DRINK,price:25000;a=R
+Thôi lấy cà phê, 35k cũng được. || c=F;sub=CORRECTION;u=price:35000;a=R
+Có cà phê muối không? || c=F;sub=FOLLOW_UP;a=R
+final: intent=DRINK;price=35000
+
+=== v117 | the user corrects the place twice | tags=change,location
+Tìm giúp tôi đồ ăn quanh Cầu Giấy. || c=F;u=loc:Cầu Giấy;a=Q:omp
+Nhầm, ý mình là Ba Đình cơ. || c=F;sub=CORRECTION;u=loc:Ba Đình;a=Q:omp
+Ăn cơm trưa. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+meal:LUNCH;a=R
+final: loc=Ba Đình;intent=RICE;meal=LUNCH
+
+=== v118 | from "no spice" to "spicy please" | tags=change,avoid,preference
+Mình không ăn cay. || c=F;u=+avoid:SPICY;a=Q:ompl
+Mà thực ra hôm nay chịu được cay, cho mình món cay đi. || c=F;sub=CORRECTION;u=-avoid:SPICY,+intent:SPICY;a=R
+Cay vừa vừa thôi. || c=F;sub=FOLLOW_UP;a=R
+final: intent=SPICY
+
+=== v119 | six turns of piling up and changing | tags=change,accumulate,multi_constraint
+Mình muốn ăn tối nay. || c=F;u=+meal:DINNER,time:TONIGHT;a=Q:opl
+Cơm nhé. || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+Dưới 50k. || c=F;sub=FOLLOW_UP;u=price:50000;a=R
+Ở Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+Thôi chuyển sang Đống Đa, và tăng lên 70k. || c=F;sub=CORRECTION;u=loc:Đống Đa,price:70000;a=R
+Thêm món canh nữa. || c=F;sub=FOLLOW_UP;u=+intent:SOUP_WARM;a=R
+final: meal=DINNER;time=TONIGHT;intent=RICE,SOUP_WARM;price=70000;loc=Đống Đa
+
+=== v120 | request withdrawn, a new one starts | tags=change,cancel_request
+Tìm giúp mình đồ ăn nhẹ. || c=F;u=+intent:LIGHT_MEAL;a=Q:mpl
+Thôi mình không ăn nữa, để lát nữa. || c=F;sub=CANCEL;u=reset;a=C
+Ok, giờ tìm giúp mình món chay. || c=F;sub=FOLLOW_UP;u=+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+final: intent=VEGETARIAN;diet=VEGETARIAN
+
+=== v121 | price range then a single ceiling | tags=change,price
+Món cay. || c=F;u=+intent:SPICY;a=R
+Khoảng 30-40k. || c=F;sub=FOLLOW_UP;u=minprice:30000,price:40000;a=R
+Không quá 70 nghìn thôi. || c=F;sub=CORRECTION;u=minprice:-,price:70000;a=R
+Miễn dưới 100k là được. || c=F;sub=CORRECTION;u=price:100000;a=R
+final: intent=SPICY;price=100000
+
+=== v122 | switches from nearby to a named district | tags=change,location
+Quanh chỗ tôi có gì ăn không? || c=F;u=nearby:true;a=Q:omp
+Mà thôi, tôi sắp qua Đống Đa, tìm bên đó đi. || c=F;sub=CORRECTION;u=nearby:false,loc:Đống Đa;a=Q:omp
+Đồ ngọt. || c=F;sub=FOLLOW_UP;u=+intent:DESSERT;a=R
+final: loc=Đống Đa;intent=DESSERT
+
+=== v123 | two foods wanted, one dropped | tags=change,food
+Cho mình bún và cơm đều được. || c=F;u=+intent:NOODLES,+intent:RICE;a=R
+Bỏ cơm đi, ăn bún thôi. || c=F;sub=CORRECTION;u=-intent:RICE;a=R
+Ở Thanh Xuân nhé. || c=F;sub=FOLLOW_UP;u=loc:Thanh Xuân;a=R
+final: intent=NOODLES;loc=Thanh Xuân
+
+=== v124 | vegan to vegetarian | tags=change,dietary
+Tôi ăn thuần chay. || c=F;u=+intent:VEGETARIAN,+diet:VEGAN;a=R
+Thực ra mình vẫn ăn trứng sữa được, chỉ không ăn thịt. || c=F;sub=CORRECTION;u=-diet:VEGAN,+diet:VEGETARIAN,+avoid:MEAT;a=R
+Bữa trưa nhé. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH;a=R
+final: intent=VEGETARIAN;diet=VEGETARIAN;avoid=MEAT;meal=LUNCH

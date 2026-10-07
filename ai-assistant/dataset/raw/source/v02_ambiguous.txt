@@ -1,0 +1,126 @@
+# v0.2 AMBIGUOUS / INCOMPLETE food messages. a=Q:letters = the AI should NOT invent a result: it must ask for the missing slots.
+# letters: o = what do you feel like eating, m = which meal, p = price, l = where.  a=R marks the few that are already searchable (boundary of the rule).
+# The expected letters follow common.dialogue_state.next_action; the validator recomputes them from the labels.
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;sub=INCOMPLETE
+
+# ---------- nothing said about food at all
+Ăn gì nhỉ? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Hôm nay đói quá. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Muốn ăn cái gì đó. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Không biết ăn gì. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Cho tôi một cái gì đó. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Đói. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Mình đang đói bụng, giúp mình với. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Giờ này nên ăn gì được nhỉ? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Có gì ăn được không bạn? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Tìm giúp mình đồ ăn. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Gợi ý cho mình đi. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Mình lười nghĩ quá, bạn nghĩ hộ mình món gì đi. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Hôm nay ăn gì đây mọi người ơi? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Tự nhiên thấy bụng réo. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Cần kiếm gì bỏ bụng. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Ăn đi, ăn gì cũng chưa biết. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Muốn đặt đồ ăn mà chưa biết đặt gì. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Mở app lên mà bí ý tưởng quá. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Tư vấn giúp mình bữa nay với. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Thèm gì đó mà không rõ là gì. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Bạn có ý tưởng gì cho bữa nay không? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Làm gì có đồ ăn bây giờ nhỉ? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Mình cần một lựa chọn cho bữa ăn. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Chưa ăn gì từ sáng. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Có món nào hay hay không? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Đói quá, giờ làm sao? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Cho mình xem thử có gì. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Có món nào đang được nhiều người mua không? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Ủa mình nên mua gì ta? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Mua gì ăn giờ nhỉ? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+
+# ---------- "something tasty" (vague quality words instead of a preference)
+Có gì ngon không? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Món nào ngon nhất ở đây vậy? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Cho mình thứ gì ngon ngon một chút. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Có món nào hợp tâm trạng hôm nay không? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Hôm nay muốn ăn gì đó thật đặc biệt. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Ăn gì cho đã miệng nhỉ? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Món nào đỉnh đỉnh ấy. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Có gì hay ho cho bữa nay không? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Đổi vị đi, chán món cũ rồi. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Món gì đang hot nhất? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Cho mình món nào tốt nhất. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Có gì đáng thử không? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Nhờ bạn chọn món nào dễ ăn nhất. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Có đồ ăn nào ổn áp không? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Món nào ăn là ghiền ấy. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+
+# ---------- only a price
+Có gì ăn được dưới 50k không? || st=missing;intent=GENERAL_FOOD;price=50000;a=Q:oml
+Tôi chỉ có 40k. || st=missing;intent=GENERAL_FOOD;price=40000;a=Q:oml
+Không quá 70 nghìn thôi nhé. || st=missing;intent=GENERAL_FOOD;price=70000;a=Q:oml
+Tầm 30-40k thì mua được gì? || st=missing;intent=GENERAL_FOOD;minprice=30000;price=40000;a=Q:oml
+Miễn dưới 100k là được. || st=missing;intent=GENERAL_FOOD;price=100000;a=Q:oml
+Giá sinh viên thôi. || st=missing;intent=GENERAL_FOOD;pprice=cheap;a=Q:oml
+Rẻ một chút. || st=missing;intent=GENERAL_FOOD;pprice=cheap;a=Q:oml
+Mình trả được 60k cho một phần. || st=missing;intent=GENERAL_FOOD;price=60000;a=Q:oml
+Có món nào dưới 25 nghìn không bạn? || st=missing;intent=GENERAL_FOOD;price=25000;a=Q:oml
+Tầm 50 nghìn thôi. || st=missing;intent=GENERAL_FOOD;price=50000;a=Q:oml
+
+# ---------- only a place
+Ở Cầu Giấy có gì? || st=missing;intent=GENERAL_FOOD;loc=Cầu Giấy;locmode=DIRECT;a=Q:omp
+Tìm giúp tôi quanh Đống Đa. || st=missing;intent=GENERAL_FOOD;loc=Đống Đa;locmode=DIRECT;a=Q:omp
+Tôi đang ở Cầu Giấy. || st=missing;intent=GENERAL_FOOD;loc=Cầu Giấy;locmode=SELF;a=Q:omp
+Bên Thanh Xuân có túi nào không? || st=missing;intent=GENERAL_FOOD;loc=Thanh Xuân;locmode=DIRECT;a=Q:omp
+Mình đang đứng ở Ba Đình. || st=missing;intent=GENERAL_FOOD;loc=Ba Đình;locmode=SELF;a=Q:omp
+Không cần đúng Cầu Giấy, quanh đó cũng được. || st=missing;intent=GENERAL_FOOD;loc=Cầu Giấy;locmode=FLEXIBLE;a=Q:omp
+Có gì gần đây không? || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+Quanh chỗ tôi có túi nào không? || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+Cho tôi mấy quán đi bộ được tới. || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+Tìm gần chỗ mình ấy. || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+Gần nhà mình có quán nào đang xả túi không? || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+
+# ---------- only a meal / time
+Tối nay ăn gì nhỉ? || st=missing;intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT;a=Q:opl
+Bữa sáng mai có gì? || st=missing;intent=GENERAL_FOOD;meal=BREAKFAST;time=TOMORROW;a=Q:opl
+Trưa nay ăn gì cho nhanh? || st=missing;intent=GENERAL_FOOD;meal=LUNCH;time=TODAY;a=Q:opl
+Đêm khuya thế này còn gì ăn không? || st=missing;intent=GENERAL_FOOD;meal=LATE_NIGHT;time=NOW;a=Q:opl
+Chiều nay muốn ăn xế. || st=missing;intent=GENERAL_FOOD;meal=SNACK;time=TODAY;a=Q:opl
+Cuối tuần này ăn gì được nhỉ? || st=missing;intent=GENERAL_FOOD;time=WEEKEND;a=Q:ompl
+Mai ăn sáng. || st=missing;intent=GENERAL_FOOD;meal=BREAKFAST;time=TOMORROW;a=Q:opl
+Bữa tối cho hai người. || st=missing;intent=GENERAL_FOOD;meal=DINNER;a=Q:opl
+Tìm đồ ăn trưa cho cả phòng. || st=missing;intent=GENERAL_FOOD;meal=LUNCH;a=Q:opl
+
+# ---------- two slots but still no preference
+Sáng mai, dưới 30k. || st=missing;intent=GENERAL_FOOD;meal=BREAKFAST;time=TOMORROW;price=30000;a=Q:ol
+Bữa trưa ở Đống Đa nhé. || st=missing;intent=GENERAL_FOOD;meal=LUNCH;loc=Đống Đa;locmode=DIRECT;a=Q:op
+Tầm 50k quanh Cầu Giấy. || st=missing;intent=GENERAL_FOOD;price=50000;loc=Cầu Giấy;locmode=DIRECT;a=Q:om
+Tối nay gần đây, rẻ thôi. || st=missing;intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT;pprice=cheap;locmode=NEARBY;a=Q:o
+Ăn tối ở Ba Đình dưới 60k. || st=missing;intent=GENERAL_FOOD;meal=DINNER;loc=Ba Đình;locmode=DIRECT;price=60000;a=Q:o
+
+# ---------- vague modifiers (a style of food but not a dish)
+Tôi muốn ăn gì đó nhẹ. || st=vague;intent=LIGHT_MEAL;a=Q:mpl
+Muốn ăn thanh đạm thôi. || st=vague;intent=LIGHT_MEAL;a=Q:mpl
+Cho mình bữa nhẹ nhẹ, hôm nay không muốn no. || st=vague;intent=LIGHT_MEAL;time=TODAY;a=Q:mpl
+Ăn nhẹ buổi tối. || st=vague;intent=LIGHT_MEAL;meal=DINNER;a=Q:pl
+Ăn nhẹ cho bữa trưa, tầm 40k. || st=vague;intent=LIGHT_MEAL;meal=LUNCH;price=40000;a=R
+Muốn ăn no thật no. || st=vague;intent=FILLING;a=Q:mpl
+Cho mình phần nhiều nhiều. || st=vague;intent=FILLING;a=Q:mpl
+Ăn cho chắc bụng tối nay. || st=vague;intent=FILLING;meal=DINNER;time=TONIGHT;a=Q:pl
+Tôi muốn ăn lành mạnh. || st=vague;intent=HEALTHY;a=Q:mpl
+Dạo này muốn ăn uống tốt cho sức khỏe hơn. || st=vague;intent=HEALTHY;a=Q:mpl
+Ăn kiêng thì nên ăn gì? || st=vague;intent=HEALTHY;a=Q:mpl
+Cho mình món ít calo bữa trưa. || st=vague;intent=HEALTHY;meal=LUNCH;a=Q:pl
+Ăn rẻ thôi. || st=vague;intent=BUDGET;a=Q:ml
+Mình đang tiết kiệm, tìm gì bình dân nhé. || st=vague;intent=BUDGET;a=Q:ml
+Có túi nào giảm giá sâu không? || st=vague;intent=BUDGET;a=Q:ml
+Ăn rẻ ở Cầu Giấy. || st=vague;intent=BUDGET;loc=Cầu Giấy;locmode=DIRECT;a=R
+Cuối tháng rồi, ăn gì rẻ rẻ thôi, bữa trưa nhé. || st=vague;intent=BUDGET;meal=LUNCH;a=R
+Gần đây có gì ăn nhẹ không? || st=vague;intent=LIGHT_MEAL;locmode=NEARBY;a=Q:mp
+
+# ---------- searchable messages next to the boundary (a=R): preference given, everything else optional
+Cho mình món cay. || st=short;intent=SPICY;a=R
+Bún đi. || st=short;intent=NOODLES;a=R
+Thèm cơm. || st=short;intent=RICE;a=R
+Có đồ ngọt không? || st=short;intent=DESSERT;a=R
+Túi bất ngờ nào cũng được. || st=short;intent=SURPRISE_ME;a=R
+Ăn chay. || st=short;intent=VEGETARIAN;diet=VEGETARIAN;a=R
+Ly trà gì đó. || st=short;intent=DRINK;a=R

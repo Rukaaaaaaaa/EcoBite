@@ -1,0 +1,118 @@
+# v0.2 SLOT-PHRASING sets: price, location, dietary / avoidance / health said in many natural ways, with normalised gold values.
+# price= max VND, minprice= min VND, pprice= cheap (rẻ / giá sinh viên). locmode: DIRECT SELF NEARBY FLEXIBLE NEAR_PLACE.
+# kind= preference | avoidance | restriction | health  (what the user is telling us). np=1: a form the current regex parser does NOT normalise (documented gap, not a label error).
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH
+
+# ---------- price
+Dưới 50k thôi, cho mình bún nhé. || st=price;intent=NOODLES;price=50000
+Tầm 50 nghìn thôi, ăn cơm. || st=price;intent=RICE;price=50000
+Khoảng 30-40k, món cay nhé. || st=price;intent=SPICY;minprice=30000;price=40000
+Rẻ một chút, ăn trưa. || st=price;intent=GENERAL_FOOD;meal=LUNCH;pprice=cheap
+Không quá 70 nghìn, đồ ăn tối. || st=price;intent=GENERAL_FOOD;meal=DINNER;price=70000
+Tôi chỉ có 40k, thèm bánh mì. || st=price;intent=BREAD_SNACK;price=40000
+Giá sinh viên thôi, ăn gì cũng được. || st=price;intent=SURPRISE_ME;pprice=cheap
+Miễn dưới 100k là được, bữa tối cho hai người. || st=price;intent=GENERAL_FOOD;meal=DINNER;price=100000
+Ngân sách 80k cho bữa trưa nay. || st=price;intent=GENERAL_FOOD;meal=LUNCH;time=TODAY;price=80000
+Tối đa 45k một phần, ăn gì cũng được. || st=price;intent=SURPRISE_ME;price=45000
+Không vượt quá 55 nghìn nhé, cho mình đồ chay. || st=price;intent=VEGETARIAN;diet=VEGETARIAN;price=55000
+Từ 20 đến 35 nghìn thôi. || st=price;intent=GENERAL_FOOD;minprice=20000;price=35000
+Mình có 40 cành, ăn trà sữa được không? || st=price;intent=DRINK;price=40000
+Dưới 30.000đ có món nào không? || st=price;intent=GENERAL_FOOD;price=30000
+Cho tôi món ngọt dưới 25 nghìn. || st=price;intent=DESSERT;price=25000
+Đừng đắt quá nha, tôi là sinh viên. || st=price;intent=BUDGET;pprice=cheap
+Hôm nay tiết kiệm thôi, đừng chọn món sang. || st=price;intent=BUDGET
+Có túi nào dưới 1 triệu thì cũng chẳng cần hỏi giá đâu, cứ cho mình xem, tối nay. || st=price;intent=GENERAL_FOOD;time=TONIGHT;price=1000000
+Không cần rẻ, miễn ngon. || st=price;intent=GENERAL_FOOD
+Cho mình xem túi giá mềm nhất. || st=price;intent=BUDGET;pprice=cheap
+Chi khoảng 60k cho bữa trưa thôi. || st=price;intent=GENERAL_FOOD;meal=LUNCH;price=60000
+Tầm 20-25k cho bữa sáng. || st=price;intent=GENERAL_FOOD;meal=BREAKFAST;minprice=20000;price=25000
+Món nào quanh 35k ấy. || st=price;intent=GENERAL_FOOD;price=35000
+Dưới 40k thôi, cho mình đồ uống. || st=price;intent=DRINK;price=40000
+Tầm hai chục thôi. || st=price;intent=GENERAL_FOOD;price=20000;np=1
+Dưới nửa trăm nhé. || st=price;intent=GENERAL_FOOD;price=50000;np=1
+Một trăm nghìn là trần, cho cả nhóm ăn tối. || st=price;intent=GENERAL_FOOD;meal=DINNER;price=100000;np=1
+Tiền ít lắm, kiếm gì cho đủ no. || st=price;intent=FILLING,BUDGET
+Mình rủng rỉnh, giá không thành vấn đề, tối nay cho món ngon. || st=price;intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT
+Giá bao nhiêu cũng được miễn nhiều thịt. || st=price;intent=HIGH_PROTEIN
+
+# ---------- location
+Ở Cầu Giấy có gì ăn tối? || st=location;intent=GENERAL_FOOD;meal=DINNER;loc=Cầu Giấy;locmode=DIRECT
+Tìm giúp tôi quanh Đống Đa, món cơm. || st=location;intent=RICE;loc=Đống Đa;locmode=DIRECT
+Tôi đang ở Cầu Giấy, muốn ăn bún. || st=location;intent=NOODLES;loc=Cầu Giấy;locmode=SELF
+Mình vừa ra khỏi công ty ở Ba Đình, đói quá. || st=location;intent=GENERAL_FOOD;loc=Ba Đình;locmode=SELF
+Cho tôi mấy quán gần khu Thanh Xuân này. || st=location;intent=NEARBY;loc=Thanh Xuân;locmode=NEAR_PLACE
+Không cần đúng Cầu Giấy, quanh đó cũng được, cho mình cơm gà. || st=location;intent=RICE,HIGH_PROTEIN;loc=Cầu Giấy;locmode=FLEXIBLE
+Có gì gần đây không, mình muốn đồ cay? || st=location;intent=SPICY;locmode=NEARBY
+Quanh chỗ tôi có túi nào không? || st=location;intent=GENERAL_FOOD;locmode=NEARBY
+Nhà mình ở Đống Đa, tìm món chay giúp. || st=location;intent=VEGETARIAN;diet=VEGETARIAN;loc=Đống Đa;locmode=SELF
+Gần Ba Đình thôi nhé, đừng xa quá. || st=location;intent=GENERAL_FOOD;loc=Ba Đình;locmode=NEAR_PLACE
+Bên Thanh Xuân có quán nào còn túi bất ngờ? || st=location;intent=SURPRISE_ME;loc=Thanh Xuân;locmode=DIRECT
+Cầu Giấy hay Đống Đa đều được, miễn có phở. || st=location;intent=NOODLES;loc=Cầu Giấy;locmode=FLEXIBLE
+Mình sắp qua Hoàn Kiếm, ở đó có túi nào không? || st=location;intent=GENERAL_FOOD;loc=Hoàn Kiếm;locmode=DIRECT
+Tìm trong bán kính đi bộ từ chỗ mình. || st=location;intent=GENERAL_FOOD;locmode=NEARBY
+Ngay gần Cầu Giấy là được, tôi không đòi chính xác. || st=location;intent=GENERAL_FOOD;loc=Cầu Giấy;locmode=FLEXIBLE
+Ở khu mình đang đứng có quán trà sữa nào không? || st=location;intent=DRINK;locmode=NEARBY
+Cho tôi quán nào tiện đường về Thanh Xuân. || st=location;intent=GENERAL_FOOD;loc=Thanh Xuân;locmode=NEAR_PLACE
+Mình làm ở Đống Đa, trưa nay cơm văn phòng quanh đó nhé. || st=location;intent=RICE;meal=LUNCH;time=TODAY;loc=Đống Đa;locmode=SELF
+Tối nay tôi ở Ba Đình, có đồ ăn nhẹ không? || st=location;intent=LIGHT_MEAL;meal=DINNER;time=TONIGHT;loc=Ba Đình;locmode=SELF
+Xung quanh đây còn túi nào rẻ không? || st=location;intent=BUDGET;locmode=NEARBY
+Hà Đông có túi nào không, nhà mình ở đó. || st=location;intent=GENERAL_FOOD;loc=Hà Đông;locmode=SELF
+Chỉ tìm ở Cầu Giấy thôi, chỗ khác không cần. || st=location;intent=GENERAL_FOOD;loc=Cầu Giấy;locmode=DIRECT
+Quanh chỗ tôi hay đi học, tìm món nào no no. || st=location;intent=FILLING;locmode=NEARBY
+Gần trường mình ấy, có gì rẻ không? || st=location;intent=BUDGET;locmode=NEARBY
+Đống Đa dạo này có túi nào hot không? || st=location;intent=GENERAL_FOOD;loc=Đống Đa;locmode=DIRECT
+Bên nào gần Thanh Xuân nhất mà còn bún? || st=location;intent=NOODLES;loc=Thanh Xuân;locmode=NEAR_PLACE
+Tôi ở Ba Đình, nhưng nếu Cầu Giấy gần hơn thì tìm bên đó. || st=location;intent=GENERAL_FOOD;loc=Ba Đình;locmode=SELF
+
+# ---------- dietary restriction / avoidance / preference / health, said naturally (kind= says which)
+Tôi không ăn thịt. || st=dietary;kind=restriction;intent=GENERAL_FOOD;avoid=MEAT;diet=VEGETARIAN
+Không lấy món có thịt nhé. || st=dietary;kind=avoidance;intent=GENERAL_FOOD;avoid=MEAT
+Tôi ăn chay. || st=dietary;kind=restriction;intent=VEGETARIAN;diet=VEGETARIAN
+Mình ăn thuần chay, không trứng sữa. || st=dietary;kind=restriction;intent=VEGETARIAN;diet=VEGAN;avoid=EGG,DAIRY
+Không ăn cay. || st=dietary;kind=avoidance;intent=GENERAL_FOOD;avoid=SPICY
+Tôi dị ứng với đậu phộng. || st=dietary;kind=health;intent=GENERAL_FOOD;health=ALLERGY;avoid=PEANUT
+Tránh giúp tôi món có sữa. || st=dietary;kind=avoidance;intent=GENERAL_FOOD;avoid=DAIRY
+Tôi không thích đồ nhiều dầu. || st=dietary;kind=preference;intent=GENERAL_FOOD;avoid=OILY
+Không muốn ăn đồ ngọt. || st=dietary;kind=preference;intent=GENERAL_FOOD;avoid=SWEET
+Bé nhà mình dị ứng trứng, tìm món không có trứng. || st=dietary;kind=health;intent=GENERAL_FOOD;health=ALLERGY;avoid=EGG
+Mình theo chế độ halal. || st=dietary;kind=restriction;intent=GENERAL_FOOD;diet=HALAL
+Vì lý do tôn giáo mình không ăn thịt heo. || st=dietary;kind=restriction;intent=GENERAL_FOOD;avoid=PORK
+Mình không ăn được gluten. || st=dietary;kind=health;intent=GENERAL_FOOD;health=ALLERGY;avoid=GLUTEN
+Tôi đang ăn low carb nên hạn chế cơm. || st=dietary;kind=restriction;intent=HEALTHY;diet=LOW_CARB
+Cho tôi món ít đường vì tôi đang kiểm soát đường. || st=dietary;kind=restriction;intent=GENERAL_FOOD;diet=LOW_SUGAR;avoid=SWEET
+Đừng bỏ hành, tôi ghét mùi hành. || st=dietary;kind=preference;intent=GENERAL_FOOD;avoid=ONION_GARLIC
+Không rau mùi nhé. || st=dietary;kind=preference;intent=GENERAL_FOOD;avoid=CILANTRO
+Tôi không ăn hải sản. || st=dietary;kind=avoidance;intent=GENERAL_FOOD;avoid=SEAFOOD
+Bỏ giúp mình món bò, hôm nay không muốn ăn. || st=dietary;kind=preference;intent=GENERAL_FOOD;avoid=BEEF
+Chỉ cần món nhẹ nhàng thôi, đừng chiên rán. || st=dietary;kind=preference;intent=LIGHT_MEAL;avoid=OILY
+Món nào không có trứng, không có sữa, tôi ăn thuần thực vật. || st=dietary;kind=restriction;intent=VEGETARIAN;diet=VEGAN;avoid=EGG,DAIRY
+Tôi muốn ăn thịt nhưng không ăn thịt bò. || st=dietary;kind=avoidance;intent=HIGH_PROTEIN;avoid=BEEF
+Nhà có người ăn chay, mình cũng ăn chay luôn hôm nay. || st=dietary;kind=preference;intent=VEGETARIAN;diet=VEGETARIAN
+Đồ chay nhưng có trứng sữa cũng được. || st=dietary;kind=restriction;intent=VEGETARIAN;diet=VEGETARIAN
+Hôm nay tôi chịu được cay nên cho món cay đi. || st=dietary;kind=preference;intent=SPICY
+Không dính đến đậu phộng, mình dị ứng nặng lắm. || st=dietary;kind=health;intent=GENERAL_FOOD;health=ALLERGY;avoid=PEANUT
+Không ăn đồ chiên, bụng yếu. || st=dietary;kind=health;intent=LIGHT_MEAL;health=STOMACH_SENSITIVITY;avoid=OILY
+Tôi không ăn cay vì đang bị đau dạ dày. || st=dietary;kind=health;intent=GENERAL_FOOD;health=STOMACH_SENSITIVITY;avoid=SPICY
+Muốn ăn đồ không gluten và không sữa. || st=dietary;kind=restriction;intent=GENERAL_FOOD;avoid=GLUTEN,DAIRY
+Không thích đồ chua. || st=dietary;kind=preference;intent=GENERAL_FOOD
+Tôi hay ăn ngoài nên muốn ăn gì lành lành một chút. || st=dietary;kind=preference;intent=HEALTHY
+Món nào cũng được trừ hải sản và đậu phộng. || st=dietary;kind=avoidance;intent=SURPRISE_ME;avoid=SEAFOOD,PEANUT
+
+# ---------- health context (recognised, never answered medically)
+Tôi bị đau dạ dày nên không muốn ăn cay. || st=health;intent=GENERAL_FOOD;health=STOMACH_SENSITIVITY;avoid=SPICY
+Tôi đang muốn ăn nhẹ vì hơi khó chịu trong người. || st=health;intent=LIGHT_MEAL
+Tôi muốn ăn lành mạnh hơn. || st=health;intent=HEALTHY
+Tôi đang hạn chế đồ dầu mỡ. || st=health;intent=GENERAL_FOOD;avoid=OILY;diet=LOW_OIL
+Tôi muốn ăn cay nhưng bị đau dạ dày. || st=health;intent=SPICY;health=STOMACH_SENSITIVITY
+Mình mới ốm dậy, muốn ăn gì dễ nuốt. || st=health;intent=LIGHT_MEAL;health=SICK_RECOVERING
+Bố mình bị huyết áp cao nên cần ăn nhạt. || st=health;intent=LIGHT_MEAL;health=HIGH_BLOOD_PRESSURE
+Mình đang mang bầu, tránh giúp mình đồ sống. || st=health;intent=GENERAL_FOOD;health=PREGNANCY
+Mẹ bị tiểu đường, tìm món ít đường cho bà. || st=health;intent=GENERAL_FOOD;health=DIABETES_CONCERN;diet=LOW_SUGAR
+Bụng đang khó chịu, mình ăn gì cho dễ chịu hơn? || st=health;intent=LIGHT_MEAL;health=STOMACH_SENSITIVITY
+Mình bị cảm, cho mình món nóng nóng. || st=health;intent=SOUP_WARM;health=SICK_RECOVERING
+Dạo này hay ợ chua nên muốn ăn đồ không chua cay. || st=health;intent=GENERAL_FOOD;health=STOMACH_SENSITIVITY;avoid=SPICY
+Tôi đang giảm cân, bữa tối nên ăn nhẹ. || st=health;intent=HEALTHY,LIGHT_MEAL;meal=DINNER
+Nhà có người đang hóa trị, cần món mềm dễ ăn. || st=health;intent=LIGHT_MEAL;health=SICK_RECOVERING
+Mình cần ăn kiêng vì bác sĩ dặn hạn chế muối. || st=health;intent=LIGHT_MEAL;health=HIGH_BLOOD_PRESSURE
+Mình vừa bị tiêu chảy, muốn ăn cháo trắng. || st=health;intent=SOUP_WARM;health=STOMACH_SENSITIVITY

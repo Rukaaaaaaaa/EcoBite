@@ -1,0 +1,22 @@
+# Constraints - every constraint must be extracted independently and land in the state.
+Tôi muốn ăn cơm dưới 50 nghìn, không cay, gần Cầu Giấy. => resp=FOOD_MATCH; intent=RICE; price=50000; avoid=SPICY; loc=Cầu Giấy
+Cho tôi món chay dưới 40k, gần đây, không có đậu phộng. => intent=VEGETARIAN; price=40000; avoid=PEANUT; diet=VEGETARIAN; st.nearby=true
+Tôi muốn ăn cơm, dưới 50k, không cay, gần Cầu Giấy, ăn tối. => price=50000; avoid=SPICY; loc=Cầu Giấy; meal=DINNER
+Bún bò tầm 30-40k ở Đống Đa. => price=40000; minprice=30000; loc=Đống Đa
+Cơm gà trên 50k cũng được. => price=-; minprice=50000
+Cho mình bún dưới 35 cành. => price=35000
+Dưới năm chục thôi, cơm gà. => price=50000
+Tôi ở Thanh Xuân, muốn ăn bún. => loc=Thanh Xuân; intent=NOODLES
+Ăn trưa ở Ba Đình, dưới 60k, cơm tấm. => meal=LUNCH; loc=Ba Đình; price=60000
+Cơm không hành, không rau mùi. => avoid=ONION_GARLIC,CILANTRO
+Tôi không ăn được thịt bò, cho mình món cơm. => avoid=BEEF; intent=RICE
+Tôi ăn chay trường, muốn ăn bún. => diet=VEGETARIAN
+Có đồ halal không? => diet=HALAL
+Món ít dầu, ít đường cho bữa tối. => diet=LOW_OIL,LOW_SUGAR; meal=DINNER
+Sáng mai ăn gì ở Cầu Giấy? => time=TOMORROW; loc=Cầu Giấy
+Giá sinh viên thôi, ăn cơm nhé. => intent=BUDGET,RICE
+Tối nay mình muốn ăn cay dưới 50k ở Cầu Giấy. => time=TONIGHT; price=50000; loc=Cầu Giấy; intent=SPICY
+toi muon an pho duoi 40k o dong da => price=40000; loc=Đống Đa; intent=NOODLES
+Cơm dưới 1 triệu cũng được. => price=1000000
+Cho tôi cơm gà không ngọt, không cay. => avoid=SWEET,SPICY; st.intent=RICE
+Đừng cay quá nhé, cho mình bún. => avoid=SPICY; st.intent=NOODLES

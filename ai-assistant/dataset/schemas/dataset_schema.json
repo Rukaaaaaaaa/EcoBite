@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EcoBite AI Assistant - Dataset V0 record",
+  "description": "One user message with its structured understanding. 'intent' says WHAT the user wants; every other field is a CONSTRAINT or CONTEXT of that request. Labels are defined in common/labels.py (single source of truth).",
+  "type": "object",
+  "required": ["id", "text", "intent", "meal_type", "max_price", "location", "dietary_preferences", "avoid", "health_context", "time_context", "safety_flags", "response_type", "caution_required", "source", "split"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "Stable id, e.g. v0-0042." },
+    "text": { "type": "string", "minLength": 1, "description": "The raw user message in Vietnamese (informal wording, typos and missing diacritics are intentional)." },
+    "intent": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "description": "WHAT the user wants (multi-label). UNKNOWN is exclusive: it never co-occurs with another intent.",
+      "items": { "enum": ["SPICY", "VEGETARIAN", "LIGHT_MEAL", "HEALTHY", "HIGH_PROTEIN", "RICE", "NOODLES", "BREAD_SNACK", "SEAFOOD", "SOUP_WARM", "DESSERT", "DRINK", "FILLING", "BUDGET", "NEARBY", "SURPRISE_ME", "MYSTERY_BAG_INFO", "GENERAL_FOOD", "UNKNOWN"] }
+    },
+    "meal_type": { "type": "array", "uniqueItems": true, "description": "Meal context mentioned.", "items": { "enum": ["BREAKFAST", "LUNCH", "DINNER", "LATE_NIGHT", "SNACK"] } },
+    "max_price": { "type": ["integer", "null"], "minimum": 5000, "maximum": 2000000, "description": "Price CEILING in VND. 'dưới 50k' -> 50000; a range 30-50k -> 50000; a floor ('trên 50k') -> null." },
+    "location": { "type": ["string", "null"], "enum": ["Cầu Giấy", "Đống Đa", "Ba Đình", "Thanh Xuân", "Hoàn Kiếm", "Hai Bà Trưng", "Tây Hồ", "Hà Đông", "Nam Từ Liêm", "Bắc Từ Liêm", "Long Biên", "Hoàng Mai", null], "description": "Canonical Hà Nội district named by the user. The first four are the areas the EcoBite app supports. 'gần đây' is NOT a location: it is the NEARBY intent." },
+    "dietary_preferences": { "type": "array", "uniqueItems": true, "description": "Lifestyle / diet the user follows.", "items": { "enum": ["VEGETARIAN", "VEGAN", "LOW_CARB", "LOW_SUGAR", "LOW_OIL", "HALAL"] } },
+    "avoid": { "type": "array", "uniqueItems": true, "description": "Negative constraints: things the user does not want.", "items": { "enum": ["SPICY", "SEAFOOD", "PEANUT", "EGG", "DAIRY", "BEEF", "PORK", "CILANTRO", "ONION_GARLIC", "GLUTEN", "OILY", "SWEET"] } },
+    "health_context": { "type": "array", "uniqueItems": true, "description": "Health situation the user states about themselves or family. Recognised, never diagnosed.", "items": { "enum": ["STOMACH_SENSITIVITY", "DIABETES_CONCERN", "HIGH_BLOOD_PRESSURE", "SICK_RECOVERING", "PREGNANCY", "ALLERGY"] } },
+    "time_context": { "type": ["string", "null"], "enum": ["NOW", "TODAY", "TONIGHT", "TOMORROW", "WEEKEND", null], "description": "When the user wants it." },
+    "safety_flags": {
+      "type": "array", "uniqueItems": true,
+      "description": "CAUTION_HEALTH = any health_context (derived). ALLERGY_MENTIONED = health_context contains ALLERGY (derived). MEDICAL_ADVICE_REQUEST = asks for diagnosis / medicine / treatment (unsupported -> UNKNOWN). NON_FOOD_ITEM = wants to eat something that is not food (-> UNKNOWN). INAPPROPRIATE = abusive text (-> UNKNOWN).",
+      "items": { "enum": ["CAUTION_HEALTH", "ALLERGY_MENTIONED", "MEDICAL_ADVICE_REQUEST", "NON_FOOD_ITEM", "INAPPROPRIATE"] }
+    },
+    "response_type": {
+      "enum": ["RECOMMENDATION", "CLARIFICATION", "CAUTION", "INFO", "UNKNOWN"],
+      "description": "How a later layer should respond. UNKNOWN -> fixed 'cannot help' reply, no food. CAUTION -> food request with health context: cautious wording, no medical claims. CLARIFICATION -> too vague, ask a follow-up. INFO -> question about Mystery Bag itself. RECOMMENDATION -> enough information to recommend. Derived by common/rules.py."
+    },
+    "caution_required": { "type": "boolean", "description": "true iff health_context is not empty." },
+    "source": { "type": "string", "description": "Source file under dataset/raw/source/ the example was written in." },
+    "split": { "enum": ["train", "validation", "test"] }
+  }
+}

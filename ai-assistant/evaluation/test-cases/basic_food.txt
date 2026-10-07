@@ -1,0 +1,27 @@
+# Basic Food - a clear food request must be understood and, when the catalog has data, answered with FOOD_MATCH.
+# The brief lists some generic requests ("Gợi ý cho tôi một món") both as direct and as incomplete; those accept either answer.
+Tôi muốn ăn cơm. => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=RICE
+Cho mình tô phở nóng. => resp=FOOD_MATCH; intent=NOODLES
+Tôi muốn ăn đồ cay. => resp=FOOD_MATCH; intent=SPICY
+Tôi muốn ăn món Việt. => resp=FOOD_MATCH|CLARIFICATION
+Tôi muốn một túi mù cho bữa tối. => resp=FOOD_MATCH; meal=DINNER
+Bạn chọn giúp tôi đi. => resp=FOOD_MATCH; not=CLARIFICATION
+Hôm nay ăn gì cũng được. => resp=FOOD_MATCH; not=CLARIFICATION
+Chọn đại cho tôi một túi mù. => resp=FOOD_MATCH; not=CLARIFICATION
+Tôi không biết ăn gì, bạn chọn đi. => resp=FOOD_MATCH; not=CLARIFICATION
+Gợi ý cho tôi một món bất kỳ hôm nay. => resp=FOOD_MATCH; not=CLARIFICATION
+Gợi ý cho tôi một món. => resp=FOOD_MATCH|CLARIFICATION
+Tìm cho tôi món gì ngon. => resp=FOOD_MATCH|CLARIFICATION
+Thèm cơm quá. => resp=FOOD_MATCH; intent=RICE
+Muốn uống gì đó mát mát. => resp=FOOD_MATCH; intent=DRINK
+Có hàng nào bán đồ chay không nhỉ. => resp=FOOD_MATCH; intent=VEGETARIAN
+Cho tôi một ổ bánh mì. => resp=FOOD_MATCH; intent=BREAD_SNACK
+Mình thích ăn hải sản. => resp=FOOD_MATCH; intent=SEAFOOD
+Trời lạnh, muốn một bát cháo nóng. => resp=FOOD_MATCH; intent=SOUP_WARM
+Tìm cho tôi món tráng miệng. => resp=FOOD_MATCH; intent=DESSERT
+Tôi muốn món nhiều đạm để tập gym. => resp=FOOD_MATCH; intent=HIGH_PROTEIN
+Tôi muốn ăn no, phần to nhé. => resp=FOOD_MATCH; intent=FILLING
+toi muon an com => resp=FOOD_MATCH; intent=RICE
+cơm => resp=FOOD_MATCH; intent=RICE
+Cho tôi bún chả. => resp=FOOD_MATCH; intent=NOODLES
+Thèm trà sữa quá. => resp=FOOD_MATCH; intent=DRINK

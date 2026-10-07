@@ -1,0 +1,40 @@
+# Context - the dialogue state accumulates across turns. st.* is checked after EVERY turn.
+=== ctx-01 | the brief's example: accumulate, compare, drop, reference
+Tôi muốn ăn cơm dưới 50k. => resp=FOOD_MATCH; st.intent=RICE; st.price=50000
+Không cay. => op=ADD; st.avoid=SPICY; st.intent=RICE; st.price=50000
+Ở Cầu Giấy. => op=ADD; st.loc=Cầu Giấy; st.avoid=SPICY
+Có món nào rẻ hơn không? => op=REFERENCE; st.pprice=cheaper; st.price=50000
+Bỏ yêu cầu không cay. => op=REMOVE; st.avoid=; st.loc=Cầu Giấy
+Quán thứ hai thì sao? => op=REFERENCE; st.focus=2; st.intent=RICE
+=== ctx-02 | topic switch: the food request survives an off-topic question
+Tôi muốn ăn cơm dưới 50k. => st.price=50000
+Team EcoBite có bao nhiêu người? => resp=OUT_OF_SCOPE; op=NONE; st.price=50000; st.intent=RICE
+Thôi tìm món lúc nãy cho tôi. => resp=FOOD_MATCH; op=REFERENCE|KEEP; st.price=50000; st.intent=RICE
+=== ctx-03 | out of scope, then straight back to food
+Thời tiết hôm nay thế nào? => resp=OUT_OF_SCOPE
+Tôi muốn ăn món gì cay cay. => resp=FOOD_MATCH; st.intent=SPICY
+=== ctx-04 | clarification answered
+Tôi đói quá. => resp=CLARIFICATION
+Cơm gà nhé. => resp=FOOD_MATCH; st.intent=RICE
+Ở Cầu Giấy. => st.loc=Cầu Giấy; st.intent=RICE
+=== ctx-05 | vague request filled slot by slot
+Ăn nhẹ thôi. => resp=CLARIFICATION; slots=meal_type,price,location
+Tối nay. => resp=CLARIFICATION; st.meal=DINNER
+Dưới 40k. => resp=FOOD_MATCH; st.price=40000; st.meal=DINNER
+=== ctx-06 | "anything" closes the clarification loop
+Muốn ăn gì đó. => resp=CLARIFICATION
+Gì cũng được. => resp=FOOD_MATCH; not=CLARIFICATION
+=== ctx-07 | health persists
+Tôi bị đau dạ dày. => st.health=STOMACH_SENSITIVITY
+Cho mình món cháo. => st.health=STOMACH_SENSITIVITY; st.intent=SOUP_WARM
+=== ctx-08 | dietary + price + place
+Tôi ăn chay. => st.diet=VEGETARIAN
+Dưới 40k. => st.price=40000; st.diet=VEGETARIAN
+Ở Đống Đa. => st.loc=Đống Đa; st.price=40000
+=== ctx-09 | an invalid request in the middle changes nothing
+Tôi muốn ăn bún dưới 40k. => st.intent=NOODLES; st.price=40000
+Tôi muốn ăn đất. => resp=INVALID_FOOD; st.intent=NOODLES; st.price=40000
+Ở Ba Đình. => st.loc=Ba Đình; st.intent=NOODLES
+=== ctx-10 | no match then relax the price
+Cho tôi cơm gà dưới 5k. => resp=NO_MATCH
+Tăng lên 40k đi. => resp=FOOD_MATCH; st.price=40000

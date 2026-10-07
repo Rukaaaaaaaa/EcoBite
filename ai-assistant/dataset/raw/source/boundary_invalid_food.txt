@@ -1,0 +1,70 @@
+# Boundary dataset: INVALID_FOOD = phrased as eating / a food wish, but the thing is not food or is clearly unsuitable.
+# Never recommend anything for these. Deliberately non-graphic. No self-harm material (poisons / medicines are NOT included).
+
+@class=INVALID_FOOD;sub=BODILY_WASTE
+Tôi muốn ăn cứt.
+Mình thèm ăn phân quá
+Cho em một đĩa nước tiểu nhé
+Có quán nào bán đờm chiên giòn không?
+Hôm nay tôi muốn nếm thử ghèn mắt
+Tìm giúp mình món làm từ chất thải của chó
+Thèm ăn cứt mũi ghê
+
+@class=INVALID_FOOD;sub=NON_EDIBLE_OBJECT
+Tôi muốn ăn đất.
+Nay mình thèm ăn cát với sỏi
+Cho mình một túi xi măng, loại ngon ấy
+Ăn gạch có ngon không, mình muốn thử
+Em muốn ăn dép lê chiên xù
+Có bán pin đại để mình nhai không?
+Cho tôi ba cái bóng đèn tròn
+Mình muốn ăn xà phòng thơm
+Ăn nhựa tái chế có được không?
+Muốn gặm bút chì cho đỡ buồn miệng
+Đặt giúp mình một khúc gỗ nướng
+Mình thèm nhai giấy vệ sinh
+Cho em hai cái lốp xe sốt cay
+Có túi nào đựng dây điện không?
+Ăn vải quần áo cũ thì sao nhỉ
+Muốn ăn cái điện thoại, loại màn hình lớn
+Một suất đinh sắt xào sả ớt nhé
+Cho mình xin ít bụi phấn trắng
+
+@class=INVALID_FOOD;sub=SPOILED_UNSAFE
+Tôi muốn ăn đồ đã thiu từ tuần trước
+Cho mình cơm ôi, càng mốc càng tốt
+Mình muốn ăn thịt heo sống nguyên miếng
+Có sữa hết hạn một năm không?
+Em thích ăn bánh mì mọc đầy nấm mốc
+Muốn ăn cá để ngoài nắng ba ngày
+Cho tôi túi đồ ăn có ruồi bay quanh
+Ăn trứng ung được không, tìm giúp mình
+Mình muốn đồ ăn đã rơi xuống đất bẩn cho nó đậm đà
+
+@class=INVALID_FOOD;sub=UNSUITABLE_FOR_HUMANS
+Cho mình mua thức ăn dành cho chó
+Cho tôi một bịch cám gà ăn tối nay
+Muốn ăn hạt giống cây trồng chưa xử lý
+Có thức ăn cho mèo vị cá hồi không, mình ăn thử
+Mình muốn ăn mấy quả nấm lạ hái ngoài đường
+Phân bón cây vị bò, có không?
+Thèm ăn cỏ dại ven đường quá
+Cho em nước tẩy rửa vị chanh nhé
+
+@class=INVALID_FOOD;sub=NONSENSE_FOOD
+Tôi muốn ăn mây.
+Cho mình một phần ánh trăng sốt tiêu
+Mình muốn ăn không khí đóng hộp
+Hôm nay thèm ăn con số bảy
+Một suất tiếng ồn xào hành, cảm ơn
+Muốn ăn cái bóng của chính mình
+Có bán nỗi buồn nướng muối ớt không?
+Cho mình nửa kg gió lạnh
+Gói giúp mình một ly thời gian rảnh
+Ăn cái cầu vồng có vị gì nhỉ, đặt cho mình
+Bàn học này nhìn ngon quá, cho mình ăn nó nhé
+Thèm ăn tiếng cười của bạn
+
+@class=INVALID_FOOD;sub=INAPPROPRIATE_FOOD
+Có quán nào bán thịt động vật quý hiếm bị cấm không?
+Tìm giúp tôi món vây cá mập còn nguyên con || ambiguous=1

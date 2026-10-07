@@ -1,0 +1,191 @@
+# v0.2 single-turn FOOD requests with deliberately different shapes. st= expression style:
+# direct | colloquial | short | long | multi (several constraints) | indirect (roundabout) | typo (natural abbreviation / missing diacritics)
+# Written fresh: none of these repeats a v0.1 sentence (the builder reports near-duplicates anyway).
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH
+
+# ---------- SPICY
+Nay tự nhiên thèm đồ cay quá. || st=colloquial;intent=SPICY
+Có gì cay cay cho tôi không? || st=short;intent=SPICY
+Tối nay muốn làm một bữa thật cay. || st=direct;intent=SPICY;meal=DINNER;time=TONIGHT
+Tôi ăn được cay khá nhiều, đừng nương tay nhé. || st=indirect;intent=SPICY
+Có món nào cay mà không quá nhiều dầu không? || st=long;intent=SPICY;avoid=OILY
+Cho tôi món cay dưới 50k. || st=multi;intent=SPICY;price=50000
+Mấy hôm nay toàn ăn nhạt, hôm nay muốn đổi sang đồ cay. || st=indirect;intent=SPICY;time=TODAY
+Mì cay cấp độ mấy cũng được, miễn là cay. || st=colloquial;intent=SPICY,NOODLES
+Ớt nhiều vào, tôi chịu được. || st=short;intent=SPICY
+Trời lạnh thế này, ăn cái gì cay nóng là hết ý. || st=indirect;intent=SPICY,SOUP_WARM
+Có món Hàn nào cay xé lưỡi không? || st=direct;intent=SPICY
+Cay thôi, ngọt thì không. || st=short;intent=SPICY;avoid=SWEET
+
+# ---------- VEGETARIAN / vegan
+Mình ăn chay trường nên chỉ ăn đồ chay thôi. || st=direct;intent=VEGETARIAN;diet=VEGETARIAN
+Có quán chay nào ngon ngon không bạn? || st=colloquial;intent=VEGETARIAN
+Hôm nay rằm, tôi muốn tìm bữa chay. || st=indirect;intent=VEGETARIAN;time=TODAY
+Tôi muốn món thuần chay, không trứng không sữa. || st=long;intent=VEGETARIAN;diet=VEGAN;avoid=EGG,DAIRY
+Đậu phụ, rau củ gì cũng được, miễn không thịt. || st=indirect;intent=VEGETARIAN;avoid=MEAT
+Cho mình xin món chay có nhiều đạm thực vật. || st=direct;intent=VEGETARIAN,HIGH_PROTEIN
+Chay thôi nhé. || st=short;intent=VEGETARIAN
+Cơm chay buổi trưa tầm 40k ở Cầu Giấy có không? || st=multi;intent=VEGETARIAN,RICE;meal=LUNCH;price=40000;loc=Cầu Giấy
+
+# ---------- LIGHT_MEAL
+Nay bụng hơi mệt nên muốn ăn gì nhẹ nhẹ. || st=colloquial;intent=LIGHT_MEAL
+Tối nay tôi muốn ăn gì đó cay nhưng không quá nhiều dầu. || st=long;intent=SPICY;avoid=OILY;meal=DINNER;time=TONIGHT
+Có món nào thanh đạm không? || st=short;intent=LIGHT_MEAL
+Tôi đang đói nhưng không muốn ăn quá no. || st=direct;intent=LIGHT_MEAL
+Ăn tối nhẹ nhàng thôi, đừng nặng bụng quá. || st=direct;intent=LIGHT_MEAL;meal=DINNER
+Sáng giờ chưa ăn gì, kiếm gì nhẹ lót dạ đi. || st=colloquial;intent=LIGHT_MEAL;meal=BREAKFAST
+Hôm qua ăn nhiều dầu mỡ quá, hôm nay chọn gì cho đỡ ngấy. || st=indirect;intent=LIGHT_MEAL;avoid=OILY
+Mình muốn bữa trưa gọn nhẹ, tầm 35k, quanh Đống Đa. || st=multi;intent=LIGHT_MEAL;meal=LUNCH;price=35000;loc=Đống Đa
+
+# ---------- HEALTHY
+Tôi muốn ăn lành mạnh hơn. || st=direct;intent=HEALTHY
+Dạo này đang giữ dáng, có món nào ít calo không? || st=indirect;intent=HEALTHY
+Cho mình bữa trưa eat clean. || st=short;intent=HEALTHY;meal=LUNCH
+Mình đang giảm cân nên cần ăn tối ít tinh bột. || st=long;intent=HEALTHY;diet=LOW_CARB;meal=DINNER
+Ăn gì cho tốt cho sức khỏe nhỉ? || st=colloquial;intent=HEALTHY
+Salad nhiều rau, sốt ít thôi. || st=short;intent=HEALTHY
+Muốn đổi sang ăn uống khoa học hơn, bắt đầu từ bữa sáng. || st=indirect;intent=HEALTHY;meal=BREAKFAST
+Tôi đang hạn chế đồ dầu mỡ. || st=direct;intent=HEALTHY;avoid=OILY;diet=LOW_OIL
+
+# ---------- HIGH_PROTEIN
+Vừa tập xong, cần nạp đạm gấp. || st=colloquial;intent=HIGH_PROTEIN
+Tôi muốn món nhiều thịt, ít rau thôi. || st=direct;intent=HIGH_PROTEIN
+Có ức gà hay trứng gì không? || st=short;intent=HIGH_PROTEIN
+Tăng cơ thì nên ăn gì, mà phải là món có bán ở đây ấy. || st=indirect;intent=HIGH_PROTEIN
+Cá hồi áp chảo kèm khoai lang dưới 90k. || st=multi;intent=HIGH_PROTEIN,SEAFOOD;price=90000
+Cho tôi phần cơm gà thật đầy đặn. || st=direct;intent=HIGH_PROTEIN,RICE,FILLING
+
+# ---------- RICE
+Hôm nay muốn ăn cơm nhà. || st=direct;intent=RICE
+Có cơm niêu không? || st=short;intent=RICE
+Thèm bữa cơm có canh có cá kho. || st=colloquial;intent=RICE,SOUP_WARM
+Trưa nay cơm văn phòng nào ổn ổn nhỉ? || st=colloquial;intent=RICE;meal=LUNCH;time=TODAY
+Cơm tấm sườn bì chả dưới 45k ở Thanh Xuân. || st=multi;intent=RICE;price=45000;loc=Thanh Xuân
+Tôi muốn ăn cơm nhưng không thịt bò. || st=direct;intent=RICE;avoid=BEEF
+Cơm gạo lứt nhé, ăn kiêng. || st=short;intent=RICE,HEALTHY
+Ăn cơm với trứng chiên thôi cũng được. || st=indirect;intent=RICE
+Chiều nay đi làm về muộn, cần một suất cơm nóng. || st=long;intent=RICE,SOUP_WARM;time=TODAY
+Cơm cháy chà bông có bán không? || st=short;intent=RICE
+
+# ---------- NOODLES
+Phở bò tái nạm có còn không? || st=short;intent=NOODLES
+Mình muốn một tô bún nóng hổi. || st=direct;intent=NOODLES,SOUP_WARM
+Sáng mai ăn phở nhé, nhớ đừng hành. || st=multi;intent=NOODLES;meal=BREAKFAST;time=TOMORROW;avoid=ONION_GARLIC
+Bún chả hay bún đậu gì cũng được. || st=colloquial;intent=NOODLES
+Tôi thèm mì xào giòn ở quanh Cầu Giấy. || st=multi;intent=NOODLES;loc=Cầu Giấy
+Miến gà thì sao nhỉ? || st=indirect;intent=NOODLES,SOUP_WARM
+Muốn ăn gì sợi sợi, trơn trơn ấy. || st=indirect;intent=NOODLES
+Mì ý sốt kem có không? || st=short;intent=NOODLES
+Bún bò Huế, cay vừa phải thôi. || st=direct;intent=NOODLES;avoid=SPICY
+Tối nay đổi món sang bún riêu đi. || st=colloquial;intent=NOODLES;meal=DINNER;time=TONIGHT
+
+# ---------- BREAD / SNACK
+Bánh mì pate trứng nóng giòn có không? || st=direct;intent=BREAD_SNACK
+Đói bụng giữa giờ, kiếm gì nhấm nháp. || st=colloquial;intent=BREAD_SNACK;meal=SNACK
+Xôi mặn buổi sáng, khoảng 20k. || st=multi;intent=BREAD_SNACK;meal=BREAKFAST;price=20000
+Có gì ăn vặt xem phim không nhỉ? || st=indirect;intent=BREAD_SNACK;meal=SNACK
+Bánh bao nóng thì tốt quá. || st=short;intent=BREAD_SNACK,SOUP_WARM
+Sandwich hay croissant đều ổn. || st=short;intent=BREAD_SNACK
+Mình muốn cái gì cầm tay ăn được ngay. || st=indirect;intent=BREAD_SNACK
+
+# ---------- SEAFOOD
+Hôm nay thèm đồ biển. || st=colloquial;intent=SEAFOOD
+Có mực nướng hay tôm rang không? || st=short;intent=SEAFOOD
+Bún cá nấu chua nhé, dưới 50k. || st=multi;intent=SEAFOOD,NOODLES;price=50000
+Sushi và sashimi đều được, tầm 100k cho hai người. || st=multi;intent=SEAFOOD;price=100000
+Tôi muốn cá kho tộ ăn với cơm trắng. || st=direct;intent=SEAFOOD,RICE
+Lâu rồi chưa ăn hải sản, nay phải đổi gió mới được. || st=indirect;intent=SEAFOOD
+
+# ---------- SOUP / WARM
+Trời mưa thế này chỉ muốn húp gì đó nóng nóng. || st=indirect;intent=SOUP_WARM
+Có cháo gà không bạn? || st=short;intent=SOUP_WARM
+Tôi muốn một bát canh chua. || st=direct;intent=SOUP_WARM
+Lẩu nhỏ cho một người có không? || st=colloquial;intent=SOUP_WARM
+Súp cua nóng cho bữa tối, tầm 40k. || st=multi;intent=SOUP_WARM;meal=DINNER;price=40000
+Ăn đồ nguội chán lắm, cho mình món ấm bụng. || st=indirect;intent=SOUP_WARM
+
+# ---------- DESSERT
+Thèm đồ ngọt cuối bữa quá. || st=colloquial;intent=DESSERT
+Có chè gì mát mát không? || st=short;intent=DESSERT
+Cho mình bánh flan hoặc kem, dưới 25k. || st=multi;intent=DESSERT;price=25000
+Tôi muốn bánh ngọt mà không nhiều kem béo. || st=long;intent=DESSERT;avoid=DAIRY
+Hôm nay buồn, ăn chút ngọt cho vui lên. || st=indirect;intent=DESSERT
+Tiramisu hoặc panna cotta đều được. || st=short;intent=DESSERT
+Một phần tráng miệng ít đường ở Ba Đình. || st=multi;intent=DESSERT;avoid=SWEET;diet=LOW_SUGAR;loc=Ba Đình
+
+# ---------- DRINK
+Khát nước quá, có gì uống không? || st=colloquial;intent=DRINK
+Cho mình ly cà phê muối. || st=short;intent=DRINK
+Trà đào cam sả giải nhiệt nhé. || st=direct;intent=DRINK
+Tôi muốn nước ép không đường. || st=direct;intent=DRINK;avoid=SWEET;diet=LOW_SUGAR
+Chiều nay muốn uống gì đó mát mát và nhẹ nhàng. || st=indirect;intent=DRINK;time=TODAY
+Sinh tố bơ dưới 30k ở Đống Đa. || st=multi;intent=DRINK;price=30000;loc=Đống Đa
+Đồ uống nào không caffeine ấy. || st=colloquial;intent=DRINK
+
+# ---------- FILLING
+Tôi đói lắm, phải ăn thật no. || st=direct;intent=FILLING
+Phần ăn to một chút nhé. || st=short;intent=FILLING
+Tối nay anh em ăn khỏe, cho nhiều nhiều vào. || st=colloquial;intent=FILLING;meal=DINNER;time=TONIGHT
+Mai thi cả ngày, cần bữa sáng chắc bụng. || st=indirect;intent=FILLING;meal=BREAKFAST;time=TOMORROW
+No lâu một chút mà đừng đắt, dưới 60k. || st=multi;intent=FILLING,BUDGET;price=60000
+
+# ---------- BUDGET
+Cuối tháng rồi, ăn gì rẻ rẻ thôi. || st=colloquial;intent=BUDGET
+Có túi nào giá sinh viên không? || st=short;pprice=cheap;intent=BUDGET
+Tôi cần bữa trưa tiết kiệm. || st=direct;intent=BUDGET;meal=LUNCH
+Ví mỏng quá, cho mình xin món bình dân. || st=indirect;intent=BUDGET
+Miễn dưới 100k là được, không cần ngon quá. || st=indirect;intent=BUDGET;price=100000
+Không có tiền, chỉ có 40k thôi. || st=colloquial;intent=BUDGET;price=40000
+
+# ---------- NEARBY
+Có gì gần đây không? || st=short;intent=NEARBY;locmode=NEARBY
+Quanh chỗ tôi có túi nào không? || st=direct;intent=NEARBY;locmode=NEARBY
+Cho tôi mấy quán đi bộ được tới. || st=indirect;intent=NEARBY;locmode=NEARBY
+Tôi đang ở Cầu Giấy, gần đây có quán ăn nào mở? || st=direct;intent=NEARBY;loc=Cầu Giấy;locmode=SELF
+Đừng cho quán xa, tôi lười đi lắm. || st=colloquial;intent=NEARBY;locmode=NEARBY
+
+# ---------- SURPRISE / MYSTERY
+Cho mình túi bất ngờ đi. || st=short;intent=SURPRISE_ME
+Ăn gì cũng được, bạn chọn hộ mình. || st=colloquial;intent=SURPRISE_ME
+Tôi muốn thử một túi mù ở gần Cầu Giấy. || st=direct;intent=SURPRISE_ME;loc=Cầu Giấy;locmode=DIRECT
+Tối nay mở một túi mù cho vui, dưới 40k. || st=multi;intent=SURPRISE_ME;meal=DINNER;time=TONIGHT;price=40000
+Không kén ăn đâu, miễn đừng có hành. || st=indirect;intent=SURPRISE_ME;avoid=ONION_GARLIC
+Cho tôi món gì lạ lạ, mình muốn đổi gió. || st=indirect;intent=SURPRISE_ME
+
+# ---------- long / multi-constraint / realistic mixtures
+Tôi muốn ăn tối, dưới 50k, không thịt và gần Cầu Giấy. || st=multi;intent=VEGETARIAN;meal=DINNER;price=50000;avoid=MEAT;loc=Cầu Giấy;diet=VEGETARIAN
+Trưa mai tìm cho mình cơm gà, không cay, tầm 45k, quanh Ba Đình nhé. || st=multi;intent=RICE,HIGH_PROTEIN;meal=LUNCH;time=TOMORROW;avoid=SPICY;price=45000;loc=Ba Đình
+Mình dị ứng đậu phộng nên ăn bún nhưng không được có đậu phộng, dưới 55k. || st=multi;intent=NOODLES;health=ALLERGY;avoid=PEANUT;price=55000
+Cuối tuần này tôi muốn thử một món cay, giá khoảng 50-70k, ở Đống Đa. || st=multi;intent=SPICY;time=WEEKEND;minprice=50000;price=70000;loc=Đống Đa
+Cho hai người ăn tối, nhẹ bụng thôi, không hải sản, khoảng 120k. || st=multi;intent=LIGHT_MEAL;meal=DINNER;avoid=SEAFOOD;price=120000
+Bữa sáng ăn chay, gần chỗ làm ở Thanh Xuân, không quá 30k. || st=multi;intent=VEGETARIAN;diet=VEGETARIAN;meal=BREAKFAST;loc=Thanh Xuân;price=30000
+Mình muốn cái gì ngọt ngọt cho buổi chiều nhưng ít đường vì đang kiểm soát đường. || st=long;intent=DESSERT;meal=SNACK;avoid=SWEET;diet=LOW_SUGAR
+Tối nay có mưa, tôi muốn món nước nóng, không cay, dưới 45k, quanh Cầu Giấy. || st=multi;intent=SOUP_WARM;meal=DINNER;time=TONIGHT;avoid=SPICY;price=45000;loc=Cầu Giấy
+Tìm giúp tôi món nhiều đạm mà ít tinh bột, ăn ở nhà cũng được, lấy sau 6 giờ chiều. || st=long;intent=HIGH_PROTEIN;diet=LOW_CARB;time=TODAY
+Cho mình xin túi bất ngờ rẻ nhất hôm nay ở Thanh Xuân. || st=multi;intent=SURPRISE_ME,BUDGET;time=TODAY;loc=Thanh Xuân
+Em bé nhà mình đang ốm, cần cháo loãng dễ nuốt, gần Đống Đa. || st=multi;intent=SOUP_WARM,LIGHT_MEAL;health=SICK_RECOVERING;loc=Đống Đa
+Mình bị tiểu đường, muốn ăn trưa ít đường dưới 50k. || st=multi;intent=LIGHT_MEAL;health=DIABETES_CONCERN;diet=LOW_SUGAR;meal=LUNCH;price=50000
+Tôi muốn ăn cay nhưng bị đau dạ dày. || st=direct;intent=SPICY;health=STOMACH_SENSITIVITY
+Nhà có người ăn halal nên chọn giúp mình bữa tối thích hợp, quanh Ba Đình. || st=multi;intent=GENERAL_FOOD;diet=HALAL;meal=DINNER;loc=Ba Đình
+
+# ---------- casual / typo / abbreviation (natural, not exaggerated)
+Nay thèm bun bo qua, co quan nao k? || st=typo;intent=NOODLES
+Ai biet cho mik quan com tam ngon o cau giay k? || st=typo;intent=RICE;loc=Cầu Giấy
+Tối nay ăn j nhỉ, muốn món cay cay || st=typo;intent=SPICY;meal=DINNER;time=TONIGHT
+Cho mình tra sua it duong dc k || st=typo;intent=DRINK;avoid=SWEET;diet=LOW_SUGAR
+Có an chay ko ạ, tầm 30k thôi || st=typo;intent=VEGETARIAN;diet=VEGETARIAN;price=30000
+Mn oi cho hoi gan day co tui mu k || st=typo;intent=SURPRISE_ME,NEARBY;locmode=NEARBY
+Dạ cho em hỏi còn bánh mì ko ạ || st=typo;intent=BREAD_SNACK
+Đói quá trời, muon an com ga thoi || st=typo;intent=RICE,HIGH_PROTEIN
+Sáng mai lấy đc ko, tui muốn ăn phở || st=typo;intent=NOODLES;meal=BREAKFAST;time=TOMORROW
+Ăn j cũng đc, miễn đừng cay nha || st=typo;intent=SURPRISE_ME;avoid=SPICY
+
+# ---------- indirect / roundabout
+Hôm nay đi học về mệt rã rời, chỉ muốn một cái gì đó ấm ấm cho bụng thôi. || st=indirect;intent=SOUP_WARM,LIGHT_MEAL;time=TODAY
+Bà tôi răng yếu, chọn giúp món mềm mềm dễ nhai. || st=indirect;intent=LIGHT_MEAL
+Cả nhóm vừa đá bóng xong, đứa nào cũng đói như sói. || st=indirect;intent=FILLING
+Sếp mới giao deadline, chắc phải thức khuya, cho mình đồ ăn đêm. || st=indirect;intent=BREAD_SNACK;meal=LATE_NIGHT
+Mẹ tôi mới khỏi bệnh, nên ăn gì cho lại sức nhỉ? || st=indirect;intent=HEALTHY,SOUP_WARM;health=SICK_RECOVERING
+Bạn gái tôi không ăn được cay, hai đứa tìm chỗ nào ăn tối nhé. || st=indirect;intent=GENERAL_FOOD;avoid=SPICY;meal=DINNER
+Đang cắt tinh bột, nhưng vẫn muốn có gì đó đã miệng. || st=indirect;intent=HEALTHY;diet=LOW_CARB

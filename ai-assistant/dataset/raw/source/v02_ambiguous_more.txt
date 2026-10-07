@@ -1,0 +1,28 @@
+# v0.2 more AMBIGUOUS / INCOMPLETE messages (second batch: indirect, partial, "what do you recommend" style). Same rules as v02_ambiguous.txt.
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;sub=INCOMPLETE
+
+Ông bà nội sắp qua chơi, mình nên mua đồ ăn gì đây? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Trời nóng nực quá chẳng muốn gì cả, mà vẫn phải ăn. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Chắc hôm nay mình nên ăn một bữa tử tế. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Bạn thấy mình nên ăn gì hợp lý nhất? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Thật sự không nghĩ ra món nào luôn đó. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Cần một túi nào đó cho tối nay. || st=missing;intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT;a=Q:opl
+Muốn đặt gì đó nhưng chưa quyết được. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Cho mình thông tin vài túi ở Thanh Xuân với. || st=missing;intent=GENERAL_FOOD;loc=Thanh Xuân;locmode=DIRECT;a=Q:omp
+Mình đang trong khu Ba Đình, có túi nào thì cho mình biết. || st=missing;intent=GENERAL_FOOD;loc=Ba Đình;locmode=SELF;a=Q:omp
+Hôm nay rảnh nên muốn mua gì ăn thử cho vui. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Dưới 60 nghìn thì bạn gợi ý gì? || st=missing;intent=GENERAL_FOOD;price=60000;a=Q:oml
+Tìm giúp mình đồ ăn sáng với. || st=missing;intent=GENERAL_FOOD;meal=BREAKFAST;a=Q:opl
+Chiều nay họp xong chắc đói, chuẩn bị gì đó giúp mình. || st=missing;intent=GENERAL_FOOD;time=TODAY;a=Q:ompl
+Món nào dễ mua nhất lúc này? || st=vague;intent=GENERAL_FOOD;time=NOW;a=Q:ompl
+Ăn gì cho hợp trời mưa nhỉ? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Nói mình nghe có những lựa chọn nào đi. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Không cần cầu kỳ, bạn cứ gợi ý một bữa. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Gần nhà có gì ăn được thì cho mình xem. || st=missing;intent=GENERAL_FOOD;locmode=NEARBY;a=Q:omp
+Hôm nay là ngày đặc biệt, muốn ăn gì đó khác thường. || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Món gì mà ai cũng thích ấy nhỉ? || st=vague;intent=GENERAL_FOOD;a=Q:ompl
+Chị bảo em tự chọn món, em chưa biết chọn gì. || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Đi làm về mệt, chưa muốn nấu, mua gì cho nhanh? || st=missing;intent=GENERAL_FOOD;a=Q:ompl
+Tìm giúp mình thứ gì ăn nhẹ buổi sáng ở Đống Đa. || st=vague;intent=LIGHT_MEAL;meal=BREAKFAST;loc=Đống Đa;locmode=DIRECT;a=R
+Ăn no mà rẻ thì chọn gì nhỉ? || st=vague;intent=FILLING,BUDGET;a=Q:ml

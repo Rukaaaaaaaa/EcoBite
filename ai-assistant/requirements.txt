@@ -1,0 +1,5 @@
+# Dataset build / validation / unit tests need only the Python 3.10+ standard library.
+# Training and neural inference need:
+torch>=2.2          # CPU is enough:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+transformers>=4.40
+numpy

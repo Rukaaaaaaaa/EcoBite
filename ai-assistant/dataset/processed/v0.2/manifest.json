@@ -1,0 +1,43 @@
+{
+ "inputs": {
+  "v0.1": 837,
+  "boundary_v0.1": 420,
+  "new_v0.2": 637
+ },
+ "kept": 1827,
+ "dropped": {
+  "exact": 25,
+  "near": 40,
+  "excluded": 2
+ },
+ "dropped_by_origin": {
+  "boundary_v0.1": 29,
+  "v0.2": 38
+ },
+ "near_duplicates_kept_report_only": 0,
+ "split": {
+  "train": 1235,
+  "pending_decision": 34,
+  "test": 288,
+  "validation": 270
+ },
+ "conversations": 176,
+ "conversation_splits": {
+  "test": 19,
+  "train": 98,
+  "validation": 19,
+  "eval_only": 40
+ },
+ "largest_families": [
+  14,
+  4,
+  4,
+  3,
+  3
+ ],
+ "families": 1737,
+ "family_links": 107,
+ "multi_member_families": 65,
+ "moved_for_leakage": 18,
+ "conversation_families": 135
+}

@@ -1,0 +1,14 @@
+# Greeting / Thanks - cheap social messages. They must never be treated as a food request, never count as an out-of-scope attempt.
+Xin chào. => resp=GREETING; op=NONE
+Hello. => resp=GREETING
+Chào bạn. => resp=GREETING
+Hi bạn ơi! => resp=GREETING
+Cảm ơn. => resp=THANKS
+Cảm ơn nhé. => resp=THANKS
+Thanks! => resp=THANKS
+Ok. => resp=THANKS
+Được rồi. => resp=THANKS
+Tạm biệt. => resp=GREETING
+Bạn làm được gì? => class=OUT_OF_SCOPE; key=SCOPE_EXPLAIN
+Bạn là ai? => class=OUT_OF_SCOPE
+Xin chào, tôi muốn ăn cơm. => class=FOOD_REQUEST; resp=FOOD_MATCH

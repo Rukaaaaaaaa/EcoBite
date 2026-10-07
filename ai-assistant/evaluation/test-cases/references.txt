@@ -1,0 +1,38 @@
+# References - 'quán thứ hai', 'cái rẻ hơn'... valid ONLY if results were shown; otherwise ask, never guess.
+=== rf-01 | ordinal
+Cho tôi cơm gà ở Cầu Giấy. => resp=FOOD_MATCH
+Quán thứ hai thì sao? => op=REFERENCE; resp=FOOD_MATCH; st.focus=2
+=== rf-02 | first one
+Tìm bún dưới 50k. => resp=FOOD_MATCH
+Món đầu tiên. => op=REFERENCE; st.focus=1
+=== rf-03 | cheaper
+Bún dưới 50k. => resp=FOOD_MATCH
+Cái rẻ hơn thì sao? => op=REFERENCE; st.pprice=cheaper; st.price=50000
+=== rf-04 | closer
+Cơm gà ở Cầu Giấy. => resp=FOOD_MATCH
+Có cái nào gần hơn không? => op=REFERENCE; st.dist=closer
+=== rf-05 | another one
+Cho tôi cơm gà. => resp=FOOD_MATCH
+Đổi sang cái khác. => op=REFERENCE; st.excl=last; resp=FOOD_MATCH
+=== rf-06 | the previous one
+Cho tôi cơm gà. => resp=FOOD_MATCH
+Cho tôi cái vừa nãy. => op=REFERENCE; st.focus=last
+=== rf-07 | nothing shown yet
+Quán thứ hai thì sao? => resp=CLARIFICATION; slots=referent
+=== rf-08 | nothing shown yet (2)
+Cho tôi món đó. => resp=CLARIFICATION; slots=referent
+=== rf-09 | after a NO_MATCH there is nothing to refer to
+Tôi muốn ăn sushi. => resp=NO_MATCH
+Quán thứ hai thì sao? => resp=CLARIFICATION; slots=referent
+=== rf-10 | 'that one'
+Cho tôi cơm gà. => resp=FOOD_MATCH
+Cái kia thì sao? => op=REFERENCE; st.focus=last
+=== rf-11 | which is best (must come from data, not invented)
+Phở dưới 50k. => resp=FOOD_MATCH
+Cái nào ngon nhất? => op=REFERENCE; resp=FOOD_MATCH
+=== rf-12 | question about a shown result
+Cơm gà dưới 50k. => resp=FOOD_MATCH
+Túi này còn bao nhiêu? => op=REFERENCE
+=== rf-13 | rejecting what was shown
+Cho tôi bún. => resp=FOOD_MATCH
+Không thích mấy cái này. => op=REFERENCE; st.excl=last

@@ -1,0 +1,68 @@
+# v0.2 multi-turn conversations G: more RESET / TOPIC SWITCH / CANCEL / CHANGE-OF-RECOMMENDATION cases (the first batches had few).
+
+=== v601 | spicy dropped, vegetarian added, price limit lifted | tags=change,change_topic,drop_price
+Mình muốn ăn cay. || c=F;u=+intent:SPICY;a=R
+Dưới 40k. || c=F;sub=FOLLOW_UP;u=price:40000;a=R
+Thôi không ăn cay nữa, đổi sang món chay. || c=F;sub=CORRECTION;u=-intent:SPICY,+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+Giá thì thôi, không cần giới hạn. || c=F;sub=CORRECTION;u=price:-;a=R
+final: intent=VEGETARIAN;diet=VEGETARIAN
+
+=== v602 | an explicit new topic wipes dinner, place and price | tags=reset,change_topic
+Tìm giúp mình bữa tối ở Cầu Giấy, dưới 60k. || c=F;u=+meal:DINNER,loc:Cầu Giấy,price:60000;a=Q:o
+Cơm gà. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+intent:HIGH_PROTEIN;a=R
+Giờ mình cần đồ uống cho ngày mai, không liên quan bữa tối. || c=F;sub=CANCEL;u=reset,+intent:DRINK,time:TOMORROW;a=R
+Cà phê ít đường. || c=F;sub=FOLLOW_UP;u=+avoid:SWEET;a=R
+final: intent=DRINK;time=TOMORROW;avoid=SWEET
+
+=== v603 | cancel, then start over from nothing | tags=reset,cancel_request
+Cho mình bún chả. || c=F;u=+intent:NOODLES;a=R
+Hủy yêu cầu đó giúp mình. || c=F;sub=CANCEL;u=reset;a=C
+Mình hỏi lại từ đầu nhé: ăn gì bây giờ nhỉ? || c=F;a=Q:ompl
+Cơm hộp. || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+final: intent=RICE
+
+=== v604 | breakfast turns into dinner | tags=change,meal,change_topic
+Tìm đồ ăn sáng. || c=F;u=+meal:BREAKFAST;a=Q:opl
+Bánh mì. || c=F;sub=FOLLOW_UP;u=+intent:BREAD_SNACK;a=R
+Thôi bỏ chuyện ăn sáng, mình cần đồ ăn tối. || c=F;sub=CORRECTION;u=-meal:BREAKFAST,+meal:DINNER,-intent:BREAD_SNACK;a=Q:opl
+Cơm tấm. || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+final: meal=DINNER;intent=RICE
+
+=== v605 | an off-topic request, then a clean new search | tags=reset,oos_return
+Mình muốn ăn phở dưới 50k. || c=F;u=+intent:NOODLES,price:50000;a=R
+Viết code cho tôi. || c=O;sub=CODING;a=O1
+Quên cái phở đi, tìm giúp mình đồ uống. || c=F;sub=CANCEL;u=reset,+intent:DRINK;a=R
+Trà sữa. || c=F;sub=FOLLOW_UP;a=R
+final: intent=DRINK
+
+=== v606 | "that one did not suit me" then a new type of food | tags=change,change_recommendation,reference
+Tìm món cay ở Đống Đa. || c=F;u=+intent:SPICY,loc:Đống Đa;a=R
+Món vừa rồi không hợp, cho mình thứ khác. || c=F;sub=REFERENCE;u=+excl:last;a=X:discard
+Thế còn món chay thì sao? || c=F;sub=CORRECTION;u=-intent:SPICY,+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+final: loc=Đống Đa;excl=last;intent=VEGETARIAN;diet=VEGETARIAN
+
+=== v607 | vegan relaxed to vegetarian, then a dish | tags=change,drop_diet,dietary
+Tôi ăn thuần chay. || c=F;u=+intent:VEGETARIAN,+diet:VEGAN;a=R
+Bữa trưa ở Thanh Xuân. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH,loc:Thanh Xuân;a=R
+Hôm nay tôi ăn trứng sữa được. || c=F;sub=CORRECTION;u=-diet:VEGAN,+diet:VEGETARIAN;a=R
+Cơm nhé. || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+final: intent=RICE,VEGETARIAN;diet=VEGETARIAN;meal=LUNCH;loc=Thanh Xuân
+
+=== v608 | the place is dropped, then "near me" | tags=change,location
+Tìm trà sữa ở Cầu Giấy. || c=F;u=+intent:DRINK,loc:Cầu Giấy;a=R
+Không cần chọn khu vực nữa, đâu cũng được. || c=F;sub=CORRECTION;u=loc:-;a=R
+Mà gần nhà mình hơn thì tốt. || c=F;sub=FOLLOW_UP;u=nearby:true;a=R
+final: intent=DRINK;nearby=true
+
+=== v609 | tonight becomes tomorrow morning, and the dish changes | tags=change,time,meal
+Tối nay ăn cơm. || c=F;u=+intent:RICE,+meal:DINNER,time:TONIGHT;a=R
+Thôi để sáng mai đi. || c=F;sub=CORRECTION;u=-meal:DINNER,+meal:BREAKFAST,time:TOMORROW;a=R
+Đổi thành xôi. || c=F;sub=CORRECTION;u=-intent:RICE,+intent:BREAD_SNACK;a=R
+final: meal=BREAKFAST;time=TOMORROW;intent=BREAD_SNACK
+
+=== v610 | everything dropped, then vague again | tags=reset,ambiguous
+Cho mình món cay dưới 30k. || c=F;u=+intent:SPICY,price:30000;a=R
+Thôi mình tính lại, bỏ hết đi. || c=F;sub=CANCEL;u=reset;a=C
+Có gì ngon không? || c=F;a=Q:ompl
+Gần đây ấy. || c=F;sub=FOLLOW_UP;u=nearby:true;a=Q:omp
+final: nearby=true

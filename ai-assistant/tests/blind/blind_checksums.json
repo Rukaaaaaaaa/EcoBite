@@ -1,0 +1,7 @@
+{
+ "note": "md5 of the blind sources at freeze time. Do not edit the sources afterwards.",
+ "sources": {
+  "blind_single.txt": "9e601e58cec9a3cba465b638a7ba9a92",
+  "blind_conversations.txt": "5cf547a5be113a5089f4c89bfbc888a8"
+ }
+}
