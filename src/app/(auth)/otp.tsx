@@ -6,10 +6,11 @@ import { AppText, Button, Header, IconTile, OtpInput, Screen } from '@/component
 import { OTP_RESEND_SECONDS } from '@/constants';
 import { REGISTER_ROUTE, getDemoHints, resendOtp, submitOtp, useAuth, useAuthGuard } from '@/features/auth';
 import { useBack, useCountdown } from '@/hooks';
-import { formatCountdown, formatPhone } from '@/utils/format';
+import { formatCountdown } from '@/utils/format';
 
 /**
- * 03 OTP (reference 1.8): 4-digit code, 60 s resend countdown, verify.
+ * 03 OTP (reference 1.8): 4-digit code sent to the registration EMAIL (there is
+ * no SMS verification), 60 s resend countdown, verify.
  * The demo OTP is documented in data/mock/auth.ts (shown as a hint in __DEV__).
  */
 export default function OtpScreen() {
@@ -48,13 +49,13 @@ export default function OtpScreen() {
   return (
     <Screen padded={false} header={<Header onBack={goBack} />} contentStyle={{ paddingHorizontal: 20, gap: 22 }}>
       <View style={{ gap: 8 }}>
-        <IconTile name="phone" size="xl" iconSize={26} />
+        <IconTile name="mail" size="xl" iconSize={26} />
         <AppText variant="title" style={{ marginTop: 6 }}>
           Nhập mã xác thực
         </AppText>
         <AppText variant="muted">
-          Chúng tôi vừa gửi mã 4 số tới{'\n'}
-          <AppText variant="bodyStrong">{formatPhone(pendingRegistration.phone)}</AppText>
+          Chúng tôi vừa gửi mã 4 số tới email{'\n'}
+          <AppText variant="bodyStrong">{pendingRegistration.email}</AppText>
         </AppText>
       </View>
       <OtpInput

@@ -1,0 +1,953 @@
+{
+  "areas": [
+    {
+      "id": "area_cau_giay",
+      "name": "Cầu Giấy",
+      "city": "Hà Nội",
+      "restaurantCount": 6
+    },
+    {
+      "id": "area_dong_da",
+      "name": "Đống Đa",
+      "city": "Hà Nội",
+      "restaurantCount": 6
+    },
+    {
+      "id": "area_ba_dinh",
+      "name": "Ba Đình",
+      "city": "Hà Nội",
+      "restaurantCount": 6
+    },
+    {
+      "id": "area_thanh_xuan",
+      "name": "Thanh Xuân",
+      "city": "Hà Nội",
+      "restaurantCount": 6
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_all",
+      "name": "Tất cả",
+      "count": 12
+    },
+    {
+      "id": "cat_rice",
+      "name": "Cơm",
+      "count": 7
+    },
+    {
+      "id": "cat_noodle",
+      "name": "Mì",
+      "count": 5
+    },
+    {
+      "id": "cat_healthy",
+      "name": "Healthy",
+      "count": 4
+    },
+    {
+      "id": "cat_dessert",
+      "name": "Tráng miệng",
+      "count": 6
+    },
+    {
+      "id": "cat_drink",
+      "name": "Đồ uống",
+      "count": 3
+    },
+    {
+      "id": "cat_cake",
+      "name": "Bánh",
+      "count": 4
+    },
+    {
+      "id": "cat_vegan",
+      "name": "Chay",
+      "count": 2
+    }
+  ],
+  "restaurants": [
+    {
+      "id": "res_01",
+      "name": "Bếp Nhà Lá",
+      "categoryId": "cat_rice",
+      "areaId": "area_cau_giay",
+      "address": "Số 24 Trần Thái Tông, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+      "phone": "0912 345 678",
+      "location": {
+        "latitude": 21.0367,
+        "longitude": 105.79
+      },
+      "distanceKm": 1.2,
+      "walkMinutes": 15,
+      "rating": 4.8,
+      "ratingCount": 214,
+      "art": "rice",
+      "pickupLocationId": "pl_01"
+    },
+    {
+      "id": "res_02",
+      "name": "Sushi House",
+      "categoryId": "cat_rice",
+      "areaId": "area_ba_dinh",
+      "address": "Số 12 Liễu Giai, P. Liễu Giai, Q. Ba Đình, Hà Nội",
+      "phone": "0912 345 002",
+      "location": {
+        "latitude": 21.0355,
+        "longitude": 105.8155
+      },
+      "distanceKm": 1.5,
+      "walkMinutes": 18,
+      "rating": 4.7,
+      "ratingCount": 168,
+      "art": "sushi",
+      "pickupLocationId": "pl_02"
+    },
+    {
+      "id": "res_03",
+      "name": "Bún Bò Cay",
+      "categoryId": "cat_noodle",
+      "areaId": "area_dong_da",
+      "address": "Số 3 Tôn Đức Thắng, P. Quốc Tử Giám, Q. Đống Đa, Hà Nội",
+      "phone": "0912 345 003",
+      "location": {
+        "latitude": 21.0278,
+        "longitude": 105.8342
+      },
+      "distanceKm": 0.8,
+      "walkMinutes": 10,
+      "rating": 4.7,
+      "ratingCount": 96,
+      "art": "noodle",
+      "pickupLocationId": "pl_03"
+    },
+    {
+      "id": "res_04",
+      "name": "Cơm Niêu Quê",
+      "categoryId": "cat_rice",
+      "areaId": "area_thanh_xuan",
+      "address": "Số 88 Nguyễn Trãi, P. Thượng Đình, Q. Thanh Xuân, Hà Nội",
+      "phone": "0912 345 004",
+      "location": {
+        "latitude": 20.9945,
+        "longitude": 105.8118
+      },
+      "distanceKm": 2.1,
+      "walkMinutes": 26,
+      "rating": 4.6,
+      "ratingCount": 121,
+      "art": "clay",
+      "pickupLocationId": "pl_04"
+    },
+    {
+      "id": "res_05",
+      "name": "Salad Nhà Gấu",
+      "categoryId": "cat_healthy",
+      "areaId": "area_cau_giay",
+      "address": "Số 8 Duy Tân, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+      "phone": "0912 345 005",
+      "location": {
+        "latitude": 21.0312,
+        "longitude": 105.7826
+      },
+      "distanceKm": 1.8,
+      "walkMinutes": 22,
+      "rating": 4.9,
+      "ratingCount": 77,
+      "art": "salad",
+      "pickupLocationId": "pl_05"
+    },
+    {
+      "id": "res_06",
+      "name": "Chè Sen Bà Tâm",
+      "categoryId": "cat_dessert",
+      "areaId": "area_dong_da",
+      "address": "Số 5 Tây Sơn, P. Quang Trung, Q. Đống Đa, Hà Nội",
+      "phone": "0912 345 006",
+      "location": {
+        "latitude": 21.0089,
+        "longitude": 105.8231
+      },
+      "distanceKm": 0.9,
+      "walkMinutes": 11,
+      "rating": 4.5,
+      "ratingCount": 204,
+      "art": "dessert",
+      "pickupLocationId": "pl_06"
+    }
+  ],
+  "foodBags": [
+    {
+      "id": "bag_01",
+      "restaurantId": "res_01",
+      "name": "Túi cơm chiều",
+      "summary": "Cơm + 2 món mặn + canh",
+      "originalPrice": 56000,
+      "price": 45000,
+      "left": 3,
+      "pickupWindow": {
+        "label": "17:30 – 19:30",
+        "start": "17:30",
+        "end": "19:30"
+      },
+      "art": "rice",
+      "contents": [
+        "Cơm trắng hoặc cơm gạo lứt",
+        "2 món mặn thay đổi theo ngày",
+        "1 món rau xào hoặc luộc",
+        "1 phần canh",
+        "Kèm hộp giấy phân huỷ được"
+      ],
+      "allergens": {
+        "peanut": true,
+        "seafood": true,
+        "gluten": "maybe",
+        "dairy": false,
+        "egg": false,
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_02",
+      "restaurantId": "res_01",
+      "name": "Túi chay thanh đạm",
+      "summary": "Cơm gạo lứt + 3 món chay",
+      "originalPrice": 48000,
+      "price": 38000,
+      "left": 1,
+      "pickupWindow": {
+        "label": "18:00 – 20:00",
+        "start": "18:00",
+        "end": "20:00"
+      },
+      "art": "salad",
+      "contents": [
+        "Cơm gạo lứt",
+        "3 món chay theo ngày",
+        "Canh rau củ"
+      ],
+      "allergens": {
+        "peanut": true,
+        "seafood": false,
+        "gluten": "maybe",
+        "dairy": false,
+        "egg": false,
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_03",
+      "restaurantId": "res_01",
+      "name": "Túi bất ngờ cuối ngày",
+      "summary": "Món còn lại trong bếp",
+      "originalPrice": 45000,
+      "price": 29000,
+      "left": 1,
+      "pickupWindow": {
+        "label": "20:00 – 21:30",
+        "start": "20:00",
+        "end": "21:30"
+      },
+      "art": "clay",
+      "lastCall": true,
+      "contents": [
+        "Các món bếp còn lại trong ngày"
+      ],
+      "allergens": {
+        "peanut": true,
+        "seafood": true,
+        "gluten": "maybe",
+        "dairy": false,
+        "egg": false,
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_04",
+      "restaurantId": "res_03",
+      "name": "Túi bún bò cay",
+      "summary": "Bún bò + rau sống",
+      "originalPrice": 55000,
+      "price": 45000,
+      "left": 3,
+      "pickupWindow": {
+        "label": "17:30 – 19:00",
+        "start": "17:30",
+        "end": "19:00"
+      },
+      "art": "noodle",
+      "contents": [
+        "Bún bò",
+        "Rau sống",
+        "Nước dùng đóng riêng"
+      ],
+      "allergens": {
+        "peanut": false,
+        "seafood": true,
+        "gluten": true,
+        "dairy": false,
+        "egg": false,
+        "spicy": true
+      }
+    },
+    {
+      "id": "bag_05",
+      "restaurantId": "res_05",
+      "name": "Túi salad chiều",
+      "summary": "Salad + ức gà + sốt",
+      "originalPrice": 65000,
+      "price": 52000,
+      "left": 2,
+      "pickupWindow": {
+        "label": "17:00 – 18:30",
+        "start": "17:00",
+        "end": "18:30"
+      },
+      "art": "salad",
+      "contents": [
+        "Salad rau củ",
+        "Ức gà áp chảo",
+        "Sốt mè rang"
+      ],
+      "allergens": {
+        "peanut": true,
+        "seafood": false,
+        "gluten": false,
+        "dairy": true,
+        "egg": true,
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_06",
+      "restaurantId": "res_06",
+      "name": "Túi tráng miệng",
+      "summary": "Chè sen + hoa quả",
+      "originalPrice": 30000,
+      "price": 25000,
+      "left": 3,
+      "pickupWindow": {
+        "label": "19:00 – 21:30",
+        "start": "19:00",
+        "end": "21:30"
+      },
+      "art": "dessert",
+      "contents": [
+        "Chè hạt sen",
+        "Hoa quả theo mùa"
+      ],
+      "allergens": {
+        "peanut": false,
+        "seafood": false,
+        "gluten": false,
+        "dairy": true,
+        "egg": false,
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_07",
+      "restaurantId": "res_02",
+      "name": "Túi sushi chiều",
+      "summary": "Sushi + cuốn theo ngày",
+      "originalPrice": 75000,
+      "price": 60000,
+      "left": 0,
+      "pickupWindow": {
+        "label": "18:30 – 21:00",
+        "start": "18:30",
+        "end": "21:00"
+      },
+      "art": "sushi",
+      "contents": [
+        "Sushi và cuốn theo ngày",
+        "Wasabi và nước tương"
+      ],
+      "allergens": {
+        "peanut": false,
+        "seafood": true,
+        "gluten": "maybe",
+        "dairy": false,
+        "egg": "maybe",
+        "spicy": false
+      }
+    },
+    {
+      "id": "bag_08",
+      "restaurantId": "res_04",
+      "name": "Túi cơm niêu",
+      "summary": "Cơm niêu + món mặn + canh",
+      "originalPrice": 45000,
+      "price": 38000,
+      "left": 4,
+      "pickupWindow": {
+        "label": "19:00 – 21:00",
+        "start": "19:00",
+        "end": "21:00"
+      },
+      "art": "clay",
+      "contents": [
+        "Cơm niêu",
+        "Món mặn theo ngày",
+        "Canh"
+      ],
+      "allergens": {
+        "peanut": "maybe",
+        "seafood": false,
+        "gluten": false,
+        "dairy": false,
+        "egg": false,
+        "spicy": true
+      }
+    }
+  ],
+  "pickupLocations": [
+    {
+      "id": "pl_01",
+      "restaurantId": "res_01",
+      "label": "Bếp Nhà Lá",
+      "address": "Số 24 Trần Thái Tông, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+      "location": {
+        "latitude": 21.0367,
+        "longitude": 105.79
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    },
+    {
+      "id": "pl_02",
+      "restaurantId": "res_02",
+      "label": "Sushi House",
+      "address": "Số 12 Liễu Giai, P. Liễu Giai, Q. Ba Đình, Hà Nội",
+      "location": {
+        "latitude": 21.0355,
+        "longitude": 105.8155
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    },
+    {
+      "id": "pl_03",
+      "restaurantId": "res_03",
+      "label": "Bún Bò Cay",
+      "address": "Số 3 Tôn Đức Thắng, P. Quốc Tử Giám, Q. Đống Đa, Hà Nội",
+      "location": {
+        "latitude": 21.0278,
+        "longitude": 105.8342
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    },
+    {
+      "id": "pl_04",
+      "restaurantId": "res_04",
+      "label": "Cơm Niêu Quê",
+      "address": "Số 88 Nguyễn Trãi, P. Thượng Đình, Q. Thanh Xuân, Hà Nội",
+      "location": {
+        "latitude": 20.9945,
+        "longitude": 105.8118
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    },
+    {
+      "id": "pl_05",
+      "restaurantId": "res_05",
+      "label": "Salad Nhà Gấu",
+      "address": "Số 8 Duy Tân, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+      "location": {
+        "latitude": 21.0312,
+        "longitude": 105.7826
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    },
+    {
+      "id": "pl_06",
+      "restaurantId": "res_06",
+      "label": "Chè Sen Bà Tâm",
+      "address": "Số 5 Tây Sơn, P. Quang Trung, Q. Đống Đa, Hà Nội",
+      "location": {
+        "latitude": 21.0089,
+        "longitude": 105.8231
+      },
+      "instructions": "Đưa mã QR nhận hàng cho nhân viên quét. Nếu máy quán hỏng, đọc mã đơn cho nhân viên nhập tay."
+    }
+  ],
+  "pickupSlots": [
+    {
+      "id": "slot_1630",
+      "label": "16:30",
+      "date": "2026-09-14",
+      "start": "16:30",
+      "end": "16:30",
+      "left": 5
+    },
+    {
+      "id": "slot_1700",
+      "label": "17:00",
+      "date": "2026-09-14",
+      "start": "17:00",
+      "end": "17:00",
+      "left": 5
+    },
+    {
+      "id": "slot_1730",
+      "label": "17:30",
+      "date": "2026-09-14",
+      "start": "17:30",
+      "end": "17:30",
+      "left": 5
+    },
+    {
+      "id": "slot_1800",
+      "label": "18:00",
+      "date": "2026-09-14",
+      "start": "18:00",
+      "end": "18:00",
+      "left": 5
+    },
+    {
+      "id": "slot_1830",
+      "label": "18:30",
+      "date": "2026-09-14",
+      "start": "18:30",
+      "end": "18:30",
+      "left": 5
+    },
+    {
+      "id": "slot_1900",
+      "label": "19:00",
+      "date": "2026-09-14",
+      "start": "19:00",
+      "end": "19:00",
+      "left": 5
+    },
+    {
+      "id": "slot_1930",
+      "label": "19:30",
+      "date": "2026-09-14",
+      "start": "19:30",
+      "end": "19:30",
+      "left": 5
+    },
+    {
+      "id": "slot_2000",
+      "label": "20:00",
+      "date": "2026-09-14",
+      "start": "20:00",
+      "end": "20:00",
+      "left": 5
+    },
+    {
+      "id": "slot_2030",
+      "label": "20:30",
+      "date": "2026-09-14",
+      "start": "20:30",
+      "end": "20:30",
+      "left": 5
+    },
+    {
+      "id": "slot_2100",
+      "label": "21:00",
+      "date": "2026-09-14",
+      "start": "21:00",
+      "end": "21:00",
+      "left": 5
+    },
+    {
+      "id": "slot_2130",
+      "label": "21:30",
+      "date": "2026-09-14",
+      "start": "21:30",
+      "end": "21:30",
+      "left": 5
+    }
+  ],
+  "promos": [
+    {
+      "code": "ECOBITE10K",
+      "label": "Giảm 10.000đ",
+      "minTotal": 80000,
+      "amount": 10000,
+      "expires": "20/09",
+      "usable": true
+    },
+    {
+      "code": "CHAY15",
+      "label": "Giảm 15% tối đa 20.000đ",
+      "minTotal": 0,
+      "percent": 15,
+      "cap": 20000,
+      "expires": "30/09",
+      "usable": true,
+      "onlyVegan": true
+    },
+    {
+      "code": "ECOBITE30K",
+      "label": "Giảm 30.000đ",
+      "minTotal": 150000,
+      "amount": 30000,
+      "expires": "25/09",
+      "usable": false
+    }
+  ],
+  "users": [
+    {
+      "id": "usr_001",
+      "name": "Nguyễn Hoàng Dương",
+      "phone": "0912 345 678",
+      "email": "duong.nguyen@email.com",
+      "area": "Phường Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội",
+      "memberSince": "2026-08",
+      "walletBalance": 128000,
+      "savedRestaurants": [
+        "res_01",
+        "res_05",
+        "res_02",
+        "res_06"
+      ],
+      "impact": {
+        "bagsSaved": 9,
+        "foodKg": 10.8,
+        "co2Kg": 22.5,
+        "moneySaved": 312000
+      }
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord_2409_017",
+      "orderCode": "EB-2409-017",
+      "checkoutId": "chk_2409_017",
+      "userId": "usr_001",
+      "restaurantId": "res_01",
+      "pickupLocationId": "pl_01",
+      "items": [
+        {
+          "foodBagId": "bag_01",
+          "name": "Túi cơm chiều",
+          "quantity": 2,
+          "unitPrice": 45000,
+          "originalPrice": 56000,
+          "ownBox": true
+        }
+      ],
+      "money": {
+        "subtotal": 90000,
+        "bagSavings": 22000,
+        "promoDiscount": 10000,
+        "ownBoxDiscount": 4000,
+        "total": 76000
+      },
+      "promoCode": "ECOBITE10K",
+      "status": "ready",
+      "paymentStatus": "success",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "18:30 – 19:00",
+        "date": "2026-09-14",
+        "start": "18:30",
+        "end": "19:00"
+      },
+      "pickupQr": {
+        "kind": "pickup",
+        "orderId": "ord_2409_017",
+        "orderCode": "EB-2409-017",
+        "token": "pk_7f3a9c21e0b84d55",
+        "issuedAt": "2026-09-14T17:38:00+07:00",
+        "verifiedAt": null
+      },
+      "cancellation": null,
+      "statusHistory": {
+        "placed": "2026-09-14T17:36:00+07:00",
+        "paid": "2026-09-14T17:38:00+07:00",
+        "preparing": "2026-09-14T17:52:00+07:00",
+        "ready": "2026-09-14T18:24:00+07:00"
+      },
+      "createdAt": "2026-09-14T17:36:00+07:00"
+    },
+    {
+      "id": "ord_2409_018",
+      "orderCode": "EB-2409-018",
+      "checkoutId": "chk_2409_017",
+      "userId": "usr_001",
+      "restaurantId": "res_06",
+      "pickupLocationId": "pl_06",
+      "items": [
+        {
+          "foodBagId": "bag_06",
+          "name": "Túi tráng miệng",
+          "quantity": 1,
+          "unitPrice": 25000,
+          "originalPrice": 30000,
+          "ownBox": false
+        }
+      ],
+      "money": {
+        "subtotal": 25000,
+        "bagSavings": 5000,
+        "promoDiscount": 0,
+        "ownBoxDiscount": 0,
+        "total": 25000
+      },
+      "promoCode": null,
+      "status": "preparing",
+      "paymentStatus": "success",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "19:30 – 20:00",
+        "date": "2026-09-14",
+        "start": "19:30",
+        "end": "20:00"
+      },
+      "pickupQr": {
+        "kind": "pickup",
+        "orderId": "ord_2409_018",
+        "orderCode": "EB-2409-018",
+        "token": "pk_1d84be7702ac93f6",
+        "issuedAt": "2026-09-14T17:38:00+07:00",
+        "verifiedAt": null
+      },
+      "cancellation": null,
+      "statusHistory": {
+        "placed": "2026-09-14T17:36:00+07:00",
+        "paid": "2026-09-14T17:38:00+07:00",
+        "preparing": "2026-09-14T17:55:00+07:00"
+      },
+      "createdAt": "2026-09-14T17:36:00+07:00"
+    },
+    {
+      "id": "ord_2409_014",
+      "orderCode": "EB-2409-014",
+      "checkoutId": "chk_2409_014",
+      "userId": "usr_001",
+      "restaurantId": "res_05",
+      "pickupLocationId": "pl_05",
+      "items": [
+        {
+          "foodBagId": "bag_05",
+          "name": "Túi salad chiều",
+          "quantity": 1,
+          "unitPrice": 52000,
+          "originalPrice": 65000,
+          "ownBox": false
+        }
+      ],
+      "money": {
+        "subtotal": 52000,
+        "bagSavings": 13000,
+        "promoDiscount": 0,
+        "ownBoxDiscount": 0,
+        "total": 52000
+      },
+      "promoCode": null,
+      "status": "picked_up",
+      "paymentStatus": "success",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "18:00 – 18:30",
+        "date": "2026-09-12",
+        "start": "18:00",
+        "end": "18:30"
+      },
+      "pickupQr": {
+        "kind": "pickup",
+        "orderId": "ord_2409_014",
+        "orderCode": "EB-2409-014",
+        "token": "pk_c2e05a9b3814d7f0",
+        "issuedAt": "2026-09-12T17:20:00+07:00",
+        "verifiedAt": "2026-09-12T18:10:00+07:00"
+      },
+      "cancellation": null,
+      "statusHistory": {
+        "placed": "2026-09-12T17:18:00+07:00",
+        "paid": "2026-09-12T17:20:00+07:00",
+        "preparing": "2026-09-12T17:35:00+07:00",
+        "ready": "2026-09-12T17:58:00+07:00",
+        "qr_verified": "2026-09-12T18:10:00+07:00",
+        "picked_up": "2026-09-12T18:10:00+07:00"
+      },
+      "createdAt": "2026-09-12T17:18:00+07:00"
+    },
+    {
+      "id": "ord_2409_009",
+      "orderCode": "EB-2409-009",
+      "checkoutId": "chk_2409_009",
+      "userId": "usr_001",
+      "restaurantId": "res_06",
+      "pickupLocationId": "pl_06",
+      "items": [
+        {
+          "foodBagId": "bag_06",
+          "name": "Túi tráng miệng",
+          "quantity": 2,
+          "unitPrice": 25000,
+          "originalPrice": 30000,
+          "ownBox": false
+        }
+      ],
+      "money": {
+        "subtotal": 50000,
+        "bagSavings": 10000,
+        "promoDiscount": 0,
+        "ownBoxDiscount": 0,
+        "total": 50000
+      },
+      "promoCode": null,
+      "status": "picked_up",
+      "paymentStatus": "success",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "19:30 – 20:00",
+        "date": "2026-09-09",
+        "start": "19:30",
+        "end": "20:00"
+      },
+      "pickupQr": {
+        "kind": "pickup",
+        "orderId": "ord_2409_009",
+        "orderCode": "EB-2409-009",
+        "token": "pk_9a17d3c85e2b40f1",
+        "issuedAt": "2026-09-09T18:40:00+07:00",
+        "verifiedAt": "2026-09-09T19:22:00+07:00"
+      },
+      "cancellation": null,
+      "statusHistory": {
+        "placed": "2026-09-09T18:38:00+07:00",
+        "paid": "2026-09-09T18:40:00+07:00",
+        "preparing": "2026-09-09T18:55:00+07:00",
+        "ready": "2026-09-09T19:15:00+07:00",
+        "qr_verified": "2026-09-09T19:22:00+07:00",
+        "picked_up": "2026-09-09T19:22:00+07:00"
+      },
+      "createdAt": "2026-09-09T18:38:00+07:00"
+    },
+    {
+      "id": "ord_2409_011",
+      "orderCode": "EB-2409-011",
+      "checkoutId": "chk_2409_011",
+      "userId": "usr_001",
+      "restaurantId": "res_02",
+      "pickupLocationId": "pl_02",
+      "items": [
+        {
+          "foodBagId": "bag_07",
+          "name": "Túi sushi chiều",
+          "quantity": 1,
+          "unitPrice": 60000,
+          "originalPrice": 75000,
+          "ownBox": false
+        }
+      ],
+      "money": {
+        "subtotal": 60000,
+        "bagSavings": 15000,
+        "promoDiscount": 0,
+        "ownBoxDiscount": 0,
+        "total": 60000
+      },
+      "promoCode": null,
+      "status": "cancelled",
+      "paymentStatus": "success",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "17:30 – 18:00",
+        "date": "2026-09-10",
+        "start": "17:30",
+        "end": "18:00"
+      },
+      "pickupQr": null,
+      "cancellation": {
+        "reason": "Không tới kịp giờ",
+        "cancelledBy": "customer",
+        "cancelledAt": "2026-09-10T16:50:00+07:00",
+        "refund": {
+          "amount": 60000,
+          "status": "refunded",
+          "refundedAt": "2026-09-11T09:00:00+07:00"
+        }
+      },
+      "statusHistory": {
+        "placed": "2026-09-10T16:30:00+07:00",
+        "paid": "2026-09-10T16:32:00+07:00",
+        "cancelled": "2026-09-10T16:50:00+07:00"
+      },
+      "createdAt": "2026-09-10T16:30:00+07:00"
+    },
+    {
+      "id": "ord_2408_022",
+      "orderCode": "EB-2408-022",
+      "checkoutId": "chk_2408_022",
+      "userId": "usr_001",
+      "restaurantId": "res_04",
+      "pickupLocationId": "pl_04",
+      "items": [
+        {
+          "foodBagId": "bag_08",
+          "name": "Túi cơm niêu",
+          "quantity": 1,
+          "unitPrice": 38000,
+          "originalPrice": 45000,
+          "ownBox": false
+        }
+      ],
+      "money": {
+        "subtotal": 38000,
+        "bagSavings": 7000,
+        "promoDiscount": 0,
+        "ownBoxDiscount": 0,
+        "total": 38000
+      },
+      "promoCode": null,
+      "status": "expired",
+      "paymentStatus": "expired",
+      "paymentMethod": "bank_qr",
+      "pickupSlot": {
+        "label": "19:00 – 19:30",
+        "date": "2026-08-22",
+        "start": "19:00",
+        "end": "19:30"
+      },
+      "pickupQr": null,
+      "cancellation": null,
+      "statusHistory": {
+        "placed": "2026-08-22T18:00:00+07:00",
+        "expired": "2026-08-22T18:10:00+07:00"
+      },
+      "createdAt": "2026-08-22T18:00:00+07:00"
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "bank_qr",
+      "label": "Chuyển khoản QR ngân hàng",
+      "description": "App tự nhận khi tiền về · không phí",
+      "enabled": true,
+      "badge": "Khuyên dùng"
+    },
+    {
+      "id": "e_wallet",
+      "label": "Ví điện tử",
+      "description": "MoMo, ZaloPay, VNPay",
+      "enabled": false,
+      "badge": "Sắp có"
+    },
+    {
+      "id": "card",
+      "label": "Thẻ ngân hàng",
+      "description": "Thêm thẻ mới",
+      "enabled": false,
+      "badge": "Sắp có"
+    },
+    {
+      "id": "cash",
+      "label": "Tiền mặt tại quán",
+      "description": "Trả khi tới lấy túi · cần quán đồng ý",
+      "enabled": false,
+      "badge": "Sắp có"
+    }
+  ],
+  "bankAccount": {
+    "bank": "Vietcombank (demo)",
+    "accountName": "CTY TNHH ECOBITE",
+    "accountNumber": "0000 1234 5678",
+    "isDemo": true
+  }
+}

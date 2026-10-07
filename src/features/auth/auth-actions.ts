@@ -47,7 +47,7 @@ export const completeOnboarding = (): AuthResult => {
   return next();
 };
 
-/** Register (1.7): reserve credentials, "send" the OTP → OTP screen. */
+/** Register (1.7): reserve credentials, email the OTP → OTP screen. */
 export async function startRegistration(input: {
   phone: string;
   email: string;
@@ -70,17 +70,18 @@ export async function startRegistration(input: {
       : fail('email', AUTH_MESSAGES.emailTaken);
   }
   const phone = normalizePhone(input.phone);
-  await authService.sendOtp(phone);
-  dispatchAuth({ type: 'registration_started', phone, email: input.email.trim().toLowerCase() });
+  const email = input.email.trim().toLowerCase();
+  await authService.sendOtp(email);
+  dispatchAuth({ type: 'registration_started', phone, email });
   return next();
 }
 
-/** OTP (1.8): correct code → Create Profile; wrong code → stays on OTP. */
+/** OTP (1.8, sent by email): correct code → Create Profile; wrong code → stays on OTP. */
 export async function submitOtp(code: string): Promise<AuthResult> {
   const pending = getAuthState().pendingRegistration;
   if (!pending) return fail('form', AUTH_MESSAGES.otpInvalid);
   if (!isValidOtp(code)) return fail('otp', AUTH_MESSAGES.otpIncomplete);
-  const result = await authService.verifyOtp(pending.phone, code);
+  const result = await authService.verifyOtp(pending.email, code);
   if (!result.ok) return fail('otp', AUTH_MESSAGES.otpInvalid);
   dispatchAuth({
     type: 'otp_verified',
@@ -89,11 +90,11 @@ export async function submitOtp(code: string): Promise<AuthResult> {
   return next();
 }
 
-/** "Gửi lại mã": asks for a new OTP; the caller restarts its countdown. */
+/** "Gửi lại mã": emails a new OTP; the caller restarts its countdown. */
 export async function resendOtp(): Promise<{ ok: boolean; resendAfterSeconds: number }> {
   const pending = getAuthState().pendingRegistration;
   if (!pending) return { ok: false, resendAfterSeconds: 0 };
-  const { resendAfterSeconds } = await authService.sendOtp(pending.phone);
+  const { resendAfterSeconds } = await authService.sendOtp(pending.email);
   return { ok: true, resendAfterSeconds };
 }
 

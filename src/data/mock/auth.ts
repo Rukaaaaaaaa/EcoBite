@@ -1,7 +1,8 @@
 /**
- * DEMO AUTHENTICATION VALUES (mock only, no SMS provider, no backend).
+ * DEMO AUTHENTICATION VALUES (mock only, no email is sent, no backend).
  *
- *  - OTP for every phone number: 1234 (4 digits, as in reference screen 1.8)
+ *  - Registration OTP (verified by email, no SMS) for every address: 1234
+ *    (4 digits, as in reference screen 1.8)
  *  - Demo account (seed user): duong.nguyen@email.com or 0912 345 678,
  *    password EcoBite123
  *
