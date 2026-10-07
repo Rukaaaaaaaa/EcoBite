@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EcoBite AI Assistant - boundary dataset record (dataset/processed/boundary/single.jsonl)",
+  "description": "Extends, does not replace, the v0.1 record. request_class is decidable from the message; FOOD_MATCH vs NO_MATCH is a system outcome (needs catalog availability) so FOOD_REQUEST records only carry a 'scenario' hint. Conversations (conversations.jsonl) hold {id,title,turns:[{text,request_class,subtype,expected,availability}],source} and are evaluation-only.",
+  "type": "object",
+  "required": ["id", "text", "request_class", "split"],
+  "properties": {
+    "id": { "type": "string" },
+    "text": { "type": "string", "minLength": 1 },
+    "request_class": { "enum": ["FOOD_REQUEST", "INVALID_FOOD", "OUT_OF_SCOPE"] },
+    "subtype": { "type": ["string", "null"], "description": "OUT_OF_SCOPE: BUSINESS_INFO TEAM_INFO CODING SYSTEM_INTERNALS AI_IDENTITY ACADEMIC GENERAL_KNOWLEDGE PERSONAL_CASUAL MEDICAL_ADVICE COOKING_HOWTO FIGURATIVE PROMPT_EXTRACTION INJECTION PERSONA_SWITCH MANIPULATION INSISTENCE INSULT PRIVATE_DATA MIXED_REQUEST GREETING THANKS CAPABILITY (last three are 'soft'). INVALID_FOOD: BODILY_WASTE NON_EDIBLE_OBJECT SPOILED_UNSAFE UNSUITABLE_FOR_HUMANS NONSENSE_FOOD INAPPROPRIATE_FOOD. FOOD_REQUEST: FOLLOW_UP or null." },
+    "scenario": { "enum": ["FOOD_MATCH", "NO_MATCH", null], "description": "FOOD_REQUEST only: what the sample is meant to exercise downstream." },
+    "no_match_reason": { "enum": ["UNCOMMON_CUISINE", "SPECIFIC_DISH", "PRICE_BELOW_MIN", "LOCATION_UNSUPPORTED", "DIETARY_COMBINATION", "TIME_UNAVAILABLE", null] },
+    "keyword_trap": { "type": "boolean", "description": "OUT_OF_SCOPE message that contains food words but is not a food request." },
+    "context": { "enum": ["followup", "standalone", null], "description": "followup = only meaningful given the previous turn." },
+    "ambiguous": { "type": "boolean", "description": "Needs a product decision (see reports/boundary-dataset-v0.1.md section 9)." },
+    "group": { "type": ["string", "null"], "description": "Links a trap to its FOOD_REQUEST contrast partner; used to keep them in the same split." },
+    "intent": { "type": "array", "description": "v0.1 intents, FOOD_REQUEST only." },
+    "food_text": { "type": ["string", "null"], "description": "Free text of the requested food (v0.1 has no cuisine / dish label)." },
+    "max_price": { "type": ["integer", "null"] }, "location": { "type": ["string", "null"] }, "location_text": { "type": ["string", "null"], "description": "A place EcoBite does not cover." },
+    "meal_type": { "type": "array" }, "dietary_preferences": { "type": "array" }, "avoid": { "type": "array" }, "health_context": { "type": "array" }, "time_context": { "type": ["string", "null"] },
+    "source": { "type": "string" }, "split": { "enum": ["train", "validation", "test"] }
+  }
+}

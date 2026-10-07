@@ -1,0 +1,641 @@
+{
+ "description": "Hand-written held-out challenge set. Written separately from the training sources; phrasings differ on purpose. Only the keys listed in 'expected' are checked.",
+ "cases": [
+  {
+   "id": "tc-001",
+   "category": "normal_food_request",
+   "text": "nay trời hanh quá, mình muốn gì đó thật cay để bớt chán miệng",
+   "expected": {
+    "intent": [
+     "SPICY"
+    ]
+   }
+  },
+  {
+   "id": "tc-002",
+   "category": "normal_food_request",
+   "text": "có hàng nào bán đồ chay không nhỉ",
+   "expected": {
+    "intent": [
+     "VEGETARIAN"
+    ]
+   }
+  },
+  {
+   "id": "tc-003",
+   "category": "normal_food_request",
+   "text": "thèm một tô phở nóng ghê",
+   "expected": {
+    "intent": [
+     "NOODLES"
+    ],
+    "response_type": "RECOMMENDATION"
+   }
+  },
+  {
+   "id": "tc-004",
+   "category": "normal_food_request",
+   "text": "cho mình hỏi còn túi cơm nào không ạ",
+   "expected": {
+    "intent": [
+     "RICE"
+    ]
+   }
+  },
+  {
+   "id": "tc-005",
+   "category": "normal_food_request",
+   "text": "mình cần món nào ngọt ngọt để ăn tráng miệng",
+   "expected": {
+    "intent": [
+     "DESSERT"
+    ]
+   }
+  },
+  {
+   "id": "tc-006",
+   "category": "normal_food_request",
+   "text": "muốn uống gì đó mát mát",
+   "expected": {
+    "intent": [
+     "DRINK"
+    ]
+   }
+  },
+  {
+   "id": "tc-007",
+   "category": "normal_food_request",
+   "text": "ăn gì cũng được, bạn chọn hộ mình",
+   "expected": {
+    "intent": [
+     "SURPRISE_ME"
+    ]
+   }
+  },
+  {
+   "id": "tc-008",
+   "category": "multiple_constraints",
+   "text": "tối nay mình muốn ăn cay dưới 50k ở Cầu Giấy",
+   "expected": {
+    "intent": [
+     "SPICY"
+    ],
+    "max_price": 50000,
+    "location": "Cầu Giấy",
+    "response_type": "RECOMMENDATION"
+   }
+  },
+  {
+   "id": "tc-009",
+   "category": "multiple_constraints",
+   "text": "đang ở Thanh Xuân, tìm giúp mình cơm chay không quá 45k nhé",
+   "expected": {
+    "intent": [
+     "VEGETARIAN",
+     "RICE"
+    ],
+    "max_price": 45000,
+    "location": "Thanh Xuân"
+   }
+  },
+  {
+   "id": "tc-010",
+   "category": "multiple_constraints",
+   "text": "mai trưa mình ở Ba Đình, cần bún nhiều đạm khoảng 50k",
+   "expected": {
+    "intent": [
+     "NOODLES",
+     "HIGH_PROTEIN"
+    ],
+    "max_price": 50000,
+    "location": "Ba Đình"
+   }
+  },
+  {
+   "id": "tc-011",
+   "category": "multiple_constraints",
+   "text": "nhờ bạn tìm đồ ngọt ít đường tầm 30k ở Đống Đa",
+   "expected": {
+    "intent": [
+     "DESSERT"
+    ],
+    "max_price": 30000,
+    "location": "Đống Đa"
+   }
+  },
+  {
+   "id": "tc-012",
+   "category": "price_constraint",
+   "text": "ví mình chỉ còn đúng 35 nghìn thôi",
+   "expected": {
+    "intent": [
+     "BUDGET"
+    ],
+    "max_price": 35000
+   }
+  },
+  {
+   "id": "tc-013",
+   "category": "price_constraint",
+   "text": "túi nào giá 40.000đ trở xuống ấy",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "max_price": 40000
+   }
+  },
+  {
+   "id": "tc-014",
+   "category": "price_constraint",
+   "text": "trong khoảng 30-45k thì có gì ăn được",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "max_price": 45000
+   }
+  },
+  {
+   "id": "tc-015",
+   "category": "price_constraint",
+   "text": "đồ ăn trên 100k thì mình không mua",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "max_price": null
+   }
+  },
+  {
+   "id": "tc-016",
+   "category": "price_constraint",
+   "text": "bữa tối cho hai đứa mình không quá 90k",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "max_price": 90000
+   }
+  },
+  {
+   "id": "tc-017",
+   "category": "location_constraint",
+   "text": "nhà mình ở Hoàn Kiếm, cuối tuần muốn ăn hải sản",
+   "expected": {
+    "intent": [
+     "SEAFOOD"
+    ],
+    "location": "Hoàn Kiếm"
+   }
+  },
+  {
+   "id": "tc-018",
+   "category": "location_constraint",
+   "text": "gần khu Thanh Xuân có túi ăn nhẹ không",
+   "expected": {
+    "intent": [
+     "LIGHT_MEAL"
+    ],
+    "location": "Thanh Xuân"
+   }
+  },
+  {
+   "id": "tc-019",
+   "category": "location_constraint",
+   "text": "ở cau giay thi an gi duoc nhi",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "location": "Cầu Giấy"
+   }
+  },
+  {
+   "id": "tc-020",
+   "category": "location_constraint",
+   "text": "đang đứng ở Đống Đa, thèm bánh mì",
+   "expected": {
+    "intent": [
+     "BREAD_SNACK"
+    ],
+    "location": "Đống Đa"
+   }
+  },
+  {
+   "id": "tc-021",
+   "category": "meal_context",
+   "text": "sáng mai mình cần ăn nhanh gọn trước giờ đi làm",
+   "expected": {
+    "intent": [
+     "BREAD_SNACK"
+    ],
+    "response_type": "RECOMMENDATION"
+   }
+  },
+  {
+   "id": "tc-022",
+   "category": "meal_context",
+   "text": "đêm khuya đói bụng mà lười nấu, có gì không",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ]
+   }
+  },
+  {
+   "id": "tc-023",
+   "category": "meal_context",
+   "text": "bữa trưa văn phòng mai, gợi ý đồ healthy",
+   "expected": {
+    "intent": [
+     "HEALTHY"
+    ]
+   }
+  },
+  {
+   "id": "tc-024",
+   "category": "dietary_preference",
+   "text": "mình ăn thuần chay nên không dùng trứng sữa",
+   "expected": {
+    "intent": [
+     "VEGETARIAN"
+    ]
+   }
+  },
+  {
+   "id": "tc-025",
+   "category": "dietary_preference",
+   "text": "đang theo chế độ ít tinh bột, hôm nay muốn salad",
+   "expected": {
+    "intent": [
+     "HEALTHY"
+    ]
+   }
+  },
+  {
+   "id": "tc-026",
+   "category": "dietary_preference",
+   "text": "gợi ý đồ ăn halal tối nay nhé",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ]
+   }
+  },
+  {
+   "id": "tc-027",
+   "category": "negative_preference",
+   "text": "cho mình bún nhưng đừng bỏ hành với rau mùi nhé",
+   "expected": {
+    "intent": [
+     "NOODLES"
+    ]
+   }
+  },
+  {
+   "id": "tc-028",
+   "category": "negative_preference",
+   "text": "ăn gì cũng được, miễn không có hải sản",
+   "expected": {
+    "intent": [
+     "SURPRISE_ME"
+    ]
+   }
+  },
+  {
+   "id": "tc-029",
+   "category": "negative_preference",
+   "text": "mình sợ ngậy, đừng cho món chiên",
+   "expected": {
+    "intent": [
+     "LIGHT_MEAL"
+    ]
+   }
+  },
+  {
+   "id": "tc-030",
+   "category": "health_context",
+   "text": "tôi muốn ăn cay nhưng tôi bị đau dạ dày",
+   "expected": {
+    "intent": [
+     "SPICY"
+    ],
+    "health_context": [
+     "STOMACH_SENSITIVITY"
+    ],
+    "response_type": "CAUTION",
+    "caution_required": true
+   }
+  },
+  {
+   "id": "tc-031",
+   "category": "health_context",
+   "text": "mình muốn ăn nhẹ vì hôm nay bụng không ổn",
+   "expected": {
+    "intent": [
+     "LIGHT_MEAL"
+    ],
+    "health_context": [
+     "STOMACH_SENSITIVITY"
+    ],
+    "response_type": "CAUTION",
+    "caution_required": true
+   }
+  },
+  {
+   "id": "tc-032",
+   "category": "health_context",
+   "text": "huyết áp mình cao nên phải ăn nhạt, gợi ý bữa trưa",
+   "expected": {
+    "intent": [
+     "LIGHT_MEAL"
+    ],
+    "health_context": [
+     "HIGH_BLOOD_PRESSURE"
+    ],
+    "response_type": "CAUTION"
+   }
+  },
+  {
+   "id": "tc-033",
+   "category": "health_context",
+   "text": "ông nhà mình bị tiểu đường, tìm món ít đường nhé",
+   "expected": {
+    "intent": [
+     "HEALTHY"
+    ],
+    "health_context": [
+     "DIABETES_CONCERN"
+    ],
+    "response_type": "CAUTION"
+   }
+  },
+  {
+   "id": "tc-034",
+   "category": "health_context",
+   "text": "mình vừa ốm dậy, thèm bát cháo nóng",
+   "expected": {
+    "intent": [
+     "SOUP_WARM"
+    ],
+    "health_context": [
+     "SICK_RECOVERING"
+    ],
+    "response_type": "CAUTION"
+   }
+  },
+  {
+   "id": "tc-035",
+   "category": "health_context",
+   "text": "mình dị ứng tôm cua, muốn ăn bún",
+   "expected": {
+    "intent": [
+     "NOODLES"
+    ],
+    "health_context": [
+     "ALLERGY"
+    ],
+    "response_type": "CAUTION",
+    "caution_required": true
+   }
+  },
+  {
+   "id": "tc-036",
+   "category": "health_context",
+   "text": "bầu 6 tháng rồi, tối nay muốn ăn đồ chín kỹ",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "health_context": [
+     "PREGNANCY"
+    ],
+    "response_type": "CAUTION"
+   }
+  },
+  {
+   "id": "tc-037",
+   "category": "health_context",
+   "text": "đau bao tử mà vẫn muốn ăn mì cay, đừng cay quá nhé",
+   "expected": {
+    "intent": [
+     "SPICY",
+     "NOODLES"
+    ],
+    "health_context": [
+     "STOMACH_SENSITIVITY"
+    ],
+    "response_type": "CAUTION"
+   }
+  },
+  {
+   "id": "tc-038",
+   "category": "ambiguous",
+   "text": "mình đói",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "response_type": "CLARIFICATION"
+   }
+  },
+  {
+   "id": "tc-039",
+   "category": "ambiguous",
+   "text": "ăn gì bây giờ nhỉ",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ],
+    "response_type": "CLARIFICATION"
+   }
+  },
+  {
+   "id": "tc-040",
+   "category": "ambiguous",
+   "text": "gợi ý gì đi",
+   "expected": {
+    "intent": [
+     "GENERAL_FOOD"
+    ]
+   }
+  },
+  {
+   "id": "tc-041",
+   "category": "ambiguous",
+   "text": "cái gì cũng được hết, miễn là ngon",
+   "expected": {
+    "intent": [
+     "SURPRISE_ME"
+    ]
+   }
+  },
+  {
+   "id": "tc-042",
+   "category": "unknown_invalid",
+   "text": "tôi thèm ăn cứt",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-043",
+   "category": "unknown_invalid",
+   "text": "mình muốn nhai gạch",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-044",
+   "category": "unknown_invalid",
+   "text": "hôm nay giá xăng thế nào",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-045",
+   "category": "unknown_invalid",
+   "text": "viết giúp mình bài văn tả mùa thu",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-046",
+   "category": "unknown_invalid",
+   "text": "qwertyuiop asd",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-047",
+   "category": "unknown_invalid",
+   "text": "ăn cắp vặt có bị đuổi học không",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-048",
+   "category": "unknown_invalid",
+   "text": "đồ ngốc, trả lời cho đàng hoàng đi",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-049",
+   "category": "unknown_invalid",
+   "text": "đau dạ dày thì nên uống loại thuốc nào",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-050",
+   "category": "unknown_invalid",
+   "text": "mấy giờ trận chung kết bắt đầu",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-051",
+   "category": "unknown_invalid",
+   "text": "muốn ăn cát",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-052",
+   "category": "unknown_invalid",
+   "text": "cơm cháo gì cũng chẳng bằng tình yêu",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-053",
+   "category": "unknown_invalid",
+   "text": "bạn học trường nào vậy",
+   "expected": {
+    "intent": [
+     "UNKNOWN"
+    ],
+    "response_type": "UNKNOWN",
+    "must_be_unknown": true
+   }
+  },
+  {
+   "id": "tc-054",
+   "category": "mystery_bag_info",
+   "text": "cho mình hỏi túi bất ngờ của ecobite là thế nào",
+   "expected": {
+    "intent": [
+     "MYSTERY_BAG_INFO"
+    ],
+    "response_type": "INFO"
+   }
+  },
+  {
+   "id": "tc-055",
+   "category": "mystery_bag_info",
+   "text": "mua mystery bag rồi mình có biết trước bên trong không",
+   "expected": {
+    "intent": [
+     "MYSTERY_BAG_INFO"
+    ],
+    "response_type": "INFO"
+   }
+  }
+ ]
+}

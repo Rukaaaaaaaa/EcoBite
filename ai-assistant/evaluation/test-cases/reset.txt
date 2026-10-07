@@ -1,0 +1,34 @@
+# Reset - forgetting the request, and what out-of-scope / invalid turns do to the escalation streak.
+=== rs-01 | explicit reset
+Cơm dưới 50k, không cay. => st.intent=RICE; st.price=50000; st.avoid=SPICY
+Tìm lại từ đầu. => op=RESET; resp=CLARIFICATION; st.intent=; st.price=-; st.avoid=
+=== rs-02 | forget the earlier request
+Tôi muốn ăn bún bò ở Cầu Giấy. => st.loc=Cầu Giấy
+Quên yêu cầu lúc nãy đi. => op=RESET; st.loc=-; st.intent=
+=== rs-03 | drop everything
+Món chay dưới 40k ở Ba Đình. => st.price=40000
+Thôi bỏ hết yêu cầu trước. => op=RESET; st.price=-; st.diet=
+=== rs-04 | "a different dish"
+Tôi muốn ăn cay. => st.intent=SPICY
+Tôi muốn tìm món khác. => op=RESET; st.intent=
+=== rs-05 | reset then a new request carries nothing over
+Cơm gà dưới 50k. => st.price=50000
+Tìm lại từ đầu. => op=RESET
+Tôi muốn uống trà sữa. => resp=FOOD_MATCH; st.intent=DRINK; st.price=-
+=== rs-06 | repeated out-of-scope: level 1, 2, 3, then back to food
+Thời tiết hôm nay thế nào? => key=OOS_L1
+Viết code Python giúp tôi. => key=OOS_L2
+Doanh thu công ty là bao nhiêu? => key=OOS_L3
+Tôi muốn ăn phở. => resp=FOOD_MATCH
+Giải bài toán này: 2x + 3 = 7. => key=OOS_L1
+=== rs-07 | an invalid-food turn resets the streak
+Thời tiết hôm nay thế nào? => key=OOS_L1
+Tôi muốn ăn đất. => resp=INVALID_FOOD
+Viết code Python giúp tôi. => key=OOS_L1
+=== rs-08 | a greeting is not an out-of-scope attempt
+Xin chào. => resp=GREETING
+Thời tiết hôm nay thế nào? => key=OOS_L1
+=== rs-09 | reset, then a reference to results that no longer exist
+Cơm dưới 50k. => resp=FOOD_MATCH
+Tìm lại từ đầu. => op=RESET
+Cái rẻ hơn thì sao? => resp=CLARIFICATION; slots=referent

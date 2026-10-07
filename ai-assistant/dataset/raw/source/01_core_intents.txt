@@ -1,0 +1,449 @@
+# Format:  text || INTENT[,INTENT...] || key=value;key=value
+# keys: price (VND int), loc, meal, diet, avoid, health, time, safety, resp   (lists are comma separated)
+# Defaults are derived by build_dataset.py (see README "Labelling rules").
+
+# ---------------- SPICY
+tôi muốn ăn cay || SPICY
+thèm đồ cay quá trời || SPICY
+nay mình muốn ăn gì đó cay cay || SPICY
+có gì cay cay không bạn ơi || SPICY
+em thèm bún bò cay xé lưỡi || SPICY,NOODLES
+mình là dân ăn cay, càng cay càng tốt || SPICY
+cho tui món nào cay nồng ấy || SPICY
+ăn cay cho toát mồ hôi đi || SPICY
+trời lạnh quá, muốn gì đó cay cay nóng nóng || SPICY,SOUP_WARM
+thèm mì cay cấp độ cao || SPICY,NOODLES
+tìm túi nào có nhiều ớt nhiều tiêu ấy || SPICY
+hôm nay nhạt miệng, muốn món đậm vị cay || SPICY
+kiếm giúp mình món cay kiểu hàn quốc || SPICY
+cay cay chua chua là ok || SPICY
+gà rán cay còn túi nào k ạ || SPICY
+m.n ơi có túi nào cay hông || SPICY
+cay xè lưỡi luôn càng tốt nha || SPICY
+tối nay đổi vị, cho mình đồ cay đi || SPICY || meal=DINNER;time=TONIGHT
+muon an do cay thoi || SPICY
+toi thich an cay lam, co gi khong || SPICY
+chiều nay mình muốn cay cay chút cho tỉnh ngủ || SPICY || time=TODAY
+cơm cháy chà bông thì thôi, mình muốn đồ cay hơn || SPICY
+xin gợi ý món cay cho bữa trưa || SPICY || meal=LUNCH
+ăn gì mà cay thật cay ý || SPICY
+mình đang thèm cái vị cay nồng của ớt hiểm || SPICY
+bạn ơi cho hỏi hôm nay có món cay nào còn không || SPICY || time=TODAY
+muốn ăn cay mà không biết ăn gì luôn á || SPICY
+đồ ăn cay cay cho tụi mình ăn tối nhé || SPICY || meal=DINNER
+
+# ---------------- VEGETARIAN
+tôi muốn ăn chay || VEGETARIAN
+mình ăn chay trường, có túi nào không || VEGETARIAN
+hôm nay rằm, cho mình món chay nhé || VEGETARIAN
+có cơm chay không ạ || VEGETARIAN,RICE
+em muốn tìm đồ chay thanh đạm || VEGETARIAN,LIGHT_MEAL
+mình không ăn thịt, gợi ý giúp mình || VEGETARIAN
+tìm giúp mình món chay ngon ngon || VEGETARIAN
+mấy hôm nay muốn ăn chay cho nhẹ người || VEGETARIAN,LIGHT_MEAL
+mình ăn thuần chay, không trứng sữa luôn nha || VEGETARIAN || diet=VEGAN;avoid=EGG,DAIRY
+bún chay hay phở chay đều được || VEGETARIAN,NOODLES
+an chay thoi, co tui nao ko || VEGETARIAN
+nhà mình có người ăn chay, chọn giúp túi phù hợp || VEGETARIAN
+đậu hũ rau củ gì đó thôi, không thịt cá || VEGETARIAN
+cuối tuần này mình ăn chay, tìm giúp mình nha || VEGETARIAN || time=WEEKEND
+mình vegan, có gì ăn được không || VEGETARIAN || diet=VEGAN
+rau củ quả là chính, không thịt || VEGETARIAN
+mình ăn chay mà vẫn muốn no bụng || VEGETARIAN,FILLING
+có quán chay nào đang xả túi không || VEGETARIAN
+cho mình xin món chay có đậu phụ || VEGETARIAN
+tối nay ăn chay nhé, gợi ý giùm || VEGETARIAN || meal=DINNER;time=TONIGHT
+ăn chay mà đừng cay quá || VEGETARIAN || avoid=SPICY
+bạn mình ăn chay, đi cùng nên mình cũng ăn chay || VEGETARIAN
+món chay nào hợp bữa trưa văn phòng || VEGETARIAN || meal=LUNCH
+đồ chay kiểu nhà hàng thôi cũng được || VEGETARIAN
+
+# ---------------- LIGHT_MEAL
+tôi muốn ăn nhẹ || LIGHT_MEAL
+muốn ăn thanh đạm || LIGHT_MEAL
+tối nay ăn nhẹ thôi, đừng nhiều quá || LIGHT_MEAL || meal=DINNER;time=TONIGHT
+cho mình món ít dầu mỡ || LIGHT_MEAL || diet=LOW_OIL;avoid=OILY
+nay mình hơi ngán dầu mỡ rồi || LIGHT_MEAL || avoid=OILY
+món gì dễ ăn dễ tiêu ấy || LIGHT_MEAL
+mình thích mấy món thanh thanh, không nặng bụng || LIGHT_MEAL
+ăn sáng nhẹ nhàng gợi ý giùm mình || LIGHT_MEAL || meal=BREAKFAST
+đừng cho mình đồ chiên rán nhé, muốn nhẹ bụng || LIGHT_MEAL || avoid=OILY
+trưa nay muốn ăn đơn giản thôi || LIGHT_MEAL || meal=LUNCH;time=TODAY
+thèm món luộc hấp gì đó || LIGHT_MEAL
+an nhe thoi, bung hoi day || LIGHT_MEAL
+có món nào nhạt nhạt kiểu thanh đạm không || LIGHT_MEAL
+mình đang cần ăn gì đó nhẹ nhàng cho dịu lại || LIGHT_MEAL
+em muốn ăn ít dầu ít muối || LIGHT_MEAL || diet=LOW_OIL
+món nào không ngậy ấy || LIGHT_MEAL || avoid=OILY
+ăn hấp luộc thôi, mình không thích chiên xào || LIGHT_MEAL || avoid=OILY
+vừa ăn lẩu hôm qua xong, nay muốn ăn nhẹ || LIGHT_MEAL
+chọn giúp mình bữa tối nhẹ bụng || LIGHT_MEAL || meal=DINNER
+mình muốn ăn thanh đạm chút cho đỡ nặng người || LIGHT_MEAL
+đồ ăn nhẹ nhẹ cho buổi chiều đi || LIGHT_MEAL || meal=SNACK
+gợi ý món ăn lành, ít gia vị || LIGHT_MEAL
+
+# ---------------- HEALTHY
+tôi muốn ăn healthy || HEALTHY
+eat clean nay có món gì || HEALTHY
+mình đang giảm cân, gợi ý món ít calo || HEALTHY || diet=LOW_CARB
+salad ức gà có túi nào không || HEALTHY,HIGH_PROTEIN
+muốn ăn lành mạnh, nhiều rau || HEALTHY
+đang giảm mỡ, ăn gì cho hợp || HEALTHY
+ăn kiêng mà vẫn muốn ngon miệng || HEALTHY
+gợi ý bữa tối ít tinh bột || HEALTHY || diet=LOW_CARB;meal=DINNER
+mình muốn ăn cơm gạo lứt || HEALTHY,RICE
+ít đường thôi nha, mình đang kiểm soát đường || HEALTHY || diet=LOW_SUGAR;avoid=SWEET
+cho mình bowl rau củ với ít sốt || HEALTHY
+tuần này detox, ăn toàn rau thôi || HEALTHY,VEGETARIAN
+món nào tốt cho sức khỏe nhất || HEALTHY
+tìm đồ ăn healthy cho bữa trưa văn phòng || HEALTHY || meal=LUNCH
+mình cần giảm 3 ký trước tết, ăn gì đây || HEALTHY
+đồ ăn ít calo mà vẫn no được không || HEALTHY,FILLING
+eat clean ko dầu mỡ, giúp mình với || HEALTHY || diet=LOW_OIL
+low carb có túi nào hông || HEALTHY || diet=LOW_CARB
+muốn đổi sang chế độ ăn lành mạnh hơn || HEALTHY
+yến mạch trái cây sữa chua thì sao || HEALTHY,DESSERT
+cho mình khẩu phần giảm cân buổi tối || HEALTHY || meal=DINNER
+sao cho tôi ăn uống khoa học hơn || HEALTHY
+nay muốn ăn salad cho thanh lọc cơ thể || HEALTHY
+
+# ---------------- HIGH_PROTEIN
+mình tập gym, muốn ăn nhiều đạm || HIGH_PROTEIN
+cần món giàu protein sau buổi tập || HIGH_PROTEIN
+ức gà, trứng, bò gì đó nhiều đạm || HIGH_PROTEIN
+muốn tăng cơ, gợi ý món nhiều thịt || HIGH_PROTEIN
+cho mình phần cơm nhiều thịt || HIGH_PROTEIN,RICE
+sáng nay tập xong đói quá, cần đạm || HIGH_PROTEIN || meal=BREAKFAST
+bò áp chảo có túi nào không || HIGH_PROTEIN
+gà nướng nguyên miếng ấy || HIGH_PROTEIN
+tìm món protein cao mà ít tinh bột || HIGH_PROTEIN || diet=LOW_CARB
+mình bulking, ăn nhiều thịt cá vào || HIGH_PROTEIN
+cá hồi áp chảo thì tuyệt || HIGH_PROTEIN,SEAFOOD
+trứng ốp la thêm xúc xích được ko || HIGH_PROTEIN
+bữa tối nhiều đạm giúp mình nhé || HIGH_PROTEIN || meal=DINNER
+protein bowl ấy, có không || HIGH_PROTEIN
+ăn thịt thật nhiều cho đã || HIGH_PROTEIN
+đậu hũ với trứng thì có đủ đạm k || HIGH_PROTEIN
+gợi ý thực đơn gym giá sinh viên || HIGH_PROTEIN,BUDGET
+mình cần ăn đủ đạm vì đang tập luyện || HIGH_PROTEIN
+muon an nhieu dam sau khi chay bo || HIGH_PROTEIN
+cho mình túi nào có thịt gà thịt bò || HIGH_PROTEIN
+đạm đạm là chính, rau ít thôi || HIGH_PROTEIN
+mấy món sườn nướng thịt nướng nhỉ || HIGH_PROTEIN
+
+# ---------------- RICE
+tôi muốn ăn cơm || RICE
+nay thèm cơm nhà || RICE
+có túi cơm nào không || RICE
+cơm trưa văn phòng gợi ý đi || RICE || meal=LUNCH
+cơm niêu có không bạn || RICE
+muốn ăn cơm với canh và món mặn || RICE
+tối nay ăn cơm gia đình kiểu việt || RICE || meal=DINNER;time=TONIGHT
+cơm rang dưa bò hôm nay còn không || RICE
+cơm tấm sườn bì chả || RICE
+em ăn cơm thôi, không bún phở gì hết || RICE
+thèm bữa cơm có cá kho || RICE
+cho mình xin cơm gà || RICE
+com van phong gia re co khong || RICE,BUDGET
+mình muốn cơm nóng canh ngọt || RICE,SOUP_WARM
+cơm hộp ăn nhanh gọn || RICE
+đặt cơm chiều nay lấy tại quán được hông || RICE || time=TODAY
+bữa cơm đủ chất có rau có đạm || RICE,HEALTHY
+muốn ăn gì đó với cơm trắng || RICE
+cơm sườn nướng nhé || RICE
+cơm gạo lứt với đậu hũ sốt cà || RICE,VEGETARIAN
+mình là người miền nam, ăn cơm thì phải có canh chua || RICE,SOUP_WARM
+cơm chiên hải sản có không || RICE,SEAFOOD
+cơm thịt kho trứng còn túi nào k || RICE
+cơm bình dân thôi cũng được || RICE,BUDGET
+
+# ---------------- NOODLES
+tôi muốn ăn bún || NOODLES
+phở bò có túi nào không || NOODLES
+thèm mì xào || NOODLES
+nay mình muốn ăn bún chả || NOODLES
+miến gà nóng hổi || NOODLES,SOUP_WARM
+cho mình xin tô phở sáng mai || NOODLES || meal=BREAKFAST;time=TOMORROW
+bún riêu cua hôm nay còn không || NOODLES,SEAFOOD
+mì quảng, hủ tiếu gì cũng được || NOODLES
+em đang thèm bún đậu mắm tôm || NOODLES
+muốn ăn gì mà có sợi sợi ấy || NOODLES
+mì ý sốt bò bằm nhé || NOODLES
+bún thang với bún mọc || NOODLES
+trời mưa nên mình muốn tô phở nóng || NOODLES,SOUP_WARM
+bun cha ha noi co khong || NOODLES
+nui xao hay mi goi gi cung duoc || NOODLES
+ăn trưa bằng bún hay phở cũng ok || NOODLES || meal=LUNCH
+bún bò huế nhiều giò || NOODLES
+ramen có túi nào không ạ || NOODLES
+cho mình món miến xào lươn || NOODLES
+phở cuốn thì sao nhỉ || NOODLES
+mì trộn cay kiểu indo || NOODLES,SPICY
+bữa tối mình muốn ăn bún ốc || NOODLES || meal=DINNER
+món nước nào có bún hoặc phở ấy || NOODLES,SOUP_WARM
+nui, mì, miến … cái gì dạng sợi đều được || NOODLES
+
+# ---------------- BREAD_SNACK
+tôi muốn ăn bánh mì || BREAD_SNACK
+đói bụng, kiếm gì ăn vặt đi || BREAD_SNACK || meal=SNACK
+bánh mì pate trứng ốp la || BREAD_SNACK
+ăn xế chiều gợi ý món gì nhỉ || BREAD_SNACK || meal=SNACK
+có sandwich với croissant không || BREAD_SNACK
+bánh bao, xôi, mấy món ăn sáng nhanh || BREAD_SNACK || meal=BREAKFAST
+thèm khoai tây chiên với gà viên || BREAD_SNACK
+snack nhẹ nhẹ cho buổi học đêm || BREAD_SNACK || meal=LATE_NIGHT
+bánh mì que cay cay || BREAD_SNACK,SPICY
+xôi mặn ăn sáng có túi nào không || BREAD_SNACK || meal=BREAKFAST
+bánh mì nhân thịt nướng || BREAD_SNACK
+mình muốn gặm gì đó trong lúc làm việc || BREAD_SNACK
+đồ ăn vặt cho cả nhóm xem phim || BREAD_SNACK
+nem rán, chả giò mấy món ăn chơi || BREAD_SNACK
+banh mi khong nhan thit duoc khong || BREAD_SNACK
+combo bánh mì với sữa đậu nành || BREAD_SNACK,DRINK
+hotdog hay burger gì đó || BREAD_SNACK
+món ăn nhanh gọn cầm tay ấy || BREAD_SNACK
+mua giúp mình mấy cái bánh bao nóng || BREAD_SNACK,SOUP_WARM
+bánh tráng trộn, xoài lắc || BREAD_SNACK
+pizza lát có không bạn || BREAD_SNACK
+ăn tạm cái gì lót dạ trước giờ họp || BREAD_SNACK
+cho mình bánh mì chả cá nhé || BREAD_SNACK
+
+# ---------------- SEAFOOD
+tôi muốn ăn hải sản || SEAFOOD
+thèm tôm cua cá gì đó || SEAFOOD
+có sushi sashimi không ạ || SEAFOOD
+cá kho tộ ăn với cơm || SEAFOOD,RICE
+mực nướng cay || SEAFOOD,SPICY
+bún cá hay cháo cá đều ok || SEAFOOD,NOODLES
+cá hồi nướng muối ớt || SEAFOOD
+nay muốn ăn đồ biển || SEAFOOD
+cho mình túi nào có tôm || SEAFOOD
+ốc xào me thì tuyệt || SEAFOOD
+lẩu hải sản thèm quá || SEAFOOD,SOUP_WARM
+mình mê cá lắm, gợi ý nhé || SEAFOOD
+sushi cuộn california cho tối nay || SEAFOOD || meal=DINNER;time=TONIGHT
+hai san gia sinh vien co khong || SEAFOOD,BUDGET
+chả cá lã vọng ý || SEAFOOD
+cá chiên giòn kèm cơm trắng || SEAFOOD,RICE
+muốn ăn mấy món nghêu sò ốc hến || SEAFOOD
+tôm rang me hay tôm chiên đều được || SEAFOOD
+canh cá nấu chua thì sao || SEAFOOD,SOUP_WARM
+poke bowl cá ngừ || SEAFOOD,HEALTHY
+bữa trưa mình muốn có cá || SEAFOOD || meal=LUNCH
+cua rang muối còn túi nào không || SEAFOOD
+
+# ---------------- SOUP_WARM
+tôi muốn ăn đồ nóng || SOUP_WARM
+trời lạnh, muốn món nước nóng hổi || SOUP_WARM
+có cháo không bạn || SOUP_WARM
+thèm bát canh nóng || SOUP_WARM
+súp gà nóng thì sao || SOUP_WARM
+lẩu nhỏ một người ăn có không || SOUP_WARM
+cháo sườn sáng nay || SOUP_WARM || meal=BREAKFAST;time=TODAY
+tối mưa gió, kiếm gì ấm bụng || SOUP_WARM || meal=DINNER;time=TONIGHT
+canh chua cá lóc || SOUP_WARM,SEAFOOD
+mình muốn ăn gì đó ấm ấm thôi || SOUP_WARM
+đồ nóng sốt gì cũng được, trời rét quá || SOUP_WARM
+muốn húp chút nước dùng || SOUP_WARM
+sup cua con khong ban || SOUP_WARM
+hôm nay lạnh run, cho mình món có nước || SOUP_WARM
+cháo trắng ăn với trứng muối || SOUP_WARM
+canh rau củ hầm xương || SOUP_WARM
+tìm món hầm nóng cho bữa tối || SOUP_WARM || meal=DINNER
+cháo gà hành lá || SOUP_WARM
+mình thích đồ ăn nóng, không thích đồ nguội || SOUP_WARM
+súp bí đỏ kem tươi || SOUP_WARM
+món nước nóng cho ngày mưa || SOUP_WARM
+có thứ gì sưởi ấm bụng không || SOUP_WARM
+
+# ---------------- DESSERT
+tôi muốn ăn tráng miệng || DESSERT
+thèm đồ ngọt quá || DESSERT
+chè gì cũng được || DESSERT
+có bánh ngọt không ạ || DESSERT
+kem hay bánh flan đều ok || DESSERT
+cho mình món gì ngọt ngọt sau bữa tối || DESSERT || meal=DINNER
+tiramisu có còn không || DESSERT
+mình thèm chè khúc bạch || DESSERT
+bánh kem cho sinh nhật bạn mình || DESSERT
+hoa quả dầm sữa chua nhé || DESSERT
+cuối tuần này mình muốn ăn bánh ngọt || DESSERT || time=WEEKEND
+tìm giúp mình món tráng miệng ít ngọt || DESSERT || avoid=SWEET;diet=LOW_SUGAR
+bánh cookie với brownie || DESSERT
+muốn ăn gì đó ngọt để xả stress || DESSERT
+cheesecake còn túi nào không ạ || DESSERT
+chè sen bà tâm hôm nay có không || DESSERT
+thèm kem tươi cuối ngày || DESSERT
+bánh su kem, bánh donut || DESSERT
+mình muốn ăn bánh gato || DESSERT
+do ngot an choi co khong || DESSERT
+ăn xong cơm cho mình thêm món tráng miệng || DESSERT
+pudding caramel mềm mềm || DESSERT
+bánh tart trái cây có hông || DESSERT
+
+# ---------------- DRINK
+tôi muốn uống gì đó || DRINK
+có trà sữa không bạn || DRINK
+cà phê muối còn không || DRINK
+cho mình nước ép trái cây || DRINK
+khát nước quá, tìm đồ uống đi || DRINK
+trà đào cam sả giải nhiệt || DRINK
+sinh tố bơ hay sinh tố xoài || DRINK
+mình muốn uống matcha latte || DRINK
+nước mía, nước dừa gì đó cho mát || DRINK
+cà phê sữa đá buổi sáng || DRINK || meal=BREAKFAST
+tìm giúp mình trà ít đường || DRINK || avoid=SWEET;diet=LOW_SUGAR
+mua combo bánh và trà chiều || DRINK,DESSERT
+sữa chua uống với nha đam || DRINK
+cho mình ly sinh tố protein || DRINK,HIGH_PROTEIN
+uống gì để tỉnh táo làm việc đêm đây || DRINK || meal=LATE_NIGHT
+nuoc ep cam tuoi con khong a || DRINK
+đồ uống nóng cho trời lạnh || DRINK,SOUP_WARM
+smoothie xanh cho bữa sáng healthy || DRINK,HEALTHY || meal=BREAKFAST
+bộ đôi trà đào với bánh quy || DRINK,DESSERT
+cacao nóng thì sao || DRINK
+trà gừng mật ong || DRINK
+nước uống nào không có caffeine ấy || DRINK
+
+# ---------------- FILLING
+tôi muốn ăn thật no || FILLING
+phần ăn nhiều nhiều cho nam sinh đói bụng || FILLING
+đói rã rời, cần món no lâu || FILLING
+cho mình túi to to nhé || FILLING
+mình ăn khỏe lắm, phần lớn giúp mình || FILLING
+đi làm về mệt, cần bữa ăn thật đã đời || FILLING || meal=DINNER
+tìm món đầy đặn chắc bụng || FILLING
+cơm thêm cơm, ăn cho no căng bụng || FILLING,RICE
+no lâu một chút vì chiều nay họp dài || FILLING || time=TODAY
+combo nhiều món ăn cho hai người || FILLING
+nhiều thật nhiều nhé, mình đang đói meo || FILLING
+ăn cho chắc dạ trước khi đi thi || FILLING
+mình cần bữa ăn năng lượng cao || FILLING
+phan an lon gia re cho sinh vien || FILLING,BUDGET
+bữa trưa no nê để chiều khỏi đói || FILLING || meal=LUNCH
+túi nào ăn được lâu ý || FILLING
+đói lắm rồi, cho mình cái gì no nhất || FILLING
+muốn ăn một bữa thật thịnh soạn || FILLING
+mình hay đói nên cần nhiều tinh bột || FILLING
+xin phần ăn gấp đôi || FILLING
+ăn chắc bụng thôi, không cần ngon quá || FILLING
+
+# ---------------- BUDGET
+tôi muốn ăn gì đó rẻ rẻ || BUDGET
+sinh viên nghèo cần món giá mềm || BUDGET
+tiết kiệm thôi, tuần này hết tiền rồi || BUDGET
+có túi nào giá hạt dẻ không || BUDGET
+cuối tháng rồi, cho mình đồ rẻ nhất || BUDGET
+rẻ mà ngon là được || BUDGET
+gợi ý bữa tối bình dân || BUDGET || meal=DINNER
+mình ngại giá cao, có túi nào mềm mềm không || BUDGET
+túi cứu trợ giá sinh viên có không ạ || BUDGET
+đồ ăn giá rẻ nhất hôm nay là gì || BUDGET || time=TODAY
+ví mỏng quá, giúp mình với || BUDGET
+cho mình xin túi giảm giá sâu nhất || BUDGET
+mình muốn tiết kiệm nhưng vẫn đủ no || BUDGET,FILLING
+rẻ rẻ thôi chứ đừng sang trọng || BUDGET
+re re thoi, an gi cung duoc || BUDGET,SURPRISE_ME
+có deal nào sốc hôm nay không || BUDGET || time=TODAY
+bữa trưa dưới mức bình dân nhé || BUDGET || meal=LUNCH
+mình đang tiết kiệm tiền, ăn gì được nhỉ || BUDGET
+túi nào được giảm nhiều nhất || BUDGET
+giá rẻ hơn ngoài quán thì mới mua || BUDGET
+món nào kiểu ăn sinh viên ấy || BUDGET
+có combo tiết kiệm cho hai người không || BUDGET
+
+# ---------------- NEARBY
+tôi muốn ăn món gần đây || NEARBY
+quán nào gần chỗ mình nhất || NEARBY
+tìm túi ở gần nhà mình || NEARBY
+đi bộ được là ok, gần thôi nhé || NEARBY
+gần công ty mình có gì không || NEARBY
+mình lười đi xa, tìm quán sát bên cạnh || NEARBY
+cho mình xem túi quanh đây || NEARBY
+quán nào ngay gần đây còn túi || NEARBY || time=NOW
+gan day co tui nao ko || NEARBY
+chỗ nào gần trường mình có đồ ăn ngon || NEARBY
+tìm gấp quán gần đây đang xả túi || NEARBY || time=NOW
+gần nhà trọ có quán nào không || NEARBY
+mình không muốn đi xa, gần gần thôi || NEARBY
+món nào lấy nhanh gần chỗ mình || NEARBY
+nearby có gì ăn tối không || NEARBY || meal=DINNER
+xung quanh đây có túi nào || NEARBY
+lấy đồ gần ga tàu được không || NEARBY
+mình đang đứng ở phố, quán nào gần nhất || NEARBY || time=NOW
+quán gần bến xe buýt đi || NEARBY
+chọn quán ở gần vì mình đang vội || NEARBY
+cho mình gợi ý trong bán kính ngắn thôi || NEARBY
+quán nào tiện đường về nhà || NEARBY
+
+# ---------------- SURPRISE_ME
+tôi muốn ăn gì cũng được || SURPRISE_ME
+bạn chọn giúp mình đi, gì cũng ok || SURPRISE_ME
+bất ngờ cho mình đi || SURPRISE_ME
+mình không kén ăn, tuỳ bạn || SURPRISE_ME
+chọn ngẫu nhiên một túi cho mình || SURPRISE_ME
+muốn thử cái gì đó mới lạ || SURPRISE_ME
+bí mật cũng được, mình tin bạn || SURPRISE_ME
+gì cũng được, miễn là đừng cay || SURPRISE_ME || avoid=SPICY
+random cho mình một món || SURPRISE_ME
+hôm nay thử vận may xem sao || SURPRISE_ME || time=TODAY
+mình thích cảm giác mở túi không biết bên trong có gì || SURPRISE_ME
+chọn đại đi, mình không biết ăn gì || SURPRISE_ME
+thích bất ngờ lắm, cho mình túi nào hay hay || SURPRISE_ME
+sao cũng được, bạn quyết đi || SURPRISE_ME
+đổi gió đi, cho mình món lạ || SURPRISE_ME
+cho mình thử một túi ngẫu nhiên giá tầm 30k || SURPRISE_ME || price=30000
+cuối ngày xả túi nào thì cho mình túi đó || SURPRISE_ME || time=TONIGHT
+đừng hỏi lại, chọn giúp mình thôi || SURPRISE_ME
+gi cung duoc, ban chon di || SURPRISE_ME
+mình mê mở túi mù lắm || SURPRISE_ME
+tụi mình tuỳ ý, nhưng không hải sản nha || SURPRISE_ME || avoid=SEAFOOD
+chọn giúp mình một bữa tối bất ngờ || SURPRISE_ME || meal=DINNER
+
+# ---------------- MYSTERY_BAG_INFO
+mystery bag là gì vậy || MYSTERY_BAG_INFO || resp=INFO
+túi bất ngờ bên trong có gì || MYSTERY_BAG_INFO || resp=INFO
+mua túi mù thì mình có chọn món được không || MYSTERY_BAG_INFO || resp=INFO
+mystery bag hoạt động ra sao || MYSTERY_BAG_INFO || resp=INFO
+tại sao túi bất ngờ lại rẻ thế || MYSTERY_BAG_INFO || resp=INFO
+túi bất ngờ có an toàn không || MYSTERY_BAG_INFO || resp=INFO
+mình chưa biết gì về mystery bag, giải thích giúp || MYSTERY_BAG_INFO || resp=INFO
+nhận túi bất ngờ lúc mấy giờ || MYSTERY_BAG_INFO || resp=INFO
+mystery bag co dang mua khong || MYSTERY_BAG_INFO || resp=INFO
+túi bí ẩn là sao vậy bạn || MYSTERY_BAG_INFO || resp=INFO
+trong túi mù có đồ ăn thừa không || MYSTERY_BAG_INFO || resp=INFO
+mình ăn chay thì mua mystery bag được chứ || MYSTERY_BAG_INFO,VEGETARIAN || resp=INFO
+mình dị ứng đậu phộng, mystery bag có đảm bảo không || MYSTERY_BAG_INFO || avoid=PEANUT;health=ALLERGY;resp=CAUTION
+bag bất ngờ và bag thường khác nhau chỗ nào || MYSTERY_BAG_INFO || resp=INFO
+muốn hiểu cách mua mystery bag trên ecobite || MYSTERY_BAG_INFO || resp=INFO
+túi mù có hoàn tiền nếu mình không thích không || MYSTERY_BAG_INFO || resp=INFO
+mystery bag có đủ no cho một người không || MYSTERY_BAG_INFO,FILLING || resp=INFO
+sao gọi là túi bất ngờ vậy || MYSTERY_BAG_INFO || resp=INFO
+surprise bag của ecobite là gì || MYSTERY_BAG_INFO || resp=INFO
+túi bất ngờ có phải đồ cũ không || MYSTERY_BAG_INFO || resp=INFO
+mình có biết trước món trong mystery bag được không || MYSTERY_BAG_INFO || resp=INFO
+giải thích giùm mình về túi cứu đồ ăn || MYSTERY_BAG_INFO || resp=INFO
+
+# ---------------- GENERAL_FOOD
+tôi muốn ăn || GENERAL_FOOD
+đói quá ăn gì đây || GENERAL_FOOD
+gợi ý món ăn giúp mình || GENERAL_FOOD
+tối nay ăn gì nhỉ || GENERAL_FOOD || meal=DINNER;time=TONIGHT
+mình đang đói || GENERAL_FOOD
+trưa nay nên ăn gì vậy ạ || GENERAL_FOOD || meal=LUNCH;time=TODAY
+bạn có món nào ngon không || GENERAL_FOOD
+mai ăn sáng gì đây || GENERAL_FOOD || meal=BREAKFAST;time=TOMORROW
+không biết ăn gì luôn || GENERAL_FOOD
+cho mình vài gợi ý đồ ăn || GENERAL_FOOD
+em muốn đặt túi mà chưa biết chọn cái nào || GENERAL_FOOD
+đang đói bụng, giúp mình với || GENERAL_FOOD
+mua gì ăn bây giờ || GENERAL_FOOD || time=NOW
+hôm nay nên mua túi nào || GENERAL_FOOD || time=TODAY
+mình cần kiếm gì bỏ bụng || GENERAL_FOOD
+ăn gì cũng chưa nghĩ ra || GENERAL_FOOD
+tu van mon an di ban oi || GENERAL_FOOD
+giờ này ăn gì được nhỉ || GENERAL_FOOD || time=NOW
+đề xuất cho mình bữa khuya || GENERAL_FOOD || meal=LATE_NIGHT
+có món nào đang hot không || GENERAL_FOOD
+ăn đêm thì ăn gì được nhỉ || GENERAL_FOOD || meal=LATE_NIGHT
+hung quá, cho mình món gì đi || GENERAL_FOOD

@@ -1,0 +1,100 @@
+# Price / location / meal / time constraints, usually combined with an intent.
+
+# ---------------- price
+tìm cơm văn phòng không quá 40k || RICE || price=40000;meal=LUNCH
+bún chả tầm 35k thôi nhé || NOODLES || price=35000
+có túi nào dưới 30 nghìn không || GENERAL_FOOD || price=30000
+cho mình túi chay giá 45.000đ trở xuống || VEGETARIAN || price=45000
+mình chỉ có 25k, mua được túi nào || BUDGET || price=25000
+ngân sách khoảng 60k cho bữa tối || GENERAL_FOOD || price=60000;meal=DINNER
+món tráng miệng dưới 20k || DESSERT || price=20000
+tối đa 50 nghìn cho một túi salad || HEALTHY || price=50000
+mình trả tối đa 100k, gợi ý bữa ngon ngon đi || GENERAL_FOOD || price=100000
+phở bò từ 30 đến 45k || NOODLES || price=45000
+túi sushi tầm 50-70k || SEAFOOD || price=70000
+ăn no mà không quá 35k || FILLING || price=35000
+mình có 30 cành thôi || BUDGET || price=30000
+đồ uống dưới 25k || DRINK || price=25000
+muốn ăn chay không quá 40 ngàn || VEGETARIAN || price=40000
+ăn nhẹ dưới 35k thôi || LIGHT_MEAL || price=35000
+bánh ngọt tầm 30000đ || DESSERT || price=30000
+dưới 50 thôi nha, món gì cũng được || SURPRISE_ME || price=50000
+món cay giá sinh viên dưới 30k || SPICY,BUDGET || price=30000
+túi bất ngờ khoảng 29k có không || SURPRISE_ME || price=29000
+mình muốn món hải sản giá dưới 80k || SEAFOOD || price=80000
+bữa tối cho hai người không quá 120k || GENERAL_FOOD || price=120000;meal=DINNER
+mình định chi 40k cho bữa trưa || GENERAL_FOOD || price=40000;meal=LUNCH
+tui chỉ có 20k trong ví à || BUDGET || price=20000
+bún bò dưới 45k, ít cay || NOODLES || price=45000;avoid=SPICY
+healthy mà giá không quá 55k || HEALTHY || price=55000
+thèm đồ ngọt, không quá 25k || DESSERT || price=25000
+mình muốn món nóng khoảng 40k || SOUP_WARM || price=40000
+ăn trưa gần đây dưới 50k || NEARBY || price=50000;meal=LUNCH
+đồ ăn vặt tầm 15k || BREAD_SNACK || price=15000
+cơm niêu dưới 40k được hông || RICE || price=40000
+combo trà bánh dưới 60k || DRINK,DESSERT || price=60000
+giá không vượt quá 50k, nhiều đạm nhé || HIGH_PROTEIN || price=50000
+
+# prices present but NOT a ceiling, or numbers that are not prices
+mình muốn ăn gì đó trên 50k, chất lượng chút || GENERAL_FOOD
+ăn bữa tối cho 3 người, mình thích đồ cay || SPICY || meal=DINNER
+lúc 7h tối mình lấy được, có túi nào cay không || SPICY || meal=DINNER;time=TONIGHT
+mình có 15 phút để lấy đồ, gợi ý quán gần || NEARBY
+mua 2 túi cơm cho 2 đứa || RICE
+ít nhất 100k thì mới đủ ăn, gợi ý cho mình || FILLING
+
+# ---------------- location
+tìm túi cơm ở Đống Đa || RICE || loc=Đống Đa
+quán chay ở quận Ba Đình có không || VEGETARIAN || loc=Ba Đình
+mình ở Thanh Xuân, muốn ăn bún || NOODLES || loc=Thanh Xuân
+gợi ý đồ ăn quanh cầu giấy đi || GENERAL_FOOD || loc=Cầu Giấy
+nhà mình gần Hoàn Kiếm, tìm đồ ngọt giúp || DESSERT || loc=Hoàn Kiếm
+đang ở tây hồ, muốn ăn hải sản || SEAFOOD || loc=Tây Hồ
+ở hà đông có túi nào cay không || SPICY || loc=Hà Đông
+thanh xuan co tui com nao k || RICE || loc=Thanh Xuân
+mình học ở Cầu Giấy, hay ăn đồ rẻ || BUDGET || loc=Cầu Giấy
+văn phòng mình ở Ba Đình, trưa nay ăn gì || GENERAL_FOOD || loc=Ba Đình;meal=LUNCH;time=TODAY
+cho mình xem quán khu Đống Đa || GENERAL_FOOD || loc=Đống Đa
+mình ở quận Long Biên, muốn ăn phở || NOODLES || loc=Long Biên
+nhà em bên Nam Từ Liêm, có quán ăn nhẹ không || LIGHT_MEAL || loc=Nam Từ Liêm
+tìm bánh ngọt ở hai bà trưng || DESSERT || loc=Hai Bà Trưng
+q. Đống Đa, muốn ăn cơm gà || RICE,HIGH_PROTEIN || loc=Đống Đa
+quận cầu giấy tối nay có túi gì || GENERAL_FOOD || loc=Cầu Giấy;time=TONIGHT;meal=DINNER
+mình ở Hoàng Mai, ăn gì bây giờ || GENERAL_FOOD || loc=Hoàng Mai;time=NOW
+quanh Bắc Từ Liêm có đồ chay không || VEGETARIAN || loc=Bắc Từ Liêm
+ở ba đình mà muốn ăn đồ cay || SPICY || loc=Ba Đình
+ở cg có gì ăn trưa không || GENERAL_FOOD || loc=Cầu Giấy;meal=LUNCH
+mình đang ở khu Thanh Xuân, cần túi no bụng || FILLING || loc=Thanh Xuân
+đồ uống ở Đống Đa || DRINK || loc=Đống Đa
+bún ở Cầu Giấy dưới 40k || NOODLES || price=40000;loc=Cầu Giấy
+nay mình ở Đống Đa, thèm đồ cay giá sinh viên || SPICY,BUDGET || loc=Đống Đa
+tìm bữa tối chay gần Thanh Xuân dưới 50k || VEGETARIAN,NEARBY || price=50000;loc=Thanh Xuân;meal=DINNER
+sáng mai mình ở Ba Đình, kiếm đồ ăn sáng nhẹ || LIGHT_MEAL || loc=Ba Đình;meal=BREAKFAST;time=TOMORROW
+mình làm việc ở Cầu Giấy, tìm cơm trưa healthy tầm 55k || HEALTHY,RICE || price=55000;loc=Cầu Giấy;meal=LUNCH
+cuối tuần ở Đống Đa có túi bất ngờ không || SURPRISE_ME || loc=Đống Đa;time=WEEKEND
+phố cổ hoàn kiếm có món nước nóng không || SOUP_WARM || loc=Hoàn Kiếm
+ở nhà hà nội thôi, chưa nghĩ ra ăn gì || GENERAL_FOOD
+gần chợ đồng xuân có túi nào || NEARBY
+nhà mình ở Cầu Giấy mà muốn sushi dưới 80k || SEAFOOD || price=80000;loc=Cầu Giấy
+
+# ---------------- meal / time context
+sáng nay mình muốn ăn gì đó nhẹ || LIGHT_MEAL || meal=BREAKFAST;time=TODAY
+bữa sáng mai ăn bánh mì nhé || BREAD_SNACK || meal=BREAKFAST;time=TOMORROW
+trưa nay thèm bún || NOODLES || meal=LUNCH;time=TODAY
+chiều nay đói, ăn vặt gì đó || BREAD_SNACK || meal=SNACK;time=TODAY
+tối nay đi làm về trễ, muốn ăn cơm || RICE || meal=DINNER;time=TONIGHT
+khuya rồi mà đói, có gì ăn không || GENERAL_FOOD || meal=LATE_NIGHT;time=NOW
+mai ăn trưa với đồng nghiệp, gợi ý giúp || GENERAL_FOOD || meal=LUNCH;time=TOMORROW
+bữa khuya mình muốn ăn gì nhẹ nhẹ || LIGHT_MEAL || meal=LATE_NIGHT
+cuối tuần ăn gì cho đặc biệt chút || SURPRISE_ME || time=WEEKEND
+ăn tối muộn mà không muốn nặng bụng || LIGHT_MEAL || meal=DINNER
+ngay bây giờ có túi nào lấy được luôn không || GENERAL_FOOD || time=NOW
+hôm nay cuối ngày có túi nào xả không || GENERAL_FOOD || time=TONIGHT
+sáng cuối tuần mình muốn ăn phở || NOODLES || meal=BREAKFAST;time=WEEKEND
+đêm nay thức học bài, cần gì ăn cho tỉnh || BREAD_SNACK || meal=LATE_NIGHT;time=TONIGHT
+bữa xế cho cả nhóm tầm 4 giờ chiều || BREAD_SNACK || meal=SNACK
+tối thứ bảy này mình muốn ăn cay || SPICY || meal=DINNER;time=WEEKEND
+ngày mai muốn ăn cơm trưa healthy || HEALTHY,RICE || meal=LUNCH;time=TOMORROW
+trưa nhé, ăn gì cũng được trừ hải sản || SURPRISE_ME || meal=LUNCH;avoid=SEAFOOD
+sớm mai mình cần cái gì ăn nhanh trước giờ làm || BREAD_SNACK || meal=BREAKFAST;time=TOMORROW
+tối nay mưa, mình thèm đồ nóng || SOUP_WARM || meal=DINNER;time=TONIGHT

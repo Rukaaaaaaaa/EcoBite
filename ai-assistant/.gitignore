@@ -1,0 +1,14 @@
+# Python / environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Trained model (hundreds of MB) - never commit, see models/README.md
+models/*
+!models/README.md
+
+# Training logs / temporary files / HF cache
+reports/train_log.txt
+*.tmp
+.cache/

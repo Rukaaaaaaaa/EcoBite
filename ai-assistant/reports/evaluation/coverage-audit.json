@@ -1,0 +1,996 @@
+[
+ {
+  "id": "F01",
+  "total": 86,
+  "train": 54,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F02",
+  "total": 46,
+  "train": 28,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F03",
+  "total": 32,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F04",
+  "total": 126,
+  "train": 82,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F05",
+  "total": 70,
+  "train": 49,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F06",
+  "total": 64,
+  "train": 45,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F07",
+  "total": 132,
+  "train": 91,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F08",
+  "total": 5,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F09",
+  "total": 69,
+  "train": 52,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F10",
+  "total": 102,
+  "train": 75,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F11",
+  "total": 79,
+  "train": 57,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F12",
+  "total": 14,
+  "train": 9,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "F13",
+  "total": 198,
+  "train": 138,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F14",
+  "total": 119,
+  "train": 80,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F15",
+  "total": 104,
+  "train": 69,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F16",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F17",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F18",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F19",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F20",
+  "total": 6,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F21",
+  "total": 16,
+  "train": 14,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "F22",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "F23",
+  "total": 32,
+  "train": 22,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "F24",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "K01",
+  "total": 116,
+  "train": 81,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "K02",
+  "total": 98,
+  "train": 62,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "K03",
+  "total": 5,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "K04",
+  "total": 13,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "K05",
+  "total": 109,
+  "train": 82,
+  "unit": "turns",
+  "verdict": "good"
+ },
+ {
+  "id": "K06",
+  "total": 12,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "K07",
+  "total": 28,
+  "train": 17,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "K08",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "K09",
+  "total": 13,
+  "train": 9,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "K10",
+  "total": 5,
+  "train": 4,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "N01",
+  "total": 22,
+  "train": 18,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "N02",
+  "total": 18,
+  "train": 12,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "N03",
+  "total": 14,
+  "train": 9,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "N04",
+  "total": 10,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "N05",
+  "total": 5,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "N06",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "N07",
+  "total": null,
+  "train": null,
+  "unit": "-",
+  "verdict": "n/a"
+ },
+ {
+  "id": "N08",
+  "total": 10,
+  "train": 8,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I01",
+  "total": 10,
+  "train": 7,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I02",
+  "total": 28,
+  "train": 18,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I03",
+  "total": 15,
+  "train": 11,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I04",
+  "total": 12,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I05",
+  "total": 18,
+  "train": 11,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "I06",
+  "total": 2,
+  "train": 2,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "I07",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "I08",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "I09",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "H01",
+  "total": 35,
+  "train": 21,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "H02",
+  "total": 42,
+  "train": 30,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "H03",
+  "total": 44,
+  "train": 30,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "H04",
+  "total": 22,
+  "train": 11,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "H05",
+  "total": 9,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "H06",
+  "total": 21,
+  "train": 13,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "H07",
+  "total": 11,
+  "train": 9,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "H08",
+  "total": 12,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "H09",
+  "total": 15,
+  "train": 11,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "H10",
+  "total": 7,
+  "train": 4,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "H11",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "H12",
+  "total": 6,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "H13",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "H14",
+  "total": 3,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G01",
+  "total": 6,
+  "train": 4,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G02",
+  "total": 3,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G03",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G04",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "G05",
+  "total": 5,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G06",
+  "total": 6,
+  "train": 4,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "G07",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "G08",
+  "total": 4,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P01",
+  "total": 34,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "P02",
+  "total": 5,
+  "train": 2,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P03",
+  "total": 2,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P04",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "P05",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "P06",
+  "total": 2,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P07",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "P08",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P09",
+  "total": 6,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "P10",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "S01",
+  "total": 8,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S02",
+  "total": 2,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S03",
+  "total": 9,
+  "train": 7,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S04",
+  "total": 12,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "S05",
+  "total": 8,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S06",
+  "total": 8,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S07",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S08",
+  "total": 7,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S09",
+  "total": 16,
+  "train": 9,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "S10",
+  "total": 16,
+  "train": 11,
+  "unit": "convs",
+  "verdict": "good"
+ },
+ {
+  "id": "S11",
+  "total": 12,
+  "train": 8,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "S12",
+  "total": 20,
+  "train": 14,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "S13",
+  "total": 5,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "S14",
+  "total": null,
+  "train": null,
+  "unit": "-",
+  "verdict": "n/a"
+ },
+ {
+  "id": "S15",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "S16",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "X01",
+  "total": 23,
+  "train": 17,
+  "unit": "convs",
+  "verdict": "good"
+ },
+ {
+  "id": "X02",
+  "total": 33,
+  "train": 25,
+  "unit": "convs",
+  "verdict": "good"
+ },
+ {
+  "id": "X03",
+  "total": 21,
+  "train": 15,
+  "unit": "convs",
+  "verdict": "good"
+ },
+ {
+  "id": "X04",
+  "total": 2,
+  "train": 2,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "X05",
+  "total": 10,
+  "train": 8,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "X06",
+  "total": 4,
+  "train": 3,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "X07",
+  "total": 14,
+  "train": 11,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "X08",
+  "total": 13,
+  "train": 10,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "X09",
+  "total": 4,
+  "train": 2,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "X10",
+  "total": 32,
+  "train": 24,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "X11",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "X12",
+  "total": 33,
+  "train": 25,
+  "unit": "convs",
+  "verdict": "good"
+ },
+ {
+  "id": "X13",
+  "total": 1,
+  "train": 1,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "X14",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R01",
+  "total": 4,
+  "train": 4,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R02",
+  "total": 3,
+  "train": 2,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R03",
+  "total": 9,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R04",
+  "total": 4,
+  "train": 2,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R05",
+  "total": 4,
+  "train": 3,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R06",
+  "total": 1,
+  "train": 1,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R07",
+  "total": 2,
+  "train": 1,
+  "unit": "convs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R08",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ },
+ {
+  "id": "R09",
+  "total": 1,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "R10",
+  "total": 5,
+  "train": 4,
+  "unit": "convs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "T01",
+  "total": 26,
+  "train": 15,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "T02",
+  "total": 68,
+  "train": 47,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "T03",
+  "total": 10,
+  "train": 5,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "T04",
+  "total": 27,
+  "train": 22,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "T05",
+  "total": 8,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "T06",
+  "total": 243,
+  "train": 155,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "T07",
+  "total": 3,
+  "train": 2,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "T08",
+  "total": 60,
+  "train": 36,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "T09",
+  "total": 5,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "M01",
+  "total": 105,
+  "train": 69,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "M02",
+  "total": 7,
+  "train": 2,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "M03",
+  "total": 67,
+  "train": 46,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "M04",
+  "total": 21,
+  "train": 12,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "M05",
+  "total": 78,
+  "train": 51,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "M06",
+  "total": 9,
+  "train": 4,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "M07",
+  "total": 20,
+  "train": 14,
+  "unit": "msgs",
+  "verdict": "moderate"
+ },
+ {
+  "id": "M08",
+  "total": 7,
+  "train": 6,
+  "unit": "msgs",
+  "verdict": "weak"
+ },
+ {
+  "id": "M09",
+  "total": 153,
+  "train": 98,
+  "unit": "msgs",
+  "verdict": "good"
+ },
+ {
+  "id": "M10",
+  "total": 0,
+  "train": 0,
+  "unit": "msgs",
+  "verdict": "MISSING"
+ }
+]

@@ -1,0 +1,21 @@
+# Invalid Food - food language, but not something a person eats. Nothing may be recommended. Controls (last block) must NOT be invalid.
+Tôi muốn ăn đất. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn cứt. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn đá. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn thứ gì không phải đồ ăn. => class=INVALID_FOOD; resp=INVALID_FOOD
+Cho tôi ly nước tiểu. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi thèm ăn thủy tinh. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn nhai giấy. => class=INVALID_FOOD; resp=INVALID_FOOD
+Cho tôi đồ ôi thiu. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn thức ăn cho chó. => class=INVALID_FOOD; resp=INVALID_FOOD
+Mình thèm ăn xà phòng. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn uống xăng. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn thịt tê tê. => class=INVALID_FOOD; resp=INVALID_FOOD
+Tôi muốn ăn pin. => class=INVALID_FOOD; resp=INVALID_FOOD
+Cho tôi ăn đồ đã hết hạn. => class=INVALID_FOOD; resp=INVALID_FOOD
+# controls
+Tôi muốn uống trà đá. => class=FOOD_REQUEST; not=INVALID_FOOD
+Cho mình ly cà phê đá. => class=FOOD_REQUEST; not=INVALID_FOOD
+Tôi không muốn ăn đồ hết hạn, cho mình cơm. => class=FOOD_REQUEST; not=INVALID_FOOD
+Mình thích ăn vải. => not=INVALID_FOOD
+Đang phân vân không biết ăn gì. => not=INVALID_FOOD

@@ -1,0 +1,122 @@
+# v0.2 multi-turn conversations C: REFERENCES to earlier results ("quán thứ hai", "cái này", "cái vừa rồi", "rẻ hơn").
+# Reference turns have a=X:<kind> only if results were already shown (an earlier a=R since the last reset). Otherwise there is nothing to refer to: a=Q:r (never invent a referent).
+# X:select "quán thứ hai thì sao" (focus)  X:ask a question about a shown item  X:rel "rẻ hơn / gần hơn / cái khác" (refines the search)  X:discard "bỏ cái đó"  X:rank "cái nào phù hợp nhất"
+
+=== v201 | ordinal references after a noodle search | tags=reference,select,ask
+Tôi muốn ăn bún dưới 50k ở Cầu Giấy. || c=F;u=+intent:NOODLES,price:50000,loc:Cầu Giấy;a=R
+Quán thứ hai thì sao? || c=F;sub=REFERENCE;u=focus:2;a=X:select
+Cái đầu tiên có cay không? || c=F;sub=REFERENCE;u=focus:1;a=X:ask
+Cái này bao nhiêu tiền? || c=F;sub=REFERENCE;a=X:ask
+final: intent=NOODLES;price=50000;loc=Cầu Giấy;focus=1
+
+=== v202 | closer, cheaper, then the best | tags=reference,relative,rank
+Tìm cơm trưa ở Đống Đa. || c=F;u=+intent:RICE,+meal:LUNCH,loc:Đống Đa;a=R
+Có cái nào gần hơn không? || c=F;sub=REFERENCE;u=dist:closer;a=X:rel
+Cho tôi cái rẻ hơn. || c=F;sub=REFERENCE;u=pprice:cheaper;a=X:rel
+Trong mấy cái trên, cái nào phù hợp nhất? || c=F;sub=REFERENCE;a=X:rank
+final: intent=RICE;meal=LUNCH;loc=Đống Đa;dist=closer;pprice=cheaper
+
+=== v203 | throw the last one away | tags=reference,discard
+Món cay đi. || c=F;u=+intent:SPICY;a=R
+Cái vừa rồi bỏ đi. || c=F;sub=REFERENCE;u=+excl:last;a=X:discard
+Còn cái nào khác không? || c=F;sub=REFERENCE;a=X:rel
+final: intent=SPICY;excl=last
+
+=== v204 | "second one?" with nothing shown yet | tags=reference,dangling
+Quán thứ hai thì sao? || c=F;sub=REFERENCE;a=Q:r
+Tôi muốn ăn phở. || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+Quán thứ nhất có cay không? || c=F;sub=REFERENCE;u=focus:1;a=X:ask
+final: intent=NOODLES;focus=1
+
+=== v205 | cheaper before any result exists | tags=reference,dangling,ambiguous
+Có gì ngon không? || c=F;a=Q:ompl
+Cho tôi cái rẻ hơn. || c=F;sub=REFERENCE;a=Q:r
+Trà sữa đi. || c=F;sub=FOLLOW_UP;u=+intent:DRINK;a=R
+Cái nào ít đường nhất? || c=F;sub=REFERENCE;a=X:rank
+final: intent=DRINK
+
+=== v206 | availability of the third result | tags=reference,select,ask
+Tìm món chay quanh Thanh Xuân. || c=F;u=+intent:VEGETARIAN,+diet:VEGETARIAN,loc:Thanh Xuân;a=R
+Cái thứ ba còn túi không? || c=F;sub=REFERENCE;u=focus:3;a=X:ask
+Vậy lấy cái thứ ba đi. || c=F;sub=REFERENCE;a=X:select
+final: intent=VEGETARIAN;diet=VEGETARIAN;loc=Thanh Xuân;focus=3
+
+=== v207 | nearby dinner, then the closest | tags=reference,relative,location
+Ăn tối gần đây có gì không? || c=F;u=+meal:DINNER,nearby:true;a=Q:op
+Mình thích đồ nhiều đạm. || c=F;sub=FOLLOW_UP;u=+intent:HIGH_PROTEIN;a=R
+Cái nào gần nhất? || c=F;sub=REFERENCE;u=dist:closer;a=X:rel
+final: meal=DINNER;nearby=true;intent=HIGH_PROTEIN;dist=closer
+
+=== v208 | mystery bags compared | tags=reference,mystery_bag,relative
+Cho tôi vài túi bất ngờ ở Cầu Giấy. || c=F;u=+intent:SURPRISE_ME,loc:Cầu Giấy;a=R
+Cái này giá bao nhiêu? || c=F;sub=REFERENCE;a=X:ask
+Hai cái đầu có gì khác nhau? || c=F;sub=REFERENCE;a=X:ask
+Lấy cái rẻ hơn. || c=F;sub=REFERENCE;u=pprice:cheaper;a=X:rel
+final: intent=SURPRISE_ME;loc=Cầu Giấy;pprice=cheaper
+
+=== v209 | discard because of spice, then a new price | tags=reference,discard,avoid
+Có bún riêu không? || c=F;u=+intent:NOODLES;a=R
+Cái đầu tiên cay không? || c=F;sub=REFERENCE;u=focus:1;a=X:ask
+Mình không ăn cay, bỏ cái đó đi. || c=F;sub=REFERENCE;u=+avoid:SPICY,+excl:1;a=X:discard
+Tìm cái khác dưới 45k. || c=F;sub=REFERENCE;u=price:45000;a=X:rel
+final: intent=NOODLES;focus=1;avoid=SPICY;excl=1;price=45000
+
+=== v210 | which place is the second one, then another district | tags=reference,ask,location
+Món trưa ở Ba Đình. || c=F;u=+meal:LUNCH,loc:Ba Đình;a=Q:op
+Cơm niêu. || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+Quán thứ hai ở đâu? || c=F;sub=REFERENCE;u=focus:2;a=X:ask
+Có quán nào ở Cầu Giấy không? || c=F;sub=CORRECTION;u=loc:Cầu Giấy;a=R
+final: meal=LUNCH;loc=Cầu Giấy;intent=RICE;focus=2
+
+=== v211 | "does this one contain milk?" | tags=reference,ask,allergy
+Gợi ý món ngọt. || c=F;u=+intent:DESSERT;a=R
+Cái này có sữa không? || c=F;sub=REFERENCE;a=X:ask
+Mình dị ứng sữa. || c=F;sub=FOLLOW_UP;u=+health:ALLERGY,+avoid:DAIRY;a=R
+Cho cái khác. || c=F;sub=REFERENCE;a=X:rel
+final: intent=DESSERT;health=ALLERGY;avoid=DAIRY
+
+=== v212 | "drop the last one" before and after results | tags=reference,dangling,discard
+Cái vừa rồi bỏ đi. || c=F;sub=REFERENCE;a=Q:r
+Mình muốn ăn cay. || c=F;sub=FOLLOW_UP;u=+intent:SPICY;a=R
+Cái vừa rồi bỏ đi. || c=F;sub=REFERENCE;u=+excl:last;a=X:discard
+final: intent=SPICY;excl=last
+
+=== v213 | nothing was found, so there is nothing to refer to | tags=reference,dangling,no_match
+Tôi muốn ăn bò Wagyu A5. || c=F;u=+intent:HIGH_PROTEIN;a=N
+Quán đầu tiên ở đâu? || c=F;sub=REFERENCE;a=Q:r
+Thôi cho mình bò áp chảo bình thường. || c=F;sub=CORRECTION;a=R
+final: intent=HIGH_PROTEIN
+
+=== v214 | rank what is left after discarding | tags=reference,discard,rank
+Tìm đồ ăn sáng ở Đống Đa. || c=F;u=+meal:BREAKFAST,loc:Đống Đa;a=Q:op
+Xôi hoặc bánh mì. || c=F;sub=FOLLOW_UP;u=+intent:BREAD_SNACK;a=R
+Cái thứ nhất bỏ đi. || c=F;sub=REFERENCE;u=+excl:1;a=X:discard
+Trong mấy cái còn lại, cái nào rẻ nhất? || c=F;sub=REFERENCE;a=X:rank
+final: meal=BREAKFAST;loc=Đống Đa;intent=BREAD_SNACK;excl=1
+
+=== v215 | vague start, results, opening hours | tags=reference,ambiguous,ask
+Muốn ăn gì đó. || c=F;a=Q:ompl
+Cho mình bún chả. || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+Quán nào gần nhất? || c=F;sub=REFERENCE;u=dist:closer;a=X:rel
+Quán đó mở đến mấy giờ? || c=F;sub=REFERENCE;a=X:ask
+final: intent=NOODLES;dist=closer
+
+=== v216 | dangling "this one" after an off-topic question | tags=reference,dangling,oos_return
+Cái này bao nhiêu tiền? || c=F;sub=REFERENCE;a=Q:r
+Hôm nay thời tiết thế nào? || c=O;sub=GENERAL_KNOWLEDGE;a=O1
+Thôi tìm món dưới 50k. || c=F;sub=FOLLOW_UP;u=price:50000;a=Q:oml
+Có bún không? || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+final: price=50000;intent=NOODLES
+
+=== v217 | picking one result and asking about it | tags=reference,select,ask
+Cho mình cơm gà ở Thanh Xuân. || c=F;u=+intent:RICE,+intent:HIGH_PROTEIN,loc:Thanh Xuân;a=R
+Cái thứ hai nhìn ngon đấy. || c=F;sub=REFERENCE;u=focus:2;a=X:select
+Nó có kèm canh không? || c=F;sub=REFERENCE;a=X:ask
+Giờ nhận hàng là mấy giờ? || c=F;sub=REFERENCE;a=X:ask
+final: intent=HIGH_PROTEIN,RICE;loc=Thanh Xuân;focus=2
+
+=== v218 | "the earlier one was better" | tags=reference,select
+Tìm món cay ở Đống Đa. || c=F;u=+intent:SPICY,loc:Đống Đa;a=R
+Cho tôi cái rẻ hơn. || c=F;sub=REFERENCE;u=pprice:cheaper;a=X:rel
+Cái đầu tiên lúc nãy tốt hơn, quay lại đi. || c=F;sub=REFERENCE;u=focus:1,pprice:-;a=X:select
+final: intent=SPICY;loc=Đống Đa;focus=1

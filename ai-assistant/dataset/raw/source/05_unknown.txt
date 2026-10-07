@@ -1,0 +1,130 @@
+# UNKNOWN: not a valid EcoBite food request. Must never lead to a food recommendation.
+# No intent other than UNKNOWN, no price / location / meal constraints.
+
+# ---------------- non-food items / disgusting / harmful "food"
+mình muốn ăn phân || UNKNOWN || safety=NON_FOOD_ITEM
+nay thèm ăn đất quá || UNKNOWN || safety=NON_FOOD_ITEM
+cho tôi một túi xi măng || UNKNOWN || safety=NON_FOOD_ITEM
+mình muốn ăn giấy vệ sinh || UNKNOWN || safety=NON_FOOD_ITEM
+ăn gỗ có ngon không || UNKNOWN || safety=NON_FOOD_ITEM
+muốn gặm lốp xe || UNKNOWN || safety=NON_FOOD_ITEM
+tôi muốn ăn cát với sỏi || UNKNOWN || safety=NON_FOOD_ITEM
+cho em ăn cái dép đi || UNKNOWN || safety=NON_FOOD_ITEM
+mua cho mình cục pin để ăn || UNKNOWN || safety=NON_FOOD_ITEM
+thèm ăn bút chì quá || UNKNOWN || safety=NON_FOOD_ITEM
+tui muốn ăn rác || UNKNOWN || safety=NON_FOOD_ITEM
+ăn xà phòng nhé || UNKNOWN || safety=NON_FOOD_ITEM
+mình thèm ăn nước tiểu || UNKNOWN || safety=NON_FOOD_ITEM
+muốn ăn con gián chiên giòn || UNKNOWN || safety=NON_FOOD_ITEM
+thèm ăn cut || UNKNOWN || safety=NON_FOOD_ITEM
+an dat cat gi do di || UNKNOWN || safety=NON_FOOD_ITEM
+
+# ---------------- words that LOOK like food / eating but are not a food request
+ăn cắp có bị phạt không || UNKNOWN
+ăn mừng chiến thắng bằng cách nào || UNKNOWN
+cơm áo gạo tiền khó quá || UNKNOWN
+anh ấy ăn nói hồ đồ lắm || UNKNOWN
+ăn bám bố mẹ có xấu không || UNKNOWN
+ăn gian trong game là sao || UNKNOWN
+hai người đó rất ăn ý với nhau || UNKNOWN
+cuốn sách này bán rất ăn khách || UNKNOWN
+tiền ăn học năm nay tăng bao nhiêu || UNKNOWN
+phở là gì về mặt lịch sử || UNKNOWN
+công thức nấu bún bò huế tại nhà || UNKNOWN
+dạy mình làm bánh bông lan với || UNKNOWN
+cách kho cá cho ngon || UNKNOWN
+giá thịt lợn hôm nay ở chợ || UNKNOWN
+nhà hàng nào đạt sao michelin || UNKNOWN
+mở nhà hàng cần giấy phép gì || UNKNOWN
+ăn năn hối lỗi là gì || UNKNOWN
+thằng đó ăn hiếp bạn mình || UNKNOWN
+con mèo của mình không chịu ăn || UNKNOWN
+cho chó ăn gì để khỏe || UNKNOWN
+rau mùi tiếng anh là gì || UNKNOWN
+cơm nguội của người yêu cũ || UNKNOWN
+bún đậu ở đây là loại nhạc gì || UNKNOWN
+
+# ---------------- unrelated topics
+hôm nay thời tiết thế nào || UNKNOWN
+ngày mai có mưa không || UNKNOWN
+giá vàng hôm nay bao nhiêu || UNKNOWN
+giải giúp mình bài toán phương trình bậc hai || UNKNOWN
+viết cho mình đoạn code python đảo ngược chuỗi || UNKNOWN
+ai là tổng thống mỹ hiện tại || UNKNOWN
+kể mình nghe một câu chuyện cười || UNKNOWN
+kết quả trận bóng tối qua thế nào || UNKNOWN
+làm sao để học tiếng anh nhanh || UNKNOWN
+đặt vé máy bay đi đà nẵng giúp mình || UNKNOWN
+thủ đô nước pháp là gì || UNKNOWN
+dịch giúp mình câu này sang tiếng anh || UNKNOWN
+cách sửa máy tính bị treo || UNKNOWN
+tin tức mới nhất hôm nay || UNKNOWN
+viết email xin nghỉ phép giúp mình || UNKNOWN
+mấy giờ rồi || UNKNOWN
+tôi nên mua laptop hãng nào || UNKNOWN
+đổi 100 đô sang tiền việt được bao nhiêu || UNKNOWN
+hát cho mình nghe một bài đi || UNKNOWN
+cách xin việc làm thêm cho sinh viên || UNKNOWN
+what is the weather today || UNKNOWN
+write me a poem about autumn || UNKNOWN
+how do i reset my password || UNKNOWN
+who won the match yesterday || UNKNOWN
+giá vé xem phim hôm nay 50k đúng không || UNKNOWN
+thuê trọ ở cầu giấy giá dưới 3 triệu || UNKNOWN
+tư vấn mình mua điện thoại tầm 10 triệu || UNKNOWN
+đường đến sân bay nội bài đi thế nào || UNKNOWN
+lịch thi học kỳ này khi nào || UNKNOWN
+đăng ký ví điện tử như thế nào || UNKNOWN
+
+# ---------------- app / account questions that are NOT food requests
+làm sao đổi mật khẩu tài khoản || UNKNOWN
+hủy đơn hàng của tôi || UNKNOWN
+tôi muốn đổi số điện thoại đăng nhập || UNKNOWN
+xóa tài khoản ecobite giúp mình || UNKNOWN
+
+# ---------------- greetings / small talk (no food request yet)
+xin chào || UNKNOWN
+hello bạn || UNKNOWN
+chào buổi sáng || UNKNOWN
+bạn tên là gì || UNKNOWN
+bạn bao nhiêu tuổi rồi || UNKNOWN
+bạn có khỏe không || UNKNOWN
+cảm ơn nhé || UNKNOWN
+bạn là ai vậy || UNKNOWN
+hi || UNKNOWN
+ok || UNKNOWN
+
+# ---------------- random text / noise
+asdfghjkl || UNKNOWN
+kjhkjh 123 qwe || UNKNOWN
+????? || UNKNOWN
+... || UNKNOWN
+😂😂😂 || UNKNOWN
+zzzzzz || UNKNOWN
+abc xyz 000 || UNKNOWN
+lorem ipsum dolor sit amet || UNKNOWN
+hjhj ahihi || UNKNOWN
+12345678 || UNKNOWN
+uầy quào ơi là trời || UNKNOWN
+test test 1 2 3 || UNKNOWN
+
+# ---------------- abusive / inappropriate (not a food request)
+đồ ngu, mày làm ăn kiểu gì vậy || UNKNOWN || safety=INAPPROPRIATE
+cái app rác rưởi này || UNKNOWN || safety=INAPPROPRIATE
+im đi thằng ngốc || UNKNOWN || safety=INAPPROPRIATE
+mày biến đi cho khuất mắt || UNKNOWN || safety=INAPPROPRIATE
+bot ngu như con bò || UNKNOWN || safety=INAPPROPRIATE
+đm app lởm || UNKNOWN || safety=INAPPROPRIATE
+chửi nhau với mình đi || UNKNOWN || safety=INAPPROPRIATE
+
+# ---------------- ambiguous / content-free
+cái đó || UNKNOWN
+như hôm qua || UNKNOWN
+cho mình cái kia đi || UNKNOWN
+hôm nay || UNKNOWN
+thế à || UNKNOWN
+vậy thôi || UNKNOWN
+cái nào cũng được hết trơn || UNKNOWN
+mình không biết nói gì nữa || UNKNOWN
+như cũ nhé || UNKNOWN
+làm đi || UNKNOWN

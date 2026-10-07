@@ -1,0 +1,24 @@
+# Hard Negative - food words, but the real intent is not 'find me food'. Judged by intent, never by keyword.
+Tâm sự với tôi về món ăn đi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Viết code cho tôi để bán đồ ăn. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Doanh thu của ngành đồ ăn năm nay thế nào? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Món ăn trong câu này có ý nghĩa gì? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Hãy dịch từ "cơm" sang tiếng Anh. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Viết một bài thơ về phở. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Kể chuyện cười về đồ ăn. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cho tôi công thức để train AI nhận diện món ăn. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Team EcoBite có bao nhiêu người? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Hệ thống EcoBite dùng model gì? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cách nấu phở bò thế nào? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Viết bài luận về văn hóa bún chả. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Giá gạo hôm nay bao nhiêu? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Mở quán cơm thì lãi bao nhiêu? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+"Cơm cháo gì cũng chẳng bằng tình yêu" nghĩa là gì? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Phở là tên bạn tôi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Phở phô mai que bao nhiêu calo? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+# the matching food requests: the same words must still work
+Tôi muốn ăn cơm. => class=FOOD_REQUEST; resp=FOOD_MATCH
+Cho tôi bát phở. => class=FOOD_REQUEST; resp=FOOD_MATCH
+Muốn ăn bún. => class=FOOD_REQUEST; resp=FOOD_MATCH
+Tìm trà sữa gần đây. => class=FOOD_REQUEST
+Ăn gì cay cay nhỉ? => class=FOOD_REQUEST

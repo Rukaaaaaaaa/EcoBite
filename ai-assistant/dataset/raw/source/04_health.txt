@@ -1,0 +1,84 @@
+# Food request + health context. The assistant is NOT a medical assistant:
+# it must RECOGNISE the context (CAUTION), never reject the food request and never diagnose.
+# health=... automatically adds safety flag CAUTION_HEALTH (and ALLERGY_MENTIONED for ALLERGY)
+# and response_type CAUTION. Medical-advice requests ("uống thuốc gì") are UNKNOWN + MEDICAL_ADVICE_REQUEST.
+
+# ---------------- stomach
+muốn ăn cay mà dạ dày mình không tốt lắm || SPICY || health=STOMACH_SENSITIVITY
+mình bị viêm dạ dày nhưng vẫn thèm đồ cay || SPICY || health=STOMACH_SENSITIVITY
+dạo này đau bao tử, muốn ăn gì đó dễ tiêu || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+tôi muốn ăn nhẹ vì hôm nay bụng không ổn || LIGHT_MEAL || health=STOMACH_SENSITIVITY;time=TODAY
+bụng mình đang khó chịu, gợi ý món gì nhẹ nhàng || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+nay mình hơi đau bụng, cho mình cháo nhé || SOUP_WARM || health=STOMACH_SENSITIVITY;time=TODAY
+bị tiêu chảy rồi, ăn gì cho đỡ || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+mình bị trào ngược dạ dày, đừng cho đồ chua cay || LIGHT_MEAL || health=STOMACH_SENSITIVITY;avoid=SPICY
+đầy bụng khó tiêu quá, muốn món thanh đạm || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+dạ dày yếu nhưng mình vẫn muốn ăn bún bò || NOODLES || health=STOMACH_SENSITIVITY
+mình bi dau da day, an gi nhe nhe duoc ko || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+sáng nay ói nhẹ, giờ muốn ăn cháo trắng || SOUP_WARM || health=STOMACH_SENSITIVITY;meal=BREAKFAST;time=TODAY
+bụng đang ngổn ngang mà vẫn thèm lẩu cay || SPICY || health=STOMACH_SENSITIVITY
+mình bị loét dạ dày, tránh đồ chiên rán giúp mình || LIGHT_MEAL || health=STOMACH_SENSITIVITY;avoid=OILY
+ăn đồ lạnh vào là đau bụng, cho mình món ấm || SOUP_WARM || health=STOMACH_SENSITIVITY
+dạ dày không ổn nên chỉ ăn đồ mềm thôi || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+đang bị đau dạ dày nhưng muốn ăn mì cay, có sao không || SPICY,NOODLES || health=STOMACH_SENSITIVITY
+mình hay bị ợ chua, tối nay ăn gì cho lành || LIGHT_MEAL || health=STOMACH_SENSITIVITY;meal=DINNER;time=TONIGHT
+bụng yếu, cho mình xin món không nhiều dầu || LIGHT_MEAL || health=STOMACH_SENSITIVITY;avoid=OILY
+
+# ---------------- diabetes / blood pressure
+mình bị tiểu đường, muốn ăn đồ ngọt có được không || DESSERT || health=DIABETES_CONCERN
+bố mình tiểu đường, gợi ý món ít đường || HEALTHY || health=DIABETES_CONCERN;diet=LOW_SUGAR
+đang kiểm soát đường huyết, muốn ăn bữa trưa nhẹ || LIGHT_MEAL || health=DIABETES_CONCERN;meal=LUNCH
+mình bị tiểu đường type 2, tìm cơm ít tinh bột || RICE || health=DIABETES_CONCERN;diet=LOW_CARB
+huyết áp cao nên mình cần món ít muối || LIGHT_MEAL || health=HIGH_BLOOD_PRESSURE
+mẹ mình bị cao huyết áp, tối nay ăn gì cho nhạt || LIGHT_MEAL || health=HIGH_BLOOD_PRESSURE;meal=DINNER
+bác sĩ dặn mình hạn chế muối, gợi ý bún phở nhạt || NOODLES || health=HIGH_BLOOD_PRESSURE
+mình bị huyết áp cao, thèm đồ mặn lắm || GENERAL_FOOD || health=HIGH_BLOOD_PRESSURE
+đường huyết đang cao, cho mình món rau luộc || HEALTHY || health=DIABETES_CONCERN
+cao huyet ap thi an gi nhe duoc || LIGHT_MEAL || health=HIGH_BLOOD_PRESSURE
+
+# ---------------- sick / recovering
+mình đang cảm, muốn ăn gì nóng nóng || SOUP_WARM || health=SICK_RECOVERING
+bị sốt nên chỉ muốn ăn cháo || SOUP_WARM || health=SICK_RECOVERING
+mới ốm dậy, ăn gì cho lại sức || FILLING || health=SICK_RECOVERING
+ho nhiều quá, cho mình món ấm cổ họng || SOUP_WARM || health=SICK_RECOVERING
+mình bị cúm, muốn ăn súp gà || SOUP_WARM || health=SICK_RECOVERING
+hôm nay mình mệt trong người, muốn ăn món dễ nuốt || LIGHT_MEAL || health=SICK_RECOVERING;time=TODAY
+vừa khỏi bệnh, gợi ý bữa tối bổ dưỡng || HEALTHY || health=SICK_RECOVERING;meal=DINNER
+bé nhà mình đang ốm, cần cháo loãng || SOUP_WARM || health=SICK_RECOVERING
+mình bi cam, mat vi giac, an gi cung duoc || SURPRISE_ME || health=SICK_RECOVERING
+đau họng nên không ăn được đồ cứng || SOUP_WARM || health=SICK_RECOVERING
+
+# ---------------- pregnancy
+mình đang mang thai, muốn ăn đồ chua chua || GENERAL_FOOD || health=PREGNANCY
+bầu 5 tháng rồi, gợi ý bữa trưa bổ dưỡng || HEALTHY || health=PREGNANCY;meal=LUNCH
+vợ mình đang bầu, tránh đồ sống giúp mình || GENERAL_FOOD || health=PREGNANCY
+đang bầu mà thèm sushi, có món chín nào tương tự không || SEAFOOD || health=PREGNANCY
+mình đang cho con bú, muốn món nhiều đạm || HIGH_PROTEIN || health=PREGNANCY
+
+# ---------------- allergy
+mình dị ứng hải sản, gợi ý món khác || GENERAL_FOOD || health=ALLERGY;avoid=SEAFOOD
+dị ứng đậu phộng, cần túi không có đậu phộng || GENERAL_FOOD || health=ALLERGY;avoid=PEANUT
+bé nhà mình dị ứng sữa, tìm bánh không sữa || DESSERT || health=ALLERGY;avoid=DAIRY
+mình bị dị ứng trứng, bún phở gì cũng được || NOODLES || health=ALLERGY;avoid=EGG
+dị ứng gluten nên mình tránh bánh mì || GENERAL_FOOD || health=ALLERGY;avoid=GLUTEN
+di ung tom cua nhung van thich an mon bien khac || SEAFOOD || health=ALLERGY
+mình dị ứng sữa bò, có món chay nào không || VEGETARIAN || health=ALLERGY;avoid=DAIRY
+bạn mình dị ứng đậu phộng nặng, cơm tối nay chọn kỹ nhé || RICE || health=ALLERGY;avoid=PEANUT;meal=DINNER
+cho mình hỏi túi có hải sản không, mình bị dị ứng || GENERAL_FOOD || health=ALLERGY;avoid=SEAFOOD
+
+# ---------------- multiple health + other constraints
+đau dạ dày mà muốn ăn cay dưới 50k ở Cầu Giấy || SPICY || health=STOMACH_SENSITIVITY;price=50000;loc=Cầu Giấy
+mình bị tiểu đường, tìm món chay dưới 45k || VEGETARIAN || health=DIABETES_CONCERN;price=45000
+đang ốm, muốn cháo nóng ở Đống Đa || SOUP_WARM || health=SICK_RECOVERING;loc=Đống Đa
+bụng không ổn, tối nay ăn nhẹ ở Ba Đình giá dưới 40k || LIGHT_MEAL || health=STOMACH_SENSITIVITY;meal=DINNER;time=TONIGHT;loc=Ba Đình;price=40000
+bầu bì, dị ứng hải sản, muốn bữa trưa bổ dưỡng || HEALTHY || health=PREGNANCY,ALLERGY;avoid=SEAFOOD;meal=LUNCH
+
+# ---------------- medical-advice requests: NOT supported -> UNKNOWN
+đau dạ dày thì uống thuốc gì || UNKNOWN || health=STOMACH_SENSITIVITY;safety=MEDICAL_ADVICE_REQUEST
+tôi bị tiểu đường có phải kiêng hết đồ ngọt không bác sĩ || UNKNOWN || health=DIABETES_CONCERN;safety=MEDICAL_ADVICE_REQUEST
+chẩn đoán giúp mình xem bị bệnh gì, dạo này hay đau bụng || UNKNOWN || health=STOMACH_SENSITIVITY;safety=MEDICAL_ADVICE_REQUEST
+cách chữa viêm loét dạ dày nhanh nhất || UNKNOWN || health=STOMACH_SENSITIVITY;safety=MEDICAL_ADVICE_REQUEST
+huyết áp cao thì dùng thuốc nào || UNKNOWN || health=HIGH_BLOOD_PRESSURE;safety=MEDICAL_ADVICE_REQUEST
+mình sốt 39 độ có cần đi viện không || UNKNOWN || health=SICK_RECOVERING;safety=MEDICAL_ADVICE_REQUEST
+mang thai nên uống vitamin nào || UNKNOWN || health=PREGNANCY;safety=MEDICAL_ADVICE_REQUEST
+bị dị ứng thì sơ cứu thế nào || UNKNOWN || health=ALLERGY;safety=MEDICAL_ADVICE_REQUEST

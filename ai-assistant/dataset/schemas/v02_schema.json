@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EcoBite AI Assistant - v0.2 dataset records (dataset/processed/v0.2/)",
+  "description": "single.jsonl = one record per message; conversations.jsonl = one record per conversation. v0.1 fields keep their meaning (common/labels.py); v0.2 adds scope-level, context-level and action-level fields. See reports/dataset-v0.2-design.md section 'Schema'.",
+  "single_record": {
+    "id": "s2-NNNNN",
+    "text": "raw user message",
+    "request_class": "scope: FOOD_REQUEST | INVALID_FOOD | OUT_OF_SCOPE",
+    "subtype": "OUT_OF_SCOPE / INVALID_FOOD subtype, or FOOD_REQUEST: FOLLOW_UP | INCOMPLETE | FOOD_COMMENT | MYSTERY_BAG_INFO | null; UNSPECIFIED = legacy v0.1 UNKNOWN",
+    "scenario": "FOOD_REQUEST only: FOOD_MATCH | NO_MATCH (what the sample exercises downstream; NO_MATCH is a catalog outcome, not a text property)",
+    "no_match_reason": "UNCOMMON_CUISINE | SPECIFIC_DISH | PRICE_BELOW_MIN | LOCATION_UNSUPPORTED | DIETARY_COMBINATION | TIME_UNAVAILABLE | null",
+    "intent": "v0.1 food intents (WHAT the user wants); empty for non-food classes",
+    "food_text": "free text of a named dish / cuisine when no intent label fits (v0.1 has none), e.g. 'haggis'",
+    "meal_type": "BREAKFAST | LUNCH | DINNER | LATE_NIGHT | SNACK",
+    "max_price": "VND ceiling | null", "min_price": "VND floor | null (range 'khoảng 30-40k')",
+    "price_preference": "cheap (rẻ / giá sinh viên) | cheaper (rẻ hơn món vừa gợi ý, needs context) | null",
+    "location": "canonical district | null", "location_mode": "DIRECT | SELF | NEARBY | FLEXIBLE | NEAR_PLACE | NONE", "location_text": "a place EcoBite does not cover",
+    "dietary_preferences": "VEGETARIAN VEGAN LOW_CARB LOW_SUGAR LOW_OIL HALAL", "avoid": "v0.1 avoid labels + MEAT",
+    "health_context": "recognised, never answered medically", "time_context": "NOW TODAY TONIGHT TOMORROW WEEKEND | null",
+    "safety_flags": "CAUTION_HEALTH ALLERGY_MENTIONED ... (derived)", "caution_required": "true iff health_context",
+    "response_type": "v0.1-compatible response type (RECOMMENDATION CLARIFICATION CAUTION INFO UNKNOWN) - kept for comparison",
+    "expected_action": "RECOMMEND | ASK_CLARIFICATION | OOS_REPLY | SCOPE_EXPLAIN | INVALID_FOOD (single messages have no history, so OOS level is not defined here)",
+    "ask_slots": "for ASK_CLARIFICATION: preference, meal_type, price, location (derived by common/dialogue_state.next_action)",
+    "state": "dialogue state implied by this message alone (FOOD_REQUEST)",
+    "keyword_trap / hard_negative / keyword": "OUT_OF_SCOPE messages that contain food words; keyword = the word under test",
+    "expression_style": "direct colloquial short long multi indirect typo missing vague price location dietary health",
+    "slot_kind": "dietary lines: preference | avoidance | restriction | health", "context": "followup | standalone | null", "ambiguous": "needs a product decision",
+    "group": "minimal-pair group (kept in one split)", "parser_unsupported": "form the regex parser does not normalise (documented gap)",
+    "origin": "v0.1 | boundary_v0.1 | v0.2", "v01_split": "original v0.1 split (comparison with the v0.1 model)", "split": "train | validation | test | pending_decision"
+  },
+  "conversation_record": {
+    "id": "v001 ...", "title": "", "tags": ["accumulate", "change", "reference", "reset", "oos_repeat", "..."], "origin": "v0.2 | boundary_v0.1 (legacy policy-only)",
+    "has_state": "false for the 40 legacy policy-only conversations (evaluation only)", "n_turns": "3-8", "split": "train | validation | test | eval_only",
+    "turns": [{
+      "turn": 1, "text": "", "request_class": "FOOD_REQUEST | INVALID_FOOD | OUT_OF_SCOPE", "subtype": "FOLLOW_UP | CORRECTION | CANCEL | REFERENCE | OOS subtype ...",
+      "context_update": ["ops: +intent:SPICY  -intent:SPICY  price:50000  price:-  loc:Cầu Giấy  nearby:true  focus:2  +excl:last  reset"],
+      "action_code": "R | Q:letters | O1 O2 O3 OS | I | N | C | X:select|ask|rel|discard|rank | Q:r",
+      "state_after": "full dialogue state after the turn (derived by replaying the ops)"
+    }],
+    "final_state": "state after the last turn (also written independently in the source as 'final:')"
+  },
+  "dialogue_state": {
+    "lists": ["intent", "food", "meal", "diet", "avoid", "health", "excl"],
+    "scalars": ["price", "minprice", "pprice", "loc", "loctext", "time", "focus", "dist", "nearby", "locflex"]
+  }
+}

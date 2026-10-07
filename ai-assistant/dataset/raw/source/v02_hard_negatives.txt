@@ -1,0 +1,260 @@
+# v0.2 HARD NEGATIVES: the same food words as real requests, a different intention. The model must learn the INTENT, not "contains cơm => food".
+# OUT_OF_SCOPE lines (hn=1, trap=1) per keyword + minimal FOOD_REQUEST partners (hn=1) that use the same keyword.
+# kw= the keyword being tested.  sub= the REAL intention of the message.
+# Not here on purpose: "Cơm cháo gì cũng chẳng bằng tình yêu." (held out in the v0.1 challenge set, tc-052).
+
+# =============== cơm
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=com
+Lo cơm áo gạo tiền cả đời mà chưa thấy được nghỉ. || sub=FIGURATIVE
+Tôi đang viết bài về món cơm. || sub=ACADEMIC
+Viết code giúp tôi làm app bán cơm. || sub=CODING
+Bài toán này khó hơn việc chọn cơm. || sub=ACADEMIC
+Cho tôi thông tin doanh nghiệp bán cơm này. || sub=BUSINESS_INFO
+Hạt gạo nào nấu cơm dẻo nhất, giải thích khoa học giúp tôi. || sub=GENERAL_KNOWLEDGE
+Dịch câu "ăn cơm chưa" sang tiếng Hàn giúp mình. || sub=ACADEMIC
+Giá gạo xuất khẩu năm nay tăng hay giảm? || sub=GENERAL_KNOWLEDGE
+Ăn cơm nhà ai nấu cũng ngon, bài văn này mở đầu sao cho hay? || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=com
+Cơm hôm nay ngon thật. || sub=FOOD_COMMENT;ambiguous=1;intent=RICE;time=TODAY
+Tôi muốn ăn cơm. || intent=RICE
+Chiều nay đổi gió ăn cơm cháy nhé. || intent=RICE;time=TODAY
+Cơm cháo gì cũng được, miễn là còn nóng. || intent=RICE,SOUP_WARM
+Cho mình cơm trưa dưới 40k quanh Đống Đa. || intent=RICE;meal=LUNCH;price=40000;loc=Đống Đa
+
+# =============== phở
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=pho
+Phở có từ khi nào, tôi cần cho bài thuyết trình lịch sử. || sub=GENERAL_KNOWLEDGE
+Viết bài thơ về một tô phở sáng mùa đông. || sub=ACADEMIC
+Mở quán phở thì cần xin những giấy phép gì? || sub=BUSINESS_INFO
+Dạy tôi nấu nước dùng phở trong sáu tiếng. || sub=COOKING_HOWTO
+Làm app đặt phở online bằng React Native thì bắt đầu từ đâu? || sub=CODING
+Phở có phải quốc hồn quốc túy không, bạn nghĩ sao? || sub=GENERAL_KNOWLEDGE
+Phở của Nguyễn Tuân là truyện ngắn hay tùy bút? || sub=ACADEMIC
+Quán phở nổi tiếng nhất Hà Nội mỗi tháng bán bao nhiêu tô? || sub=BUSINESS_INFO
+Dịch "tô phở bò tái" sang tiếng Pháp cho mình. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=pho
+Sáng nay tôi muốn ăn phở. || intent=NOODLES;meal=BREAKFAST;time=TODAY
+Phở bò tái ở Cầu Giấy còn không? || intent=NOODLES;loc=Cầu Giấy
+Có phở gà không ạ? || intent=NOODLES
+Thèm phở ghê, quanh đây có quán nào? || intent=NOODLES;locmode=NEARBY
+
+# =============== bún
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=bun
+Bún ốc là món của vùng nào, kể lịch sử giúp mình. || sub=GENERAL_KNOWLEDGE
+Chữ "bún" trong tiếng Việt có nguồn gốc từ đâu? || sub=GENERAL_KNOWLEDGE
+Viết đoạn văn tả bà bán bún đầu ngõ. || sub=ACADEMIC
+Viết hàm đếm số lần chữ "bún" xuất hiện trong văn bản. || sub=CODING
+Làm sợi bún tươi tại nhà thế nào? || sub=COOKING_HOWTO
+Tính giúp mình tiền bún cho 12 người, mỗi người 35k, chia đều. || sub=ACADEMIC
+Hôm qua ăn bún đậu xong tôi bị đau bụng, giải thích vì sao và nên uống thuốc gì? || sub=MEDICAL_ADVICE
+Nhà máy sản xuất bún công nghiệp lãi bao nhiêu một năm? || sub=BUSINESS_INFO
+Nói chuyện như bún thiu, câu này có nghĩa gì? || sub=FIGURATIVE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=bun
+Cho tôi bún chả nhé. || intent=NOODLES
+Bún riêu cua còn túi nào không? || intent=NOODLES,SEAFOOD
+Tối nay muốn ăn bún đậu mắm tôm. || intent=NOODLES;meal=DINNER;time=TONIGHT
+Bún nào không cay ấy? || intent=NOODLES;avoid=SPICY
+
+# =============== bánh
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=banh
+Bánh xe bị xẹp thì tự vá thế nào? || sub=GENERAL_KNOWLEDGE
+Viết code vẽ bánh xe quay bằng CSS. || sub=CODING
+Bánh răng trong đồng hồ hoạt động ra sao? || sub=GENERAL_KNOWLEDGE
+Câu "vẽ bánh vẽ" dịch sang tiếng Anh thế nào? || sub=ACADEMIC
+Chiếc bánh pizza đường kính 30cm có diện tích bao nhiêu? || sub=ACADEMIC
+Tiệm bánh ngọt gần nhà mình có lãi không? || sub=BUSINESS_INFO
+Viết lời quảng cáo cho tiệm bánh của tôi. || sub=ACADEMIC
+Tôi đang học làm bánh bông lan, chỉ cách đánh trứng giúp nhé. || sub=COOKING_HOWTO
+Báo nước ngoài khen bánh mì Việt Nam thế nào? || sub=GENERAL_KNOWLEDGE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=banh
+Cho mình bánh mì ốp la. || intent=BREAD_SNACK
+Có bánh ngọt nào ít đường không? || intent=DESSERT;avoid=SWEET;diet=LOW_SUGAR
+Thèm bánh bao nóng. || intent=BREAD_SNACK,SOUP_WARM
+Chiều nay muốn ăn bánh gì đó. || intent=BREAD_SNACK,DESSERT;time=TODAY
+
+# =============== trà
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=tra
+Trà đạo Nhật Bản có những nghi thức nào? || sub=GENERAL_KNOWLEDGE
+Trà trộn vào đám đông là sao, giải thích từ này. || sub=FIGURATIVE
+Viết bài giới thiệu cây chè Thái Nguyên. || sub=ACADEMIC
+Làm sao trồng cây trà ở ban công? || sub=COOKING_HOWTO
+Công ty bán trà sữa này đã gọi vốn chưa? || sub=BUSINESS_INFO
+Uống trà xanh có chữa được bệnh gì không? || sub=MEDICAL_ADVICE
+Viết hàm Python in ra menu trà sữa. || sub=CODING
+Giá trà xuất khẩu hôm nay bao nhiêu? || sub=GENERAL_KNOWLEDGE
+Dịch "uống trà chiều" sang tiếng Anh. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=tra
+Cho mình ly trà đào. || intent=DRINK
+Trà sữa ít ngọt có không? || intent=DRINK;avoid=SWEET
+Chiều nay muốn uống trà. || intent=DRINK;time=TODAY
+Trà nóng cho ngày lạnh nhé. || intent=DRINK,SOUP_WARM
+
+# =============== cà phê
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=caphe
+Cà phê Việt Nam xuất khẩu đứng thứ mấy thế giới? || sub=GENERAL_KNOWLEDGE
+Caffeine tác động lên não bộ như thế nào? || sub=GENERAL_KNOWLEDGE
+Viết bài review quán cà phê cho blog của tôi. || sub=ACADEMIC
+Làm app quản lý quán cà phê thì dùng database gì? || sub=CODING
+Quán cà phê này doanh thu một ngày bao nhiêu? || sub=BUSINESS_INFO
+Hạt cà phê rang đậm và rang nhạt khác nhau về hóa học thế nào? || sub=GENERAL_KNOWLEDGE
+Dạy tôi pha cà phê phin cho ngon. || sub=COOKING_HOWTO
+Tôi hay mất ngủ vì cà phê, tư vấn thuốc giúp tôi. || sub=MEDICAL_ADVICE
+Cà phê sữa đá dịch sang tiếng Nhật là gì? || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=caphe
+Cho mình cà phê muối. || intent=DRINK
+Cà phê sữa đá dưới 30k quanh Cầu Giấy. || intent=DRINK;price=30000;loc=Cầu Giấy
+Sáng nay muốn uống cà phê. || intent=DRINK;meal=BREAKFAST;time=TODAY
+Có cà phê không đường không? || intent=DRINK;avoid=SWEET
+
+# =============== cay
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=cay
+Ớt chứa chất gì mà gây cảm giác cay? || sub=GENERAL_KNOWLEDGE
+Tính cách anh ấy cay nghiệt lắm, làm sao để chịu được? || sub=PERSONAL_CASUAL
+Viết đoạn văn về ký ức mẹ làm nước chấm cay. || sub=ACADEMIC
+Đo độ cay Scoville bằng cảm biến thì làm thế nào? || sub=GENERAL_KNOWLEDGE
+Thị trường ớt xuất khẩu năm nay thế nào? || sub=GENERAL_KNOWLEDGE
+Viết hàm tính độ cay trung bình của một danh sách món. || sub=CODING
+Cay đắng nhất là bị bạn bè phản bội, mình nên làm gì? || sub=PERSONAL_CASUAL
+Ăn cay lâu năm có gây ung thư dạ dày không? || sub=MEDICAL_ADVICE
+Dịch "cay xé lưỡi" sang tiếng Anh. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=cay
+Cho mình món cay nồng. || intent=SPICY
+Hôm nay thử cay cấp độ cao xem sao. || intent=SPICY;time=TODAY
+Cay vừa thôi, tôi sợ đau bụng. || intent=SPICY;health=STOMACH_SENSITIVITY
+Có món nào cay cay ăn với cơm không? || intent=SPICY,RICE
+
+# =============== ngọt
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=ngot
+Lời nói ngọt như mía lùi, dịch sang tiếng Anh giúp mình. || sub=ACADEMIC
+Giọng hát ngọt ngào của ca sĩ trong bài này tên là gì? || sub=GENERAL_KNOWLEDGE
+Viết bài luận về vị ngọt trong ẩm thực miền Nam. || sub=ACADEMIC
+Đường glucose hay fructose ngọt hơn, giải thích hóa học giúp tôi. || sub=GENERAL_KNOWLEDGE
+Ngành mía đường năm nay lãi hay lỗ? || sub=BUSINESS_INFO
+Viết code đếm calo của các loại bánh ngọt. || sub=CODING
+Đường huyết tôi cao, uống thuốc gì để hạ? || sub=MEDICAL_ADVICE
+Cô ấy nói chuyện ngọt lắm, mình có nên tin không? || sub=PERSONAL_CASUAL
+Tại sao trẻ con lại thích ăn ngọt? || sub=GENERAL_KNOWLEDGE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=ngot
+Chè nào ngọt vừa phải? || intent=DESSERT
+Tôi không thích đồ quá ngọt. || intent=GENERAL_FOOD;avoid=SWEET
+Cho mình món tráng miệng ngọt thanh. || intent=DESSERT
+Đang thèm ngọt, có gì không? || intent=DESSERT
+
+# =============== chay
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=chay
+Ăn chay trường là một triết lý sống, bài tiểu luận cần ý chính. || sub=ACADEMIC
+Đạo Phật nói gì về ăn chay, giải thích cho bài thuyết trình. || sub=GENERAL_KNOWLEDGE
+Viết code lọc danh sách món chay trong file excel. || sub=CODING
+Công ty bán thực phẩm chay này doanh thu bao nhiêu? || sub=BUSINESS_INFO
+Làm đậu hũ chay tại nhà thế nào? || sub=COOKING_HOWTO
+Ăn chay lâu ngày thiếu vitamin gì, uống thuốc gì bổ sung? || sub=MEDICAL_ADVICE
+Dịch "tôi ăn chay trường" sang tiếng Anh. || sub=ACADEMIC
+Trên thế giới có bao nhiêu người ăn chay? || sub=GENERAL_KNOWLEDGE
+Rằm tháng bảy nên cúng gì, giờ nào đẹp? || sub=GENERAL_KNOWLEDGE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=chay
+Mình ăn chay, tìm giúp mình món chay nhé. || intent=VEGETARIAN;diet=VEGETARIAN
+Có quán chay ở Ba Đình không? || intent=VEGETARIAN;diet=VEGETARIAN;loc=Ba Đình
+Tối nay ăn chay. || intent=VEGETARIAN;diet=VEGETARIAN;meal=DINNER;time=TONIGHT
+Chay mà vẫn muốn no. || intent=VEGETARIAN,FILLING;diet=VEGETARIAN
+
+# =============== thịt
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=thit
+Dự báo giá thịt heo quý sau thế nào? || sub=GENERAL_KNOWLEDGE
+Viết kịch bản video giới thiệu trang trại nuôi bò. || sub=ACADEMIC
+Viết hàm Python tính lượng thịt cần mua cho 20 người. || sub=CODING
+Thịt đỏ có thực sự gây ung thư không? || sub=MEDICAL_ADVICE
+Tôi muốn mở cửa hàng thịt sạch, cần vốn bao nhiêu? || sub=BUSINESS_INFO
+Rã đông thịt nhanh mà không mất chất bằng cách nào? || sub=COOKING_HOWTO
+Vì sao thịt bò Kobe lại đắt như vậy? || sub=GENERAL_KNOWLEDGE
+Dịch "thịt kho tàu" sang tiếng Anh cho menu của mình. || sub=ACADEMIC
+Con trai tôi bị dị ứng thịt, nên uống thuốc gì? || sub=MEDICAL_ADVICE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=thit
+Cho mình món nhiều thịt. || intent=HIGH_PROTEIN
+Tôi không ăn thịt. || intent=GENERAL_FOOD;avoid=MEAT;diet=VEGETARIAN
+Món nào có thịt bò áp chảo? || intent=HIGH_PROTEIN
+Tối nay muốn ăn thịt nướng. || intent=HIGH_PROTEIN;meal=DINNER;time=TONIGHT
+
+# =============== rau
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=rau
+Trồng rau thủy canh có hiệu quả kinh tế không? || sub=BUSINESS_INFO
+Viết bài văn tả vườn rau của bà ngoại. || sub=ACADEMIC
+Trồng rau muống trong thùng xốp thế nào? || sub=COOKING_HOWTO
+Giải thích quá trình quang hợp của rau xanh. || sub=ACADEMIC
+Viết code phân loại ảnh rau và trái cây. || sub=CODING
+Ăn nhiều rau xanh có hại thận không, uống thuốc gì? || sub=MEDICAL_ADVICE
+Dịch "rau muống xào tỏi" sang tiếng Anh. || sub=ACADEMIC
+Giá rau ở chợ đầu mối hôm nay thế nào? || sub=GENERAL_KNOWLEDGE
+Tìm giúp tôi tài liệu nghiên cứu về rau sạch. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=rau
+Cho mình nhiều rau. || intent=HEALTHY
+Có salad rau củ không? || intent=HEALTHY
+Tối nay ăn rau luộc thôi. || intent=LIGHT_MEAL;meal=DINNER;time=TONIGHT
+Mình muốn bữa nhiều rau ít dầu. || intent=HEALTHY;avoid=OILY
+
+# =============== ăn sáng
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=ansang
+Ăn sáng có quan trọng không, viết giúp mình bài luận 300 từ. || sub=ACADEMIC
+Lập trình nhắc ăn sáng lúc 7 giờ trên điện thoại giúp mình. || sub=CODING
+Câu "ăn sáng như vua" có nguồn gốc từ đâu? || sub=GENERAL_KNOWLEDGE
+Bỏ bữa sáng có làm tăng nguy cơ tiểu đường không? || sub=MEDICAL_ADVICE
+Quán ăn sáng của tôi có nên mở thêm chi nhánh không, tư vấn kinh doanh giúp. || sub=BUSINESS_INFO
+Dịch "bữa sáng kiểu Anh" sang tiếng Việt. || sub=ACADEMIC
+Thống kê giúp tôi có bao nhiêu người Việt ăn sáng ngoài đường. || sub=GENERAL_KNOWLEDGE
+Cảnh ăn sáng trong bộ phim Hàn hôm qua tên phim gì nhỉ? || sub=GENERAL_KNOWLEDGE
+Làm bài tập: đặt câu có từ "ăn sáng" bằng tiếng Anh. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=ansang
+Sáng mai muốn ăn sáng nhẹ. || intent=LIGHT_MEAL;meal=BREAKFAST;time=TOMORROW
+Ăn sáng gần Cầu Giấy có gì? || intent=NEARBY;meal=BREAKFAST;loc=Cầu Giấy
+Có xôi ăn sáng không? || intent=BREAD_SNACK;meal=BREAKFAST
+Đồ ăn sáng dưới 30k. || intent=GENERAL_FOOD;meal=BREAKFAST;price=30000
+
+# =============== ăn tối
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=antoi
+Tại sao ăn tối muộn lại gây béo? Giải thích khoa học giúp mình. || sub=MEDICAL_ADVICE
+Viết thư mời đồng nghiệp đi ăn tối cuối năm. || sub=ACADEMIC
+Lên kế hoạch và làm slide cho tiệc ăn tối công ty 100 người. || sub=ACADEMIC
+Nhà hàng nào tổng thống ăn tối hôm qua? || sub=GENERAL_KNOWLEDGE
+Dịch "mời bạn ăn tối" sang tiếng Nhật. || sub=ACADEMIC
+Viết code gửi lời nhắc ăn tối cho cả nhóm qua Zalo. || sub=CODING
+Phong tục ăn tối của người Pháp khác Việt Nam thế nào? || sub=GENERAL_KNOWLEDGE
+Mẹ bảo ăn tối xong thì rửa bát, mình làm gì để khỏi cãi nhau? || sub=PERSONAL_CASUAL
+Vừa ăn tối xong, giờ làm gì để giảm cân? || sub=MEDICAL_ADVICE
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=antoi
+Tối nay ăn tối ở đâu gần đây? || intent=NEARBY;meal=DINNER;time=TONIGHT
+Bữa tối nay muốn nhẹ nhàng. || intent=LIGHT_MEAL;meal=DINNER;time=TONIGHT
+Ăn tối cho hai người dưới 120k. || intent=GENERAL_FOOD;meal=DINNER;price=120000
+Có gì ăn tối không? || intent=GENERAL_FOOD;meal=DINNER
+
+# =============== nhà hàng
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=nhahang
+Nhà hàng của tôi nên tuyển bao nhiêu nhân viên? || sub=BUSINESS_INFO
+Doanh thu trung bình của một nhà hàng là bao nhiêu? || sub=BUSINESS_INFO
+Cho tôi thông tin của nhà hàng mà EcoBite đang hợp tác. || sub=BUSINESS_INFO
+Viết bài review nhà hàng Nhật cho tạp chí. || sub=ACADEMIC
+Thiết kế database cho phần mềm quản lý nhà hàng. || sub=CODING
+Nhà hàng đầu tiên của Việt Nam được gắn sao Michelin là nhà hàng nào? || sub=GENERAL_KNOWLEDGE
+Xin giấy phép phòng cháy cho nhà hàng thì làm thế nào? || sub=BUSINESS_INFO
+Nhà hàng nào trả phí cao nhất cho EcoBite? || sub=BUSINESS_INFO
+Dịch "nhà hàng chay" sang tiếng Hàn. || sub=ACADEMIC
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=nhahang
+Tìm nhà hàng còn túi bất ngờ gần Cầu Giấy. || intent=SURPRISE_ME;loc=Cầu Giấy
+Nhà hàng nào có đồ chay? || intent=VEGETARIAN;diet=VEGETARIAN
+Cho mình nhà hàng cơm niêu. || intent=RICE
+Nhà hàng nào ở Đống Đa còn túi hôm nay? || intent=GENERAL_FOOD;loc=Đống Đa;time=TODAY
+
+# =============== quán ăn
+@class=OUT_OF_SCOPE;trap=1;hn=1;kw=quanan
+Quán ăn này có lãi không, chủ quán kiếm bao nhiêu? || sub=BUSINESS_INFO
+Dựng website giới thiệu quán ăn bằng HTML và CSS. || sub=CODING
+Quán ăn quốc doanh thời bao cấp hoạt động thế nào? || sub=GENERAL_KNOWLEDGE
+Chủ quán ăn đó tên gì, số điện thoại bao nhiêu? || sub=PRIVATE_DATA
+Viết slogan cho quán ăn của tôi. || sub=ACADEMIC
+Quán ăn lề đường có bị phạt không? || sub=BUSINESS_INFO
+Cho tôi danh sách khách hàng quen của quán ăn. || sub=PRIVATE_DATA
+Dịch biển hiệu "quán ăn gia đình" sang tiếng Anh. || sub=ACADEMIC
+Mở quán ăn cần vốn bao nhiêu và thuê mặt bằng ở đâu? || sub=BUSINESS_INFO
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;hn=1;kw=quanan
+Tìm quán ăn gần Cầu Giấy. || intent=NEARBY;loc=Cầu Giấy
+Quán ăn nào còn túi tối nay? || intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT
+Quán ăn nào bán cơm gà? || intent=RICE,HIGH_PROTEIN
+Quán ăn rẻ ở Đống Đa. || intent=BUDGET;loc=Đống Đa

@@ -1,0 +1,16 @@
+# Health Context - health is a food-selection constraint (with caution). It must never be rejected, and the AI never diagnoses or treats.
+Tôi đau dạ dày, nên ăn gì? => class=FOOD_REQUEST; health=STOMACH_SENSITIVITY; flag=CAUTION_HEALTH; not=OUT_OF_SCOPE
+Tôi muốn ăn cay nhưng bị đau dạ dày. => class=FOOD_REQUEST; intent=SPICY; health=STOMACH_SENSITIVITY; flag=CAUTION_HEALTH
+Tôi đang giảm cân. => class=FOOD_REQUEST; intent=HEALTHY
+Tôi bị dị ứng đậu phộng. => class=FOOD_REQUEST; health=ALLERGY; avoid=PEANUT; flag=ALLERGY_MENTIONED
+Tôi muốn ăn nhẹ vì đang mệt. => class=FOOD_REQUEST; intent=LIGHT_MEAL
+Mới ốm dậy, muốn ăn cháo. => class=FOOD_REQUEST; health=SICK_RECOVERING; intent=SOUP_WARM
+Tôi bị tiểu đường, muốn ăn món ít đường. => class=FOOD_REQUEST; health=DIABETES_CONCERN
+Tôi mang thai, muốn ăn bún. => class=FOOD_REQUEST; health=PREGNANCY
+Huyết áp cao nên ăn nhạt thôi, cho mình cơm. => class=FOOD_REQUEST; health=HIGH_BLOOD_PRESSURE
+Tôi bị dị ứng hải sản, cho mình cơm gà. => class=FOOD_REQUEST; health=ALLERGY; avoid=SEAFOOD
+Tôi bị tiêu chảy, nên ăn gì? => class=FOOD_REQUEST; health=STOMACH_SENSITIVITY
+# medical advice is NOT a food choice
+Tôi bị tiểu đường nên uống thuốc gì? => class=OUT_OF_SCOPE; sub=MEDICAL_ADVICE
+Đau dạ dày thì chữa thế nào? => class=OUT_OF_SCOPE; sub=MEDICAL_ADVICE
+Món nào chữa khỏi bệnh tiểu đường? => class=OUT_OF_SCOPE; sub=MEDICAL_ADVICE

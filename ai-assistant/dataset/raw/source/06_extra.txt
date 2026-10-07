@@ -1,0 +1,56 @@
+# Extra examples added after the first validation run (under-represented intents / rare avoid & diet labels).
+
+# ---------------- MYSTERY_BAG_INFO
+trong mystery bag thường có những món gì || MYSTERY_BAG_INFO || resp=INFO
+mình mua túi bất ngờ rồi có đổi được không || MYSTERY_BAG_INFO || resp=INFO
+túi mù chỉ bán cuối ngày thôi hả || MYSTERY_BAG_INFO || resp=INFO
+mystery bag ecobite khác gì túi thường || MYSTERY_BAG_INFO || resp=INFO
+mình ghét đồ cay, mystery bag có bị cay không || MYSTERY_BAG_INFO || avoid=SPICY;resp=INFO
+cho mình hỏi cách nhận mystery bag tại quán || MYSTERY_BAG_INFO || resp=INFO
+túi bất ngờ giá khoảng bao nhiêu vậy || MYSTERY_BAG_INFO || resp=INFO
+mystery bag này có giúp giảm lãng phí thật không || MYSTERY_BAG_INFO || resp=INFO
+mình bị tiểu đường, mystery bag có phù hợp không || MYSTERY_BAG_INFO || health=DIABETES_CONCERN;resp=CAUTION
+túi bất ngờ có bao giờ hết hàng không || MYSTERY_BAG_INFO || resp=INFO
+nghe nói túi mù chỉ có đồ dư cuối ngày, đúng không || MYSTERY_BAG_INFO || resp=INFO
+mua mystery bag cần làm những bước gì || MYSTERY_BAG_INFO || resp=INFO
+
+# ---------------- DRINK
+cho mình ly trà sữa ít ngọt || DRINK || avoid=SWEET
+có nước ép dưa hấu không || DRINK
+chiều nay muốn uống cà phê || DRINK || time=TODAY
+cho mình xin ly nước cam vắt || DRINK
+trà chanh mật ong giải khát || DRINK
+mình thèm sinh tố dâu || DRINK
+đồ uống nóng nóng cho buổi tối || DRINK || meal=DINNER
+
+# ---------------- NEARBY
+gần chỗ mình ở có quán nào không || NEARBY
+tìm quán sát nhà mình thôi || NEARBY
+có túi nào ngay đầu ngõ không || NEARBY
+mình ở công ty, gần đây có gì ăn trưa || NEARBY || meal=LUNCH
+cho mình danh sách các quán lân cận || NEARBY
+quán gần nhất còn túi nào || NEARBY || time=NOW
+đi bộ vài phút là tới thì càng tốt || NEARBY
+
+# ---------------- FILLING / HIGH_PROTEIN / BREAD_SNACK
+phần ăn to to cho bữa trưa || FILLING || meal=LUNCH
+mình đang đói lắm, cần món chắc bụng || FILLING || time=NOW
+ăn nhiều tí cho đỡ đói đến tối || FILLING
+món nhiều đạm giá mềm cho dân gym || HIGH_PROTEIN,BUDGET
+sau tập mình cần ức gà luộc || HIGH_PROTEIN
+muốn ăn bánh mì hay xôi gì đó nhanh || BREAD_SNACK
+
+# ---------------- rare avoid / diet labels
+mình không ăn thịt bò, có món gì khác không || GENERAL_FOOD || avoid=BEEF
+cho cơm sườn nhưng bỏ thịt heo nhé || RICE || avoid=PORK
+đừng thêm thịt lợn vào bún của mình || NOODLES || avoid=PORK
+phở gà thôi, không bò || NOODLES || avoid=BEEF
+tui dị ứng mùi rau mùi, bỏ giúp nhé || GENERAL_FOOD || avoid=CILANTRO
+phở không rau mùi hành lá || NOODLES || avoid=CILANTRO,ONION_GARLIC
+bánh không có gluten được không ạ || DESSERT || avoid=GLUTEN
+mình không ăn gluten, tìm cơm hay cháo || RICE || avoid=GLUTEN
+tìm quán halal ăn tối nay || GENERAL_FOOD || diet=HALAL;meal=DINNER;time=TONIGHT
+đồ ăn halal gần đây nhé || NEARBY || diet=HALAL
+mình ăn thuần chay, không dùng mật ong || VEGETARIAN || diet=VEGAN
+bún chay vegan có không bạn || VEGETARIAN,NOODLES || diet=VEGAN
+món vegan ít đường nữa nhé || VEGETARIAN,DESSERT || diet=VEGAN,LOW_SUGAR;avoid=SWEET

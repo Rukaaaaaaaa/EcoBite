@@ -1,0 +1,142 @@
+# v0.2 multi-turn conversations A: information is ADDED across turns (accumulation / enrichment).
+# Header:  === id | title | tags=...        Turn:  text || c=F|O|I;sub=...;u=ops;a=ACTION         Last line of a conversation:  final: state spec
+# ops (common/dialogue_state.py): +k:V  -k:V  k:V  k:-  clear:k  reset      a: R | Q:letters(o m p l r) | O1 O2 O3 OS | I | N | C | X:select|ask|rel|discard|rank
+
+=== v001 | light meal: meal, price, location arrive one by one | tags=accumulate,light_meal
+Tôi muốn ăn gì đó nhẹ. || c=F;u=+intent:LIGHT_MEAL;a=Q:mpl
+Buổi tối. || c=F;sub=FOLLOW_UP;u=+meal:DINNER;a=Q:pl
+Tầm 50 nghìn. || c=F;sub=FOLLOW_UP;u=price:50000;a=R
+Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+final: intent=LIGHT_MEAL;meal=DINNER;price=50000;loc=Cầu Giấy
+
+=== v002 | spicy, then oil, price, place | tags=accumulate,spicy,avoid
+Tôi muốn ăn cay. || c=F;u=+intent:SPICY;a=R
+Nhưng không quá nhiều dầu. || c=F;sub=FOLLOW_UP;u=+avoid:OILY;a=R
+Khoảng 50k. || c=F;sub=FOLLOW_UP;u=price:50000;a=R
+Gần Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+final: intent=SPICY;avoid=OILY;price=50000;loc=Cầu Giấy
+
+=== v003 | hungry but no idea, then soup and price | tags=accumulate,ambiguous
+Hôm nay đói quá. || c=F;a=Q:ompl
+Muốn ăn gì đó có nước nóng nóng. || c=F;u=+intent:SOUP_WARM;a=R
+Dưới 40k thôi. || c=F;sub=FOLLOW_UP;u=price:40000;a=R
+final: intent=SOUP_WARM;price=40000
+
+=== v004 | noodles, no spice, Đống Đa | tags=accumulate,avoid
+Ăn gì nhỉ? || c=F;a=Q:ompl
+Mình thích bún. || c=F;u=+intent:NOODLES;a=R
+Mà đừng cay nhé. || c=F;sub=FOLLOW_UP;u=+avoid:SPICY;a=R
+Ở Đống Đa. || c=F;sub=FOLLOW_UP;u=loc:Đống Đa;a=R
+final: intent=NOODLES;avoid=SPICY;loc=Đống Đa
+
+=== v005 | vegetarian lunch with price, place and oil | tags=accumulate,dietary
+Tôi ăn chay. || c=F;u=+intent:VEGETARIAN,+diet:VEGETARIAN;a=R
+Muốn tìm bữa trưa. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH;a=R
+Không quá 45 nghìn. || c=F;sub=FOLLOW_UP;u=price:45000;a=R
+Tôi đang ở Thanh Xuân. || c=F;sub=FOLLOW_UP;u=loc:Thanh Xuân;a=R
+Có món nào ít dầu mỡ không? || c=F;sub=FOLLOW_UP;u=+avoid:OILY;a=R
+final: intent=VEGETARIAN;diet=VEGETARIAN;meal=LUNCH;price=45000;loc=Thanh Xuân;avoid=OILY
+
+=== v006 | sweet craving for tonight | tags=accumulate,dessert,time
+Nay thèm đồ ngọt quá. || c=F;u=+intent:DESSERT;a=R
+Lấy tối nay nhé. || c=F;sub=FOLLOW_UP;u=time:TONIGHT;a=R
+Dưới 30k. || c=F;sub=FOLLOW_UP;u=price:30000;a=R
+final: intent=DESSERT;time=TONIGHT;price=30000
+
+=== v007 | drink with less sugar | tags=accumulate,drink,avoid
+Có gì uống không? || c=F;u=+intent:DRINK;a=R
+Trà sữa ít ngọt thôi. || c=F;sub=FOLLOW_UP;u=+avoid:SWEET;a=R
+Ở Cầu Giấy nhé. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+final: intent=DRINK;avoid=SWEET;loc=Cầu Giấy
+
+=== v008 | broke student, cheap lunch | tags=accumulate,budget
+Mình đang hết tiền, ăn gì rẻ rẻ thôi. || c=F;u=+intent:BUDGET;a=Q:ml
+Bữa trưa. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH;a=R
+Quanh Đống Đa. || c=F;sub=FOLLOW_UP;u=loc:Đống Đa;a=R
+final: intent=BUDGET;meal=LUNCH;loc=Đống Đa
+
+=== v009 | very hungry, wants to be full | tags=accumulate,filling
+Mình đói lắm, muốn ăn thật no. || c=F;u=+intent:FILLING;a=Q:mpl
+Tối nay. || c=F;sub=FOLLOW_UP;u=+meal:DINNER,time:TONIGHT;a=Q:pl
+Cỡ 60k. || c=F;sub=FOLLOW_UP;u=price:60000;a=R
+final: intent=FILLING;meal=DINNER;time=TONIGHT;price=60000
+
+=== v010 | healthier eating, diet details arrive late | tags=accumulate,healthy,dietary
+Tôi muốn ăn lành mạnh hơn. || c=F;u=+intent:HEALTHY;a=Q:mpl
+Cho bữa sáng. || c=F;sub=FOLLOW_UP;u=+meal:BREAKFAST;a=Q:pl
+Ít đường thôi. || c=F;sub=FOLLOW_UP;u=+diet:LOW_SUGAR;a=Q:pl
+Ở Ba Đình, dưới 50k. || c=F;sub=FOLLOW_UP;u=loc:Ba Đình,price:50000;a=R
+final: intent=HEALTHY;meal=BREAKFAST;diet=LOW_SUGAR;loc=Ba Đình;price=50000
+
+=== v011 | many constraints in one message, preference missing | tags=accumulate,multi_constraint
+Tôi muốn ăn tối, dưới 50k, không thịt và gần Cầu Giấy. || c=F;u=+meal:DINNER,price:50000,+avoid:MEAT,loc:Cầu Giấy;a=Q:o
+Món gì cũng được. || c=F;sub=FOLLOW_UP;u=+intent:SURPRISE_ME;a=R
+Cho mình xem luôn đi. || c=F;sub=FOLLOW_UP;a=R
+final: intent=SURPRISE_ME;meal=DINNER;price=50000;avoid=MEAT;loc=Cầu Giấy
+
+=== v012 | spicy wish meets stomach trouble | tags=accumulate,health,spicy
+Tôi muốn ăn cay. || c=F;u=+intent:SPICY;a=R
+Nhưng tôi bị đau dạ dày. || c=F;sub=FOLLOW_UP;u=+health:STOMACH_SENSITIVITY;a=R
+Có món nào cay nhẹ thôi không? || c=F;sub=FOLLOW_UP;a=R
+final: intent=SPICY;health=STOMACH_SENSITIVITY
+
+=== v013 | breakfast pho then district | tags=accumulate,time
+Sáng nay muốn ăn phở. || c=F;u=+intent:NOODLES,+meal:BREAKFAST,time:TODAY;a=R
+Quanh Cầu Giấy có quán nào không? || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+Chỗ nào còn túi thì hơn. || c=F;sub=FOLLOW_UP;a=R
+final: intent=NOODLES;meal=BREAKFAST;time=TODAY;loc=Cầu Giấy
+
+=== v014 | rice with more meat and student price | tags=accumulate,rice,price
+Cho mình cơm trưa. || c=F;u=+intent:RICE,+meal:LUNCH;a=R
+Nhiều thịt vào nhé. || c=F;sub=FOLLOW_UP;u=+intent:HIGH_PROTEIN;a=R
+Giá sinh viên thôi. || c=F;sub=FOLLOW_UP;u=pprice:cheap;a=R
+Ở Thanh Xuân. || c=F;sub=FOLLOW_UP;u=loc:Thanh Xuân;a=R
+final: intent=HIGH_PROTEIN,RICE;meal=LUNCH;pprice=cheap;loc=Thanh Xuân
+
+=== v015 | afternoon snack, no spice | tags=accumulate,snack,avoid
+Chiều nay muốn ăn vặt. || c=F;u=+intent:BREAD_SNACK,+meal:SNACK,time:TODAY;a=R
+Đừng cay nha. || c=F;sub=FOLLOW_UP;u=+avoid:SPICY;a=R
+Khoảng 20k. || c=F;sub=FOLLOW_UP;u=price:20000;a=R
+final: intent=BREAD_SNACK;meal=SNACK;time=TODAY;avoid=SPICY;price=20000
+
+=== v016 | allergy mentioned in the middle | tags=accumulate,allergy
+Hôm nay thèm bún. || c=F;u=+intent:NOODLES;a=R
+Mình dị ứng đậu phộng. || c=F;sub=FOLLOW_UP;u=+health:ALLERGY,+avoid:PEANUT;a=R
+Quán nào cũng được, miễn là gần chỗ mình. || c=F;sub=FOLLOW_UP;u=nearby:true;a=R
+final: intent=NOODLES;health=ALLERGY;avoid=PEANUT;nearby=true
+
+=== v017 | no diacritics, short messages | tags=accumulate,typo,ambiguous
+muon an gi do || c=F;a=Q:ompl
+an cay thoi || c=F;sub=FOLLOW_UP;u=+intent:SPICY;a=R
+duoi 50k nha || c=F;sub=FOLLOW_UP;u=price:50000;a=R
+final: intent=SPICY;price=50000
+
+=== v018 | mystery bag search reveals place and time | tags=accumulate,mystery_bag,time
+Tôi muốn tìm túi mù. || c=F;u=+intent:SURPRISE_ME;a=R
+Ở gần Cầu Giấy nhé. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+Tối nay lấy được không? || c=F;sub=FOLLOW_UP;u=+meal:DINNER,time:TONIGHT;a=R
+final: intent=SURPRISE_ME;loc=Cầu Giấy;meal=DINNER;time=TONIGHT
+
+=== v019 | after the gym: protein, low carb, budget | tags=accumulate,dietary,high_protein
+Mình mới tập gym xong, cần ăn gì nhiều đạm. || c=F;u=+intent:HIGH_PROTEIN;a=R
+Không muốn cơm, ít tinh bột thôi. || c=F;sub=FOLLOW_UP;u=+diet:LOW_CARB;a=R
+Dưới 70k. || c=F;sub=FOLLOW_UP;u=price:70000;a=R
+final: intent=HIGH_PROTEIN;diet=LOW_CARB;price=70000
+
+=== v020 | dinner for two, seafood, budget | tags=accumulate,seafood
+Cho hai người ăn tối. || c=F;u=+meal:DINNER;a=Q:opl
+Món nào có hải sản đi. || c=F;sub=FOLLOW_UP;u=+intent:SEAFOOD;a=R
+Tầm 150k cả hai. || c=F;sub=FOLLOW_UP;u=price:150000;a=R
+final: meal=DINNER;intent=SEAFOOD;price=150000
+
+=== v021 | long rambling start, one concrete thing | tags=accumulate,indirect
+Mấy hôm nay toàn ăn nhạt, hôm nay muốn đổi vị. || c=F;a=Q:ompl
+Đổi sang cay đi. || c=F;sub=FOLLOW_UP;u=+intent:SPICY;a=R
+Mà đừng nhiều dầu quá. || c=F;sub=FOLLOW_UP;u=+avoid:OILY;a=R
+final: intent=SPICY;avoid=OILY
+
+=== v022 | colloquial: craving then place | tags=accumulate,colloquial,spicy
+Nay tự nhiên thèm đồ cay quá. || c=F;u=+intent:SPICY;a=R
+Có quán nào gần đây không? || c=F;sub=FOLLOW_UP;u=nearby:true;a=R
+Dưới 35k thôi nha. || c=F;sub=FOLLOW_UP;u=price:35000;a=R
+final: intent=SPICY;nearby=true;price=35000

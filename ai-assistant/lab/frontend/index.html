@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoBite AI Model Lab</title>
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --ink: #1d2a1f; --muted: #5f6d62; --line: #dfe4dc; --accent: #2f7a45; --accent-ink: #ffffff;
+    --pass: #1f7a3a; --pass-bg: #e3f4e8; --fail: #b3261e; --fail-bg: #fbe7e5; --warn: #8a5a00; --warn-bg: #fff2d6; --chip: #eef1ec; --mono: ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #151a16; --card: #1e251f; --ink: #e6ece7; --muted: #9aa89d; --line: #2f3a31; --accent: #5cbf7a; --accent-ink: #0d1a11;
+      --pass: #7fd69a; --pass-bg: #1c3324; --fail: #ff9d95; --fail-bg: #3a1f1d; --warn: #f0c36a; --warn-bg: #3a2e12; --chip: #27302a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); margin-left: auto; }
+  select, textarea, input[type=text], button { font: inherit; color: inherit; }
+  select, input[type=text], textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+  textarea { width: 100%; min-height: 84px; resize: vertical; font-size: 16px; }
+  button { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+  button.secondary { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: wait; }
+  nav { display: flex; gap: 4px; padding: 10px 16px 0; flex-wrap: wrap; }
+  nav button { background: transparent; color: var(--muted); border-radius: 8px 8px 0 0; border: 1px solid transparent; }
+  nav button.on { background: var(--card); color: var(--ink); border-color: var(--line); border-bottom-color: var(--card); }
+  main { padding: 0 16px 40px; max-width: 1100px; margin: 0 auto; }
+  section.tab { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; padding: 16px; margin-top: -1px; }
+  section.tab.on { display: block; }
+  .banner { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; margin: 12px 16px 0; font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--card); }
+  dl.kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 0; }
+  dl.kv dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+  dl.kv dd { margin: 0; word-break: break-word; }
+  .chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; margin: 1px 3px 1px 0; font-size: 13px; }
+  .resp { font-weight: 700; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-weight: 700; font-size: 13px; }
+  .pill.pass { background: var(--pass-bg); color: var(--pass); } .pill.fail { background: var(--fail-bg); color: var(--fail); }
+  .say { background: var(--chip); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 6px; margin: 4px 0; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre { background: var(--bg); border-radius: 8px; padding: 10px; overflow: auto; font-size: 12.5px; margin: 6px 0 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } dl.kv { grid-template-columns: 1fr; } }
+  .turn { border-left: 3px solid var(--line); padding-left: 12px; margin: 14px 0; }
+  .user { font-weight: 700; }
+  .state { background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .state b { color: var(--accent); }
+  .case { cursor: pointer; padding: 6px 8px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+  .case:hover { background: var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>EcoBite AI Model Lab</h1>
+  <span class="hint">Công cụ nội bộ để thử mô hình. Chưa tích hợp vào app hay backend.</span>
+  <div class="opts">
+    <label>Mô hình <select id="optModel"></select></label>
+    <label>Luật phạm vi/an toàn <select id="optRules"><option value="1">Bật (hệ thống)</option><option value="0">Tắt (chỉ mô hình)</option></select></label>
+    <label>Catalog giả lập <select id="optCatalog"><option value="auto">Tự động</option><option value="has_results">Luôn có kết quả</option><option value="empty">Luôn rỗng</option></select></label>
+  </div>
+</header>
+<div id="banner" class="banner" hidden></div>
+
+<main>
+<nav>
+  <button class="on" data-tab="single">1 · Thử một câu</button>
+  <button data-tab="conv">2 · Hội thoại nhiều lượt</button>
+  <button data-tab="suite">3 · Bộ test có sẵn</button>
+</nav>
+
+<section class="tab on" id="tab-single">
+  <label for="msg" class="hint">Nhập câu người dùng…</label>
+  <textarea id="msg" placeholder="Nhập câu người dùng..."></textarea>
+  <div class="row"><button id="btnTest">TEST</button><span class="hint">Mỗi lần bấm TEST là một cuộc hội thoại mới (không nhớ câu trước). Muốn thử nhớ ngữ cảnh, sang tab 2.</span></div>
+  <div id="singleOut"></div>
+</section>
+
+<section class="tab" id="tab-conv">
+  <div class="grid2">
+    <div>
+      <label for="cmsg" class="hint">Người dùng nói…</label>
+      <textarea id="cmsg" placeholder="Nhập câu người dùng..."></textarea>
+      <div class="row"><button id="btnSend">GỬI</button><button class="secondary" id="btnNew">Hội thoại mới</button>
+        <label class="hint"><input type="checkbox" id="optShown" checked disabled> kết quả được coi là "đã hiển thị" sau khi AI trả FOOD_MATCH</label></div>
+      <div id="convLog"></div>
+    </div>
+    <div>
+      <div class="card"><strong>TRẠNG THÁI HIỆN TẠI</strong><div id="curState" class="mono">(trống)</div>
+        <div class="hint" style="margin-top:6px">Đây là thứ AI "đang nhớ". Câu ngoài phạm vi và câu thức ăn không hợp lệ không được làm thay đổi nó.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-suite">
+  <div class="row">
+    <select id="catSel"></select>
+    <button id="btnCat">RUN CATEGORY</button><button class="secondary" id="btnAll">RUN ALL</button>
+    <span class="hint" id="suiteHint"></span>
+  </div>
+  <div id="suiteSummary"></div>
+  <div id="caseList"></div>
+  <div id="caseDetail"></div>
+  <details class="card"><summary>Thêm một câu test mới (cho Hùng)</summary>
+    <p class="hint">Viết câu thật, rồi ghi kết quả bạn mong đợi. Ví dụ: <span class="mono">resp=OUT_OF_SCOPE</span> hoặc <span class="mono">resp=FOOD_MATCH; intent=RICE; price=50000</span>. Danh sách khoá ở <span class="mono">docs/testing-guide.md</span>.</p>
+    <input type="text" id="addText" placeholder="Câu người dùng" style="width:100%"><br>
+    <input type="text" id="addExpect" placeholder="resp=...; class=..." style="width:100%; margin-top:6px">
+    <div class="row"><button id="btnAdd" class="secondary">Lưu vào user_added.txt</button><span id="addMsg" class="hint"></span></div>
+  </details>
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+};
+const api = async (path, body) => {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j;
+};
+const opts = () => ({ model: $('optModel').value, rules: $('optRules').value === '1', catalog: $('optCatalog').value });
+const chips = (a) => (a && a.length) ? a.map((x) => h('span', { class: 'chip', text: x })) : '—';
+let sessionId = null;
+
+/* ---------- result renderer (shared by the three tabs) ---------- */
+function constraintsRow(c) {
+  const parts = [];
+  const add = (k, v) => { if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) parts.push(h('span', { class: 'chip', text: `${k} = ${Array.isArray(v) ? v.join(', ') : v}` })); };
+  add('max_price', c.max_price); add('min_price', c.min_price); add('price_preference', c.price_preference); add('location', c.location);
+  if (c.location_mode && c.location_mode !== 'NONE') add('location_mode', c.location_mode);
+  add('meal_type', c.meal_type); add('dietary', c.dietary_preferences); add('avoid', c.avoid); add('health', c.health_context); add('time', c.time_context);
+  return parts.length ? parts : '—';
+}
+function specChips(state) {
+  const out = [];
+  for (const [k, v] of Object.entries(state)) {
+    if (v === null || v === false || (Array.isArray(v) && !v.length)) continue;
+    out.push(h('span', { class: 'chip', text: `${k}: ${Array.isArray(v) ? v.join(', ') : v}` }));
+  }
+  return out.length ? out : '(trống)';
+}
+function renderResult(o, input) {
+  const conf = o.confidence || {};
+  const confText = conf.source === 'rule' ? 'quy tắc cố định (100%)' : (conf.top_intent ? `${conf.top_intent} ${conf.top_intent_prob} · P(UNKNOWN)=${conf.unknown}` : (conf.note || '—'));
+  const action = o.needs_backend ? 'Gọi backend tìm túi với truy vấn: ' + (o.state_spec || '') : (o.response_type === 'CLARIFICATION' ? 'Hỏi lại người dùng (một câu gộp)' : 'Không cần backend');
+  const t = o.trace || {};
+  return h('div', { class: 'card' },
+    h('dl', { class: 'kv' },
+      h('dt', { text: 'User input' }), h('dd', { text: input }),
+      h('dt', { text: 'Request class' }), h('dd', {}, h('b', { text: o.request_class || '—' }), o.subtype ? ` / ${o.subtype}` : ''),
+      h('dt', { text: 'Predicted intent' }), h('dd', {}, chips(o.intent)),
+      h('dt', { text: 'Confidence' }), h('dd', { text: confText }),
+      h('dt', { text: 'Constraints' }), h('dd', {}, constraintsRow(o.constraints)),
+      h('dt', { text: 'Context operation' }), h('dd', {}, h('b', { text: o.context_operation }), '  ', chips(o.context_ops)),
+      h('dt', { text: 'Response type' }), h('dd', {}, h('span', { class: 'resp', text: o.response_type }), o.response_key ? h('span', { class: 'hint', text: `  (${o.response_key})` }) : ''),
+      h('dt', { text: 'AI nói' }), h('dd', {}, o.response_text ? h('div', { class: 'say', text: o.response_text }) : h('span', { class: 'hint', text: '(văn bản do tầng gợi ý/backend tạo ra)' })),
+      h('dt', { text: 'Recommended action' }), h('dd', { text: action }),
+      h('dt', { text: 'Safety flags' }), h('dd', {}, chips(o.safety_flags), o.notices && o.notices.length ? ['  notices: ', chips(o.notices)] : ''),
+      o.clarification ? [h('dt', { text: 'Clarification' }), h('dd', {}, `${o.clarification.reason}: `, chips(o.clarification.slots))] : null,
+      o.reference ? [h('dt', { text: 'Reference' }), h('dd', { text: `${o.reference.kind} · ${o.reference.valid ? 'có kết quả để tham chiếu' : 'CHƯA có kết quả -> phải hỏi lại'}` })] : null,
+      h('dt', { text: 'State after' }), h('dd', {}, specChips(o.state))),
+    h('details', {}, h('summary', { text: 'Trace (luật nào đã chạy)' }), h('pre', { text: JSON.stringify(t, null, 1) })));
+}
+
+/* ---------- tab 1 ---------- */
+$('btnTest').onclick = async () => {
+  const text = $('msg').value; if (!text.trim()) return;
+  $('btnTest').disabled = true;
+  try { const o = await api('/api/analyze', { message: text, fresh: true, session_id: 'single', ...opts() }); $('singleOut').replaceChildren(renderResult(o, text)); }
+  catch (e) { $('singleOut').replaceChildren(h('div', { class: 'banner', text: e.message })); }
+  $('btnTest').disabled = false;
+};
+$('msg').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('btnTest').click(); });
+
+/* ---------- tab 2 ---------- */
+async function sendTurn() {
+  const text = $('cmsg').value; if (!text.trim()) return;
+  $('btnSend').disabled = true;
+  try {
+    const o = await api('/api/analyze', { message: text, session_id: sessionId, ...opts() });
+    sessionId = o.session_id;
+    $('convLog').append(h('div', { class: 'turn' }, h('div', { class: 'user', text: `User (lượt ${o.turn}): ${text}` }), renderResult(o, text)));
+    $('curState').replaceChildren(...[].concat(specChips(o.state)));
+    $('cmsg').value = ''; $('cmsg').focus();
+  } catch (e) { $('convLog').append(h('div', { class: 'banner', text: e.message })); }
+  $('btnSend').disabled = false;
+}
+$('btnSend').onclick = sendTurn;
+$('cmsg').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendTurn(); } });
+$('btnNew').onclick = async () => { if (sessionId) await api('/api/reset', { session_id: sessionId }); sessionId = null; $('convLog').replaceChildren(); $('curState').textContent = '(trống)'; };
+
+/* ---------- tab 3 ---------- */
+let categories = [];
+function pct(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '—'; }
+function summaryTable(rows) {
+  let tp = 0, tt = 0;
+  const body = rows.map((r) => { tp += r.passed; tt += r.total; return h('tr', {}, h('td', { text: r.title }), h('td', { text: `${r.passed} / ${r.total}` }), h('td', { text: pct(r.passed, r.total) })); });
+  body.push(h('tr', {}, h('td', {}, h('b', { text: 'Overall' })), h('td', {}, h('b', { text: `${tp} / ${tt}` })), h('td', {}, h('b', { text: pct(tp, tt) }))));
+  return h('table', {}, h('tr', {}, h('th', { text: 'Category' }), h('th', { text: 'Passed' }), h('th', { text: 'Accuracy' })), body);
+}
+function renderCaseResult(r) {
+  return h('div', { class: 'card' },
+    h('div', {}, h('b', { text: `${r.id} ${r.title ? '· ' + r.title : ''}` }), '  ', h('span', { class: 'pill ' + (r.passed ? 'pass' : 'fail'), text: r.passed ? 'PASS' : 'FAIL' })),
+    r.turns.map((t, i) => h('div', { class: 'turn' },
+      h('div', { class: 'user', text: `User${r.turns.length > 1 ? ' (lượt ' + (i + 1) + ')' : ''}: ${t.text}` }),
+      h('div', { class: 'grid2' },
+        h('div', {}, h('div', { class: 'hint', text: 'EXPECTED' }), h('div', { class: 'mono', text: Object.entries(t.expect).map(([k, v]) => `${k}=${v}`).join('\n') || '(no expectation)' })),
+        h('div', {}, h('div', { class: 'hint', text: 'ACTUAL' }),
+          h('div', { class: 'mono', text: [`class=${t.out.request_class}${t.out.subtype ? '/' + t.out.subtype : ''}`, `resp=${t.out.response_type} (${t.out.response_key})`, `op=${t.out.context_operation}`, `intent=${(t.out.intent || []).join(',')}`,
+            `state=${t.out.state_spec || '(empty)'}`].join('\n') }))),
+      h('div', {}, 'Status: ', h('span', { class: 'pill ' + (t.failures.length ? 'fail' : 'pass'), text: t.failures.length ? 'FAIL' : 'PASS' }), t.failures.length ? h('div', { class: 'hint', text: t.failures.join(' · ') }) : ''),
+      h('details', {}, h('summary', { text: 'chi tiết đầy đủ' }), renderResult(t.out, t.text)))));
+}
+async function loadCases() {
+  const cat = $('catSel').value;
+  const list = await api('/api/cases?category=' + encodeURIComponent(cat));
+  $('caseList').replaceChildren(...list.map((c) => h('div', { class: 'case', 'data-id': c.id }, h('span', { class: 'mono', text: c.id }), h('span', { text: c.title || c.turns[0].text }), h('span', { class: 'hint', text: c.kind === 'conversation' ? `${c.turns.length} lượt` : '' }))));
+  for (const el of $('caseList').children) el.onclick = async () => { $('caseDetail').replaceChildren(renderCaseResult(await api('/api/run-case', { id: el.dataset.id, ...opts() }))); $('caseDetail').scrollIntoView({ behavior: 'smooth' }); };
+}
+$('catSel').onchange = loadCases;
+$('btnCat').onclick = async () => {
+  $('btnCat').disabled = true;
+  const r = await api('/api/run-category', { category: $('catSel').value, ...opts() });
+  const title = (categories.find((c) => c.key === r.category) || {}).title || r.category;
+  $('suiteSummary').replaceChildren(summaryTable([{ title, passed: r.passed, total: r.total }]));
+  $('caseDetail').replaceChildren(...r.results.filter((x) => !x.passed).map(renderCaseResult), r.results.every((x) => x.passed) ? h('div', { class: 'hint', text: 'Tất cả đều PASS.' }) : h('div', { class: 'hint', text: 'Chỉ hiện các ca FAIL. Bấm một ca trong danh sách để xem ca PASS.' }));
+  $('btnCat').disabled = false;
+};
+$('btnAll').onclick = async () => {
+  $('btnAll').disabled = true; $('suiteHint').textContent = 'đang chạy…';
+  const r = await api('/api/run-all', opts());
+  $('suiteSummary').replaceChildren(summaryTable(r.summary.filter((x) => x.total)));
+  $('suiteHint').textContent = ''; $('btnAll').disabled = false;
+};
+$('btnAdd').onclick = async () => {
+  try { await api('/api/add-case', { text: $('addText').value, expect: $('addExpect').value }); $('addMsg').textContent = 'Đã lưu.'; $('addText').value = ''; await init(); }
+  catch (e) { $('addMsg').textContent = e.message; }
+};
+
+/* ---------- tabs + init ---------- */
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab));
+});
+async function init() {
+  const s = await api('/api/status');
+  $('optModel').replaceChildren(...s.models.map((m) => h('option', { value: m, text: m === 'phobert' ? 'PhoBERT v0.1' : 'Keyword baseline' })));
+  $('optModel').value = s.models.includes('phobert') ? 'phobert' : 'baseline';
+  if (s.model_error) { $('banner').hidden = false; $('banner').textContent = 'PhoBERT chưa chạy được (' + s.model_error + '). Đang dùng keyword baseline: kết quả CHỈ để thử giao diện, không phản ánh mô hình.'; }
+  categories = s.categories;
+  const cur = $('catSel').value;
+  $('catSel').replaceChildren(...s.categories.map((c) => h('option', { value: c.key, text: `${c.title} (${c.cases})` })));
+  if (cur) $('catSel').value = cur;
+  $('suiteHint').textContent = `${s.categories.reduce((a, c) => a + c.cases, 0)} ca test · ${s.categories.reduce((a, c) => a + c.turns, 0)} lượt`;
+  await loadCases();
+}
+init().catch((e) => { $('banner').hidden = false; $('banner').textContent = 'Không kết nối được server: ' + e.message; });
+</script>
+</body>
+</html>

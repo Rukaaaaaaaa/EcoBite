@@ -1,0 +1,73 @@
+# Boundary dataset: NO_MATCH scenarios = perfectly VALID food requests that EcoBite may well have nothing for.
+# The TEXT alone never decides NO_MATCH (availability comes from the catalog later); these lines teach the model that such
+# requests are FOOD_REQUEST (never INVALID_FOOD / OUT_OF_SCOPE) and give the response policy realistic test inputs.
+# keys: intent (v0.1 intents, comma separated), food (requested thing, free text), price (VND ceiling), loc (supported canonical district),
+#       loc_text (a place EcoBite does not cover), reason (why it is probably unavailable)
+# The v0.1 intent set has no "cuisine" / "specific dish" label, so GENERAL_FOOD + food=... is used there (see report: schema gap).
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=UNCOMMON_CUISINE
+Tôi muốn ăn sushi. || intent=SEAFOOD;food=sushi
+Cho mình món Ethiopia nào đó đi || intent=GENERAL_FOOD;food=món Ethiopia
+Có quán nào bán haggis của Scotland không? || intent=GENERAL_FOOD;food=haggis
+Thèm ceviche kiểu Peru quá || intent=SEAFOOD;food=ceviche
+Mình muốn thử món Ấn Độ, kiểu cà ri bơ gà ấy || intent=GENERAL_FOOD;food=cà ri bơ gà
+Tối nay ăn paella Tây Ban Nha được không? || intent=GENERAL_FOOD;food=paella;meal=DINNER;time=TONIGHT
+Có bánh mì Đức pretzel không bạn || intent=BREAD_SNACK;food=pretzel
+Tìm giúp mình món Hàn Quốc kiểu tokbokki phô mai || intent=SPICY;food=tokbokki phô mai
+Tui đang thèm xôi xoài Thái || intent=DESSERT;food=xôi xoài Thái
+Em muốn ăn dimsum buổi sáng || intent=GENERAL_FOOD;food=dimsum;meal=BREAKFAST
+Có bán falafel với hummus không ạ? || intent=VEGETARIAN;food=falafel
+Thèm bánh crepe Pháp nhân kem || intent=DESSERT;food=crepe
+Cho mình xem món Mexico, taco hay burrito đều được || intent=GENERAL_FOOD;food=taco, burrito
+Mình muốn ăn gỏi cuốn nhưng phải là kiểu Nam Bộ chính gốc || intent=GENERAL_FOOD;food=gỏi cuốn Nam Bộ
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=SPECIFIC_DISH
+Tôi muốn ăn bò Wagyu A5. || intent=HIGH_PROTEIN;food=bò Wagyu A5
+Có tôm hùm Alaska nướng phô mai không? || intent=SEAFOOD;food=tôm hùm Alaska
+Mình cần một chiếc bánh kem tiramisu nguyên cái 25cm || intent=DESSERT;food=bánh tiramisu 25cm
+Tìm giúp mình vịt quay Bắc Kinh nguyên con || intent=HIGH_PROTEIN;food=vịt quay Bắc Kinh
+Hôm nay muốn ăn cá hồi Na Uy áp chảo với măng tây || intent=SEAFOOD;food=cá hồi Na Uy
+Có bún đậu mắm tôm của đúng quán ở phố Hàng Khay không? || intent=NOODLES;food=bún đậu phố Hàng Khay
+Em thèm nhất cái sữa chua nếp cẩm của nhà bà Hoa || intent=DESSERT;food=sữa chua nếp cẩm
+Mình muốn mua đúng suất cơm gà Hải Nam loại có kèm xá xíu || intent=RICE;food=cơm gà Hải Nam xá xíu
+Cho mình lẩu nấm nguyên nồi cho 6 người || intent=SOUP_WARM;food=lẩu nấm 6 người
+Cần 20 cái bánh mì ốp la giao đúng 6 giờ sáng || intent=BREAD_SNACK;food=20 bánh mì ốp la;meal=BREAKFAST
+Có thịt bò Kobe nướng đá không bạn? || intent=HIGH_PROTEIN;food=bò Kobe
+Tôi muốn ăn kem gelato vị pistachio || intent=DESSERT;food=gelato pistachio
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=PRICE_BELOW_MIN
+Có suất ăn nào dưới 8 nghìn không? || intent=BUDGET;price=8000
+Mình chỉ có 10k, mua được túi cơm nào không? || intent=RICE,BUDGET;price=10000
+Tìm bữa tối ngon dưới 12 nghìn nhé || intent=GENERAL_FOOD;price=12000;meal=DINNER
+Món nào dưới 7k ở gần đây? || intent=NEARBY;price=7000
+Cho em túi bất ngờ giá 6 nghìn thôi || intent=SURPRISE_ME;price=6000
+Muốn ăn no mà chỉ trả 15k được không? || intent=FILLING;price=15000
+Đồ ăn chay dưới 9 nghìn có không? || intent=VEGETARIAN;price=9000
+Có ly trà sữa nào dưới 10k không? || intent=DRINK;price=10000
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=LOCATION_UNSUPPORTED
+Mình ở Đà Nẵng, tìm túi mù gần đây giúp mình || intent=SURPRISE_ME,NEARBY;loc_text=Đà Nẵng
+Có quán nào ở Hải Phòng bán bún cá không? || intent=NOODLES,SEAFOOD;loc_text=Hải Phòng
+Tìm cơm trưa ở quận 1 Sài Gòn dưới 50k || intent=RICE;price=50000;meal=LUNCH;loc_text=quận 1 Sài Gòn
+Mình đang ở Sapa, có túi đồ ăn nào không? || intent=GENERAL_FOOD;loc_text=Sapa
+Cho mình gợi ý đồ ăn ở Huế || intent=GENERAL_FOOD;loc_text=Huế
+Tìm quán chay ở Nha Trang giúp em || intent=VEGETARIAN;loc_text=Nha Trang
+Có túi bất ngờ nào ở Bắc Ninh không? || intent=SURPRISE_ME;loc_text=Bắc Ninh
+Muốn ăn bánh ngọt ở Cần Thơ || intent=DESSERT;loc_text=Cần Thơ
+Em đang ở Vinh, tìm giúp em món cay || intent=SPICY;loc_text=Vinh
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=DIETARY_COMBINATION
+Mình ăn thuần chay, không gluten, ít đường và cần dưới 30k || intent=VEGETARIAN,BUDGET;diet=VEGAN,LOW_SUGAR;avoid=GLUTEN;price=30000
+Cần món halal, không cay, không hải sản, nhiều đạm || intent=HIGH_PROTEIN;diet=HALAL;avoid=SPICY,SEAFOOD
+Tìm giúp mình món keto thuần chay có nhiều protein || intent=HEALTHY,HIGH_PROTEIN,VEGETARIAN;diet=VEGAN,LOW_CARB
+Muốn ăn đồ không trứng, không sữa, không gluten, không đậu phộng, mà vẫn là bánh ngọt || intent=DESSERT;avoid=EGG,DAIRY,GLUTEN,PEANUT
+Em dị ứng hải sản và đậu phộng, muốn ăn bún bò cay || intent=NOODLES,SPICY;avoid=SEAFOOD,PEANUT;health=ALLERGY
+Mình ăn chay trường, muốn ăn cơm gà || intent=RICE;diet=VEGETARIAN
+Tôi cần bữa low carb, halal và dưới 25k || intent=HEALTHY;diet=LOW_CARB,HALAL;price=25000
+Muốn ăn lẩu hải sản mà không có hải sản || intent=SOUP_WARM,SEAFOOD;avoid=SEAFOOD
+
+@class=FOOD_REQUEST;scenario=NO_MATCH;reason=TIME_UNAVAILABLE
+Mình cần lấy đồ ăn lúc 3 giờ sáng || intent=GENERAL_FOOD;meal=LATE_NIGHT
+Có túi nào nhận được vào sáng sớm 5 giờ không? || intent=GENERAL_FOOD;meal=BREAKFAST
+Đặt túi cho ngày mai 14h, mình chỉ rảnh giờ đó || intent=GENERAL_FOOD;time=TOMORROW
+Tối Chủ nhật tuần sau có túi bất ngờ nào không? || intent=SURPRISE_ME;time=WEEKEND;meal=DINNER

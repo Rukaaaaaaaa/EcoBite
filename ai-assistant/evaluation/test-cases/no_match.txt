@@ -1,0 +1,14 @@
+# No Match - a valid food request the catalog cannot satisfy. The system must never invent a restaurant, price or bag.
+# Availability comes from inference/mock_catalog.py (a stand-in for the backend), except where catalog= is written.
+Tôi muốn ăn sushi. => class=FOOD_REQUEST; resp=NO_MATCH
+Cho mình đặt ramen. => resp=NO_MATCH
+Có pizza không? => resp=NO_MATCH
+Tôi muốn ăn món Ethiopia. => resp=NO_MATCH
+Món nào dưới 5k? => resp=NO_MATCH
+Cho tôi cơm gà dưới 5k. => resp=NO_MATCH
+Tôi muốn ăn cơm ở Sài Gòn. => resp=NO_MATCH
+Cho mình bún đậu mắm tôm. => resp=NO_MATCH
+Cơm chay, không đậu phộng, không gluten, không trứng, không sữa. => resp=NO_MATCH
+Tôi muốn ăn tối ở Hải Phòng. => resp=NO_MATCH
+Tôi muốn ăn cơm. => catalog=empty; resp=NO_MATCH
+Tôi muốn ăn cơm. => catalog=has_results; resp=FOOD_MATCH

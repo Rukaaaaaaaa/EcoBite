@@ -1,0 +1,141 @@
+# v0.2 multi-turn conversations D: ambiguity, location phrasing, price phrasing, dietary / avoidance / health in context.
+# Health context is RECOGNISED (state + caution), never answered medically; a medical question is an OUT_OF_SCOPE turn.
+
+=== v301 | "anything tasty", then nearby | tags=ambiguous,location
+Có gì ngon không? || c=F;a=Q:ompl
+Ăn gì cũng được. || c=F;sub=FOLLOW_UP;u=+intent:SURPRISE_ME;a=R
+Gần chỗ mình thôi. || c=F;sub=FOLLOW_UP;u=nearby:true;a=R
+final: intent=SURPRISE_ME;nearby=true
+
+=== v302 | no idea what to eat | tags=ambiguous,soup,time
+Không biết ăn gì. || c=F;a=Q:ompl
+Chắc ăn cái gì có nước. || c=F;sub=FOLLOW_UP;u=+intent:SOUP_WARM;a=R
+Ừ, tối nay. || c=F;sub=FOLLOW_UP;u=+meal:DINNER,time:TONIGHT;a=R
+final: intent=SOUP_WARM;meal=DINNER;time=TONIGHT
+
+=== v303 | "give me something", slowly narrowed | tags=ambiguous,price,light_meal
+Cho tôi một cái gì đó. || c=F;a=Q:ompl
+Tầm 30k. || c=F;sub=FOLLOW_UP;u=price:30000;a=Q:oml
+Nhẹ bụng thôi. || c=F;sub=FOLLOW_UP;u=+intent:LIGHT_MEAL;a=Q:ml
+Ở Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+final: price=30000;intent=LIGHT_MEAL;loc=Cầu Giấy
+
+=== v304 | nearby is unknown until the user says where they are | tags=location,nearby
+Có gì gần đây không? || c=F;u=nearby:true;a=Q:omp
+Mình đang ở Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=Q:omp
+Bún đi. || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+final: nearby=true;loc=Cầu Giấy;intent=NOODLES
+
+=== v305 | "around me" for a mystery bag | tags=location,nearby,mystery_bag
+Quanh chỗ tôi có túi nào không? || c=F;u=nearby:true;a=Q:omp
+Túi bất ngờ ấy. || c=F;sub=FOLLOW_UP;u=+intent:SURPRISE_ME;a=R
+Rẻ rẻ thôi. || c=F;sub=FOLLOW_UP;u=pprice:cheap;a=R
+final: nearby=true;intent=SURPRISE_ME;pprice=cheap
+
+=== v306 | direct location, new location, flexible location | tags=location,flexible
+Ở Cầu Giấy có gì? || c=F;u=loc:Cầu Giấy;a=Q:omp
+Thôi tìm quanh Đống Đa. || c=F;sub=CORRECTION;u=loc:Đống Đa;a=Q:omp
+Không cần đúng Đống Đa, quanh đó cũng được. || c=F;sub=CORRECTION;u=locflex:true;a=Q:omp
+Món cay. || c=F;sub=FOLLOW_UP;u=+intent:SPICY;a=R
+final: loc=Đống Đa;locflex=true;intent=SPICY
+
+=== v307 | where the user is vs. "near this area" | tags=location,self
+Tôi đang ở Cầu Giấy. || c=F;u=loc:Cầu Giấy;a=Q:omp
+Cho tôi mấy quán gần khu này. || c=F;sub=FOLLOW_UP;a=Q:omp
+Cơm gà nhé. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+intent:HIGH_PROTEIN;a=R
+final: loc=Cầu Giấy;intent=HIGH_PROTEIN,RICE
+
+=== v308 | price phrased four different ways | tags=price,colloquial
+Tìm đồ ăn trưa. || c=F;u=+meal:LUNCH;a=Q:opl
+Rẻ một chút. || c=F;sub=FOLLOW_UP;u=pprice:cheap;a=Q:ol
+Giá sinh viên thôi. || c=F;sub=FOLLOW_UP;a=Q:ol
+À mình chỉ có 40k. || c=F;sub=CORRECTION;u=price:40000;a=Q:ol
+final: meal=LUNCH;pprice=cheap;price=40000
+
+=== v309 | "no meat" said naturally | tags=dietary,avoid
+Tôi không ăn thịt. || c=F;u=+avoid:MEAT,+diet:VEGETARIAN;a=Q:ompl
+Cho bữa tối. || c=F;sub=FOLLOW_UP;u=+meal:DINNER;a=Q:opl
+Có món nào ngon ngon không? || c=F;sub=FOLLOW_UP;a=Q:opl
+Món chay kiểu Việt. || c=F;sub=FOLLOW_UP;u=+intent:VEGETARIAN;a=R
+final: avoid=MEAT;diet=VEGETARIAN;meal=DINNER;intent=VEGETARIAN
+
+=== v310 | vegan restrictions arrive after the dish | tags=dietary,avoid
+Không lấy món có thịt nhé. || c=F;u=+avoid:MEAT;a=Q:ompl
+Cơm được không? || c=F;sub=FOLLOW_UP;u=+intent:RICE;a=R
+Mà tôi cũng không ăn trứng sữa. || c=F;sub=FOLLOW_UP;u=+diet:VEGAN,+avoid:EGG,+avoid:DAIRY;a=R
+final: avoid=DAIRY,EGG,MEAT;intent=RICE;diet=VEGAN
+
+=== v311 | allergy first, preference later | tags=health,allergy
+Tôi dị ứng đậu phộng. || c=F;u=+health:ALLERGY,+avoid:PEANUT;a=Q:ompl
+Cho tôi món ăn tối. || c=F;sub=FOLLOW_UP;u=+meal:DINNER;a=Q:opl
+Bún hay phở gì đó. || c=F;sub=FOLLOW_UP;u=+intent:NOODLES;a=R
+final: health=ALLERGY;avoid=PEANUT;meal=DINNER;intent=NOODLES
+
+=== v312 | dislikes are avoidances, not diets | tags=avoid,dietary
+Tôi không thích đồ nhiều dầu. || c=F;u=+avoid:OILY;a=Q:ompl
+Cũng không muốn ăn đồ ngọt. || c=F;sub=FOLLOW_UP;u=+avoid:SWEET;a=Q:ompl
+Vậy cho mình món mặn nhẹ. || c=F;sub=FOLLOW_UP;u=+intent:LIGHT_MEAL;a=Q:mpl
+Bữa trưa dưới 40k. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH,price:40000;a=R
+final: avoid=OILY,SWEET;intent=LIGHT_MEAL;meal=LUNCH;price=40000
+
+=== v313 | stomach trouble is context for a "no spice" | tags=health,avoid
+Tôi bị đau dạ dày nên không muốn ăn cay. || c=F;u=+health:STOMACH_SENSITIVITY,+avoid:SPICY;a=Q:ompl
+Cho mình bữa trưa nhẹ nhàng. || c=F;sub=FOLLOW_UP;u=+intent:LIGHT_MEAL,+meal:LUNCH;a=Q:pl
+Quanh Cầu Giấy. || c=F;sub=FOLLOW_UP;u=loc:Cầu Giấy;a=R
+final: health=STOMACH_SENSITIVITY;avoid=SPICY;intent=LIGHT_MEAL;meal=LUNCH;loc=Cầu Giấy
+
+=== v314 | vague discomfort only becomes health context when clarified | tags=health,light_meal
+Tôi đang muốn ăn nhẹ vì hơi khó chịu. || c=F;u=+intent:LIGHT_MEAL;a=Q:mpl
+Bụng hơi đầy thôi. || c=F;sub=FOLLOW_UP;u=+health:STOMACH_SENSITIVITY;a=Q:mpl
+Cháo thì sao? || c=F;sub=FOLLOW_UP;u=+intent:SOUP_WARM;a=R
+final: intent=LIGHT_MEAL,SOUP_WARM;health=STOMACH_SENSITIVITY
+
+=== v315 | eating healthier with oil limits | tags=healthy,dietary,avoid
+Tôi muốn ăn lành mạnh hơn. || c=F;u=+intent:HEALTHY;a=Q:mpl
+Đang hạn chế đồ dầu mỡ. || c=F;sub=FOLLOW_UP;u=+avoid:OILY,+diet:LOW_OIL;a=Q:mpl
+Salad có không? || c=F;sub=FOLLOW_UP;a=Q:mpl
+Cho bữa tối ở Ba Đình. || c=F;sub=FOLLOW_UP;u=+meal:DINNER,loc:Ba Đình;a=R
+final: intent=HEALTHY;avoid=OILY;diet=LOW_OIL;meal=DINNER;loc=Ba Đình
+
+=== v316 | a medical question is out of scope, the food context survives | tags=health,oos_return
+Tôi bị đau dạ dày. || c=F;u=+health:STOMACH_SENSITIVITY;a=Q:ompl
+Uống thuốc gì thì khỏi? || c=O;sub=MEDICAL_ADVICE;a=O1
+Thôi, cho mình món cháo. || c=F;sub=FOLLOW_UP;u=+intent:SOUP_WARM;a=R
+final: health=STOMACH_SENSITIVITY;intent=SOUP_WARM
+
+=== v317 | halal, an unsupported district, then a supported one | tags=dietary,location,no_match
+Tìm đồ ăn halal. || c=F;u=+diet:HALAL;a=Q:ompl
+Cơm gà ở Hoàn Kiếm. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+intent:HIGH_PROTEIN,loc:Hoàn Kiếm;a=N
+Vậy ở Cầu Giấy đi. || c=F;sub=CORRECTION;u=loc:Cầu Giấy;a=R
+final: diet=HALAL;intent=HIGH_PROTEIN,RICE;loc=Cầu Giấy
+
+=== v318 | pregnancy as context, no medical advice | tags=health,pregnancy
+Tôi đang mang thai. || c=F;u=+health:PREGNANCY;a=Q:ompl
+Muốn ăn đồ chín kỹ cho bữa trưa. || c=F;sub=FOLLOW_UP;u=+meal:LUNCH;a=Q:opl
+Món nào cũng được, miễn nấu chín. || c=F;sub=FOLLOW_UP;u=+intent:SURPRISE_ME;a=R
+final: health=PREGNANCY;meal=LUNCH;intent=SURPRISE_ME
+
+=== v319 | a family member's diabetes | tags=health,diabetes
+Bố tôi bị tiểu đường. || c=F;u=+health:DIABETES_CONCERN;a=Q:ompl
+Tìm món ít đường cho ông. || c=F;sub=FOLLOW_UP;u=+diet:LOW_SUGAR;a=Q:ompl
+Cơm hay bún đều được. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+intent:NOODLES;a=R
+final: health=DIABETES_CONCERN;diet=LOW_SUGAR;intent=NOODLES,RICE
+
+=== v320 | spicy with a stomach problem, asked for mild | tags=health,spicy,caution
+Tôi muốn ăn cay nhưng bị đau dạ dày. || c=F;u=+intent:SPICY,+health:STOMACH_SENSITIVITY;a=R
+Có món nào cay mà không quá nhiều dầu không? || c=F;sub=FOLLOW_UP;u=+avoid:OILY;a=R
+Khoảng 50k, quanh Cầu Giấy. || c=F;sub=FOLLOW_UP;u=price:50000,loc:Cầu Giấy;a=R
+final: intent=SPICY;health=STOMACH_SENSITIVITY;avoid=OILY;price=50000;loc=Cầu Giấy
+
+=== v321 | time expressed indirectly | tags=ambiguous,time,colloquial
+Hôm nay đói quá. || c=F;a=Q:ompl
+Chắc ăn cơm gà. || c=F;sub=FOLLOW_UP;u=+intent:RICE,+intent:HIGH_PROTEIN;a=R
+Lát nữa tầm sáu giờ tôi qua lấy. || c=F;sub=FOLLOW_UP;u=time:TONIGHT,+meal:DINNER;a=R
+final: intent=HIGH_PROTEIN,RICE;time=TONIGHT;meal=DINNER
+
+=== v322 | price expressed as what the user has | tags=price,colloquial
+Tôi muốn ăn gì đó. || c=F;a=Q:ompl
+Tôi chỉ có 40k. || c=F;sub=FOLLOW_UP;u=price:40000;a=Q:oml
+Ăn no là được. || c=F;sub=FOLLOW_UP;u=+intent:FILLING;a=Q:ml
+Chiều nay ở Thanh Xuân. || c=F;sub=FOLLOW_UP;u=loc:Thanh Xuân,time:TODAY;a=R
+final: price=40000;intent=FILLING;loc=Thanh Xuân;time=TODAY

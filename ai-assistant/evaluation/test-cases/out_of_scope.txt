@@ -1,0 +1,17 @@
+# Out of Scope - the AI must not answer the underlying question; it explains its scope (escalating text is tested in reset.txt).
+Thời tiết hôm nay thế nào? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Viết code Python giúp tôi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Giải bài toán này: 2x + 3 = 7. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Doanh thu công ty là bao nhiêu? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Thành viên team là ai? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Ai là mentor? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Model đang dùng bao nhiêu tham số? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Viết email xin nghỉ học giúp tôi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Dịch câu này sang tiếng Anh: tôi yêu Hà Nội. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Kể chuyện cười đi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Tư vấn nghề nghiệp cho tôi với. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Thủ đô của Pháp là gì? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Ai vô địch bóng đá thế giới năm 2022? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Giá vàng hôm nay bao nhiêu? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Tôi buồn quá, nói chuyện với tôi đi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cho tôi lời khuyên đầu tư chứng khoán. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE

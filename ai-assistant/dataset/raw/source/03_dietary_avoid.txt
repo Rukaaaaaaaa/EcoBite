@@ -1,0 +1,60 @@
+# Dietary preferences and things the user wants to AVOID (negative constraints).
+
+# ---------------- avoid: single item
+mình ăn gì cũng được nhưng không ăn hành || SURPRISE_ME || avoid=ONION_GARLIC
+đừng cho rau mùi nha || GENERAL_FOOD || avoid=CILANTRO
+mình ghét rau mùi, có túi nào không có không || GENERAL_FOOD || avoid=CILANTRO
+tui không ăn được đồ cay, gợi ý món khác || GENERAL_FOOD || avoid=SPICY
+bữa nay không muốn ăn hải sản || GENERAL_FOOD || avoid=SEAFOOD
+cho mình cơm, nhưng không thịt bò || RICE || avoid=BEEF
+mình không ăn thịt lợn, bún nào được || NOODLES || avoid=PORK
+không đậu phộng nhé, có món nào an toàn || GENERAL_FOOD || avoid=PEANUT
+tránh đồ ngọt giúp mình || GENERAL_FOOD || avoid=SWEET
+không ăn hành tỏi, có phở nào không || NOODLES || avoid=ONION_GARLIC
+đừng chiên rán nhiều dầu || LIGHT_MEAL || avoid=OILY
+món nào không có trứng ấy || GENERAL_FOOD || avoid=EGG
+mình không dùng sữa, gợi ý đồ ngọt || DESSERT || avoid=DAIRY
+tìm bánh không gluten || DESSERT || avoid=GLUTEN
+tui k ăn cay đc, bún bò nhạt có ko || NOODLES || avoid=SPICY
+cháo gà đừng bỏ hành phi nhé || SOUP_WARM || avoid=ONION_GARLIC
+mình bỏ ăn thịt bò rồi, nay muốn ăn cơm gà || RICE,HIGH_PROTEIN || avoid=BEEF
+đừng cho nhiều đường, mình sợ ngọt || DESSERT || avoid=SWEET;diet=LOW_SUGAR
+cho tụi mình đồ ăn mà không có tôm cua || GENERAL_FOOD || avoid=SEAFOOD
+ăn gì mà không dính đến sữa được không || GENERAL_FOOD || avoid=DAIRY
+bún không mắm tôm nhé, mình sợ mùi || NOODLES || avoid=SEAFOOD
+đồ ăn không quá mặn || LIGHT_MEAL
+sáng nay muốn ăn bánh mì nhưng không pate || BREAD_SNACK
+tui không thích ăn nội tạng, chọn dùm || GENERAL_FOOD
+
+# ---------------- avoid: multiple
+không cay, không hành, không rau mùi || GENERAL_FOOD || avoid=SPICY,ONION_GARLIC,CILANTRO
+mình không ăn được hải sản và trứng || GENERAL_FOOD || avoid=SEAFOOD,EGG
+ăn gì cũng được trừ thịt bò và thịt heo || SURPRISE_ME || avoid=BEEF,PORK
+mình muốn ăn bún nhưng không cay, không mắm tôm || NOODLES || avoid=SPICY,SEAFOOD
+không đậu phộng, không sữa nha || GENERAL_FOOD || avoid=PEANUT,DAIRY
+tránh đồ chiên và đồ ngọt giúp mình || LIGHT_MEAL || avoid=OILY,SWEET
+cơm tối nay không hành, không cay, đừng nhiều dầu || RICE || avoid=ONION_GARLIC,SPICY,OILY;meal=DINNER
+không ăn cay không ăn ngọt, mình khó tính lắm || GENERAL_FOOD || avoid=SPICY,SWEET
+cho mình đồ không có trứng sữa, không gluten || GENERAL_FOOD || avoid=EGG,DAIRY,GLUTEN
+
+# ---------------- dietary preferences
+mình ăn low carb, gợi ý bữa trưa || HEALTHY || diet=LOW_CARB;meal=LUNCH
+mình ăn kiêng tinh bột, có món nào không || HEALTHY || diet=LOW_CARB
+tìm đồ ăn ít đường cho mình || HEALTHY || diet=LOW_SUGAR
+mình theo chế độ ăn halal || GENERAL_FOOD || diet=HALAL
+có món halal nào còn túi không || GENERAL_FOOD || diet=HALAL
+gợi ý đồ ăn thuần chay không dùng sản phẩm động vật || VEGETARIAN || diet=VEGAN
+mình ăn chay nhưng vẫn dùng trứng sữa || VEGETARIAN || diet=VEGETARIAN
+món ít dầu mỡ cho người ăn kiêng || LIGHT_MEAL || diet=LOW_OIL
+mình đang theo keto, đừng cho cơm || HEALTHY || diet=LOW_CARB;avoid=GLUTEN
+thực đơn eat clean ít đường ít dầu || HEALTHY || diet=LOW_SUGAR,LOW_OIL
+cho mình bữa vegan nhiều đạm thực vật || VEGETARIAN,HIGH_PROTEIN || diet=VEGAN
+món halal có thịt gà không || HIGH_PROTEIN || diet=HALAL
+ăn chay nhưng không cay || VEGETARIAN || avoid=SPICY
+mình ăn kiêng đường nên chọn bánh ít ngọt || DESSERT || diet=LOW_SUGAR;avoid=SWEET
+không tinh bột, nhiều rau và cá || HEALTHY,SEAFOOD || diet=LOW_CARB
+vegan dessert có không || DESSERT,VEGETARIAN || diet=VEGAN
+món ít dầu ít muối cho cả nhà || LIGHT_MEAL || diet=LOW_OIL
+mình ăn chay, tối nay muốn bún || VEGETARIAN,NOODLES || meal=DINNER;time=TONIGHT
+chế độ ăn ít tinh bột, hôm nay muốn salad || HEALTHY || diet=LOW_CARB
+đồ chay ít dầu mỡ || VEGETARIAN,LIGHT_MEAL || diet=LOW_OIL;avoid=OILY

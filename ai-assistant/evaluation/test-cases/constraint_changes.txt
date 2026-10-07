@@ -1,0 +1,40 @@
+# Constraint Changes - add / remove / change one value. The state must change exactly as the policy says.
+=== cc-01 | "không ... nữa" removes the request (it does not turn into an avoidance)
+Tôi muốn ăn cay. => st.intent=SPICY
+Thôi không ăn cay nữa. => op=REMOVE; st.intent=; st.avoid=
+=== cc-02 | raise the budget
+Tôi muốn ăn cơm dưới 50k. => st.price=50000
+Tăng ngân sách lên 70k. => op=CHANGE; st.price=70000; st.intent=RICE
+=== cc-03 | drop vegetarian
+Tôi ăn chay. => st.diet=VEGETARIAN
+Thôi bỏ yêu cầu chay. => op=REMOVE; st.diet=; st.intent=
+=== cc-04 | change the meal
+Tìm bữa trưa, cơm gà. => st.meal=LUNCH
+Chuyển sang ăn tối. => op=CHANGE; st.meal=DINNER
+=== cc-05 | widen the area
+Tôi muốn ăn bún ở Cầu Giấy. => st.loc=Cầu Giấy
+Xa hơn một chút cũng được. => st.locflex=true; st.loc=Cầu Giấy
+=== cc-06 | drop the location
+Cơm gà gần Cầu Giấy. => st.loc=Cầu Giấy
+Không cần gần nữa. => op=REMOVE; st.loc=; st.nearby=false
+=== cc-07 | add an exclusion
+Tôi muốn ăn cơm. => st.intent=RICE
+Thêm yêu cầu không thịt bò. => op=ADD; st.avoid=BEEF; st.intent=RICE
+=== cc-08 | change the dish
+Tôi muốn ăn cơm. => st.intent=RICE
+Thôi không ăn cơm nữa, ăn bún. => op=CHANGE; st.intent=NOODLES
+=== cc-09 | drop the price limit
+Cho tôi bún dưới 30k. => st.price=30000
+Giá thì thôi, không cần giới hạn. => st.price=-; st.intent=NOODLES
+=== cc-10 | correction
+Món cay dưới 50k. => st.price=50000
+À nhầm, 60k chứ không phải 50k. => op=CHANGE; st.price=60000; st.intent=SPICY
+=== cc-11 | two operations in one message
+Cơm cay dưới 50k. => st.intent=RICE,SPICY; st.price=50000
+Bỏ yêu cầu cay và tăng giá lên 70k. => st.intent=RICE; st.price=70000
+=== cc-12 | 'quanh đó cũng được'
+Tôi muốn ăn cơm ở Cầu Giấy. => st.loc=Cầu Giấy
+Quanh đó cũng được. => st.locflex=true; st.loc=Cầu Giấy
+=== cc-13 | 'không cay' while spicy is wanted is a change of mind, not silently ignored
+Tôi muốn ăn cay. => st.intent=SPICY
+Không cay. => op=CHANGE|UNCLEAR; st.intent=

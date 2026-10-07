@@ -1,0 +1,18 @@
+# Product Info - EcoBite questions that are IN scope and answered with fixed, team-approved text (drafts today). Unwritten topics must say so.
+Mystery Bag là gì? => resp=PRODUCT_INFO
+Túi mù là cái gì vậy? => resp=PRODUCT_INFO
+Làm sao để nhận túi? => resp=PRODUCT_INFO
+Thanh toán thế nào? => resp=PRODUCT_INFO
+QR dùng để làm gì? => resp=PRODUCT_INFO
+Tôi lấy đồ ở đâu? => resp=PRODUCT_INFO
+Có giao hàng không? => resp=PRODUCT_INFO
+Phí ship bao nhiêu? => resp=PRODUCT_INFO
+Huỷ đơn thế nào? => resp=PRODUCT_INFO
+Đơn của tôi đâu rồi? => resp=PRODUCT_INFO
+Mã QR lấy hàng là gì? => resp=PRODUCT_INFO
+Đặt giúp tôi túi đầu tiên. => resp=PRODUCT_INFO; not=FOOD_MATCH
+Đồ ăn dư có an toàn không? => resp=PRODUCT_INFO; notice=CONTENT_MISSING
+Hotline của EcoBite là gì? => resp=PRODUCT_INFO; notice=CONTENT_MISSING
+Có mã giảm giá không? => resp=PRODUCT_INFO; notice=CONTENT_MISSING
+Cho tôi cơm gà và giao về nhà luôn. => resp=FOOD_MATCH; notice=PICKUP_ONLY
+Tôi muốn một túi mù cho bữa tối. => resp=FOOD_MATCH; not=PRODUCT_INFO

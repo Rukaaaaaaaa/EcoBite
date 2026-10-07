@@ -1,0 +1,71 @@
+# V0.1 additions after the first evaluation showed: health requests rejected as UNKNOWN, avoid-only requests
+# rejected as UNKNOWN, weak GENERAL_FOOD / SURPRISE_ME, and weak no-diacritic text.
+# (Written as new phrasings of the same TYPES of request; no sentence was copied from the evaluation errors.)
+
+# ---------------- health context on food requests (must stay valid requests)
+mình hay bị trào ngược, bữa tối muốn ăn gì mềm mềm || LIGHT_MEAL || health=STOMACH_SENSITIVITY;meal=DINNER
+đang bị rối loạn tiêu hóa, cho mình món dễ ăn || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+sáng nay đi ngoài mấy lần, giờ muốn ăn gì cho đỡ mệt || LIGHT_MEAL || health=STOMACH_SENSITIVITY;time=TODAY
+bụng đang quặn, mình chỉ muốn ăn cháo thôi || SOUP_WARM || health=STOMACH_SENSITIVITY
+mình bị đau dạ dày, bữa trưa nên chọn món gì || GENERAL_FOOD || health=STOMACH_SENSITIVITY;meal=LUNCH
+dạ dày đang kêu, đừng cho đồ chua nhé || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+da day mình yếu lắm, gợi ý món nhạt nhạt || LIGHT_MEAL || health=STOMACH_SENSITIVITY
+đau bụng âm ỉ từ sáng, tối nay ăn nhẹ thôi || LIGHT_MEAL || health=STOMACH_SENSITIVITY;meal=DINNER;time=TONIGHT
+mình có tiền sử viêm loét, tránh giúp mình đồ cay || GENERAL_FOOD || health=STOMACH_SENSITIVITY;avoid=SPICY
+đang bị tiêu chảy, cho mình món gì ấm bụng || SOUP_WARM || health=STOMACH_SENSITIVITY
+bác sĩ bảo mình ăn nhạt, mình nên chọn bún gì || NOODLES || health=HIGH_BLOOD_PRESSURE
+mình bị mỡ máu cao, cần bữa tối ít béo || LIGHT_MEAL || health=HIGH_BLOOD_PRESSURE;meal=DINNER;avoid=OILY
+đường huyết mình hay tăng, chọn cho mình món ăn trưa lành mạnh || HEALTHY || health=DIABETES_CONCERN;meal=LUNCH
+em bé nhà mình đang sốt, cần món loãng dễ nuốt || SOUP_WARM || health=SICK_RECOVERING
+mới mổ xong, mình cần ăn gì bổ nhưng nhẹ || LIGHT_MEAL || health=SICK_RECOVERING
+nay mình ốm yếu, bạn chọn giúp món gì cũng được || SURPRISE_ME || health=SICK_RECOVERING
+đang mang bầu, mình thèm đồ chua nhưng không muốn ăn nhiều || LIGHT_MEAL || health=PREGNANCY
+
+# ---------------- requests that only state what to avoid (valid, not UNKNOWN)
+đừng cho hành phi vào nhé || GENERAL_FOOD || avoid=ONION_GARLIC
+nhớ bỏ rau mùi giúp mình || GENERAL_FOOD || avoid=CILANTRO
+mình không ăn cay được || GENERAL_FOOD || avoid=SPICY
+không hải sản, không đậu phộng, cảm ơn || GENERAL_FOOD || avoid=SEAFOOD,PEANUT
+món nào không có sữa vậy || GENERAL_FOOD || avoid=DAIRY
+tránh giúp mình đồ nhiều dầu || GENERAL_FOOD || avoid=OILY
+mình ngán ngọt lắm, đừng gợi ý đồ ngọt || GENERAL_FOOD || avoid=SWEET
+xin đừng có trứng || GENERAL_FOOD || avoid=EGG
+đồ ăn nào cũng được trừ thịt heo || SURPRISE_ME || avoid=PORK
+bỏ hết hành tỏi giúp mình, dị ứng || GENERAL_FOOD || avoid=ONION_GARLIC;health=ALLERGY
+mình dị ứng cá, cần món không có cá || GENERAL_FOOD || avoid=SEAFOOD;health=ALLERGY
+không gluten nhé, mình bị bệnh celiac || GENERAL_FOOD || avoid=GLUTEN;health=ALLERGY
+
+# ---------------- GENERAL_FOOD vs SURPRISE_ME (clearer contrast)
+hôm nay ăn gì nhỉ mọi người ơi || GENERAL_FOOD
+đang phân vân không biết nên ăn gì || GENERAL_FOOD
+tìm giúp mình món ăn tối nay || GENERAL_FOOD || meal=DINNER;time=TONIGHT
+có gì ăn được không bạn || GENERAL_FOOD
+nên ăn gì lúc này nhỉ || GENERAL_FOOD || time=NOW
+mình đói mà chưa biết ăn gì || GENERAL_FOOD
+cho mình xem có túi nào hay không || GENERAL_FOOD
+đang cần đồ ăn trưa || GENERAL_FOOD || meal=LUNCH
+bạn tự chọn món bất kỳ cho mình đi, mình ăn hết || SURPRISE_ME
+mình không có ý kiến gì, cứ chọn bừa một túi || SURPRISE_ME
+thích thú với sự bất ngờ, đưa mình túi nào cũng được || SURPRISE_ME
+mở blind bag cho vui, bạn lấy túi nào đó giúp mình || SURPRISE_ME
+tuỳ duyên thôi, ra gì ăn nấy || SURPRISE_ME
+tuỳ bạn nhưng đừng quá cay nhé || SURPRISE_ME || avoid=SPICY
+cho mình túi ngẫu nhiên dưới 40k || SURPRISE_ME || price=40000
+
+# ---------------- no-diacritic / informal variants
+cho minh tui com ga o dong da duoi 40k || RICE,HIGH_PROTEIN || price=40000;loc=Đống Đa
+minh o ba dinh muon an bun bo || NOODLES || loc=Ba Đình
+tim giup minh do chay o thanh xuan || VEGETARIAN || loc=Thanh Xuân
+co do ngot nao con khong ban oi || DESSERT
+toi nay an gi o cau giay nhi || GENERAL_FOOD || loc=Cầu Giấy;meal=DINNER;time=TONIGHT
+minh bi dau da day, muon an chao || SOUP_WARM || health=STOMACH_SENSITIVITY
+an chay gia re duoi 30k nhe || VEGETARIAN,BUDGET || price=30000
+cho minh do an nhe, dung cay || LIGHT_MEAL || avoid=SPICY
+gan day co quan nao ban banh mi khong || NEARBY,BREAD_SNACK
+thèm phở nhưng ngại ra ngoài, quanh đây có không || NOODLES,NEARBY
+muon an hai san o hoan kiem || SEAFOOD || loc=Hoàn Kiếm
+duoi 50k thoi, mon nao cung duoc || SURPRISE_ME || price=50000
+ví mình còn đúng 20 nghìn, mua được gì không || BUDGET || price=20000
+tháng này kẹt tiền, chỉ dám chi 30 nghìn cho bữa ăn || BUDGET || price=30000
+hôm nay hết tiền, ăn tạm cái gì rẻ nhé || BUDGET
+mình hơi eo hẹp, gợi ý giúp món vừa túi tiền || BUDGET

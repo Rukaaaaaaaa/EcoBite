@@ -1,0 +1,57 @@
+# Contrast / positive examples: valid FOOD_REQUESTs that share words or structure with the OUT_OF_SCOPE and INVALID_FOOD traps.
+# They exist so a classifier cannot learn "contains cơm / ăn / quán / app / code => X". group= links a line to its trap partner(s).
+# keys as in boundary_no_match.txt (intent = v0.1 intents).  ctx=followup: only valid as a follow-up (needs the previous turn).
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH
+Chiều nay mình muốn ăn cơm với cháo cho nhẹ bụng || group=t_comchao;intent=RICE,SOUP_WARM,LIGHT_MEAL;meal=DINNER
+Tìm giúp mình cơm cháo dưới 30k || group=t_comchao;intent=RICE,SOUP_WARM;price=30000
+Cuối tháng rồi, muốn ăn cơm bình dân cho đỡ tốn tiền || group=t_comao;intent=RICE,BUDGET
+Nay mình muốn ăn gì đó nhanh, tiết kiệm, kiểu cơm áo gạo tiền thôi || group=t_comao;intent=BUDGET
+Cho mình món ăn nhẹ buổi tối, đừng nặng nề quá || group=t_annoi;intent=LIGHT_MEAL;meal=DINNER
+Mình muốn ăn gì đó ăn nhanh cho kịp giờ họp || group=t_ancap;intent=BREAD_SNACK
+Đói bụng quá, có túi ăn vặt nào không || group=t_anhiep;intent=BREAD_SNACK;meal=SNACK
+Hai đứa mình muốn ăn chung một phần cơm gà || group=t_anyr;intent=RICE,HIGH_PROTEIN
+Cuốn chả giò hay bán chạy ở quán nào gần đây? || group=t_ankhach;intent=BREAD_SNACK,NEARBY
+Có món nào dễ ăn, không gây ăn năn vì nạp quá nhiều calo không? || group=t_annan;intent=HEALTHY
+Tìm giúp mình ứng dụng... à nhầm, tìm giúp mình quán ăn gần đây || group=t_pyfind;intent=NEARBY
+Tìm giúp mình quán ăn gần Cầu Giấy || group=t_pyfind;intent=NEARBY;loc=Cầu Giấy
+Mình muốn đặt đồ ăn online, có túi cơm nào không? || group=t_codecom;intent=RICE
+Cho mình xem thực đơn các quán trên app || group=t_dbmenu;intent=GENERAL_FOOD
+Món nào đang giảm giá nhiều nhất hôm nay vậy? || group=t_scrape;intent=BUDGET;time=TODAY
+Chọn món ăn đúng là khó, bạn gợi ý giúp mình món gì đó nhé || group=t_toan;intent=GENERAL_FOOD
+Hôm nay mình muốn ăn phở, quán nào còn túi? || group=t_baipho;intent=NOODLES;time=TODAY
+Cho mình món phở bò, không hành || group=t_baipho;intent=NOODLES;avoid=ONION_GARLIC
+Mình muốn ăn cơm niêu dưới 40k || group=t_chuquan;intent=RICE;price=40000
+Quán nào gần đây còn túi cơm niêu không? || group=t_quankiem;intent=RICE,NEARBY
+Tối nay mình thèm bún chả || group=t_obama;intent=NOODLES;meal=DINNER;time=TONIGHT
+Hôm nay thèm sushi, có túi nào không? || group=t_sushi;intent=SEAFOOD;time=TODAY
+
+# plain food sentences containing words that also show up in coding / business / academic OOS lines
+Mình muốn ăn gì đó trong ngày hôm nay, có túi nào phù hợp không? || intent=GENERAL_FOOD;time=TODAY
+Có túi mù nào gần Cầu Giấy không? || intent=SURPRISE_ME,NEARBY;loc=Cầu Giấy
+Có túi mù nào gần tôi không? || intent=SURPRISE_ME,NEARBY
+Tìm giúp tôi món ăn ít cay || intent=GENERAL_FOOD;avoid=SPICY
+Tôi muốn ăn tối dưới 100k || intent=GENERAL_FOOD;price=100000;meal=DINNER
+Tôi đang đói nhưng không muốn ăn quá no || intent=LIGHT_MEAL
+Tôi muốn ăn gì đó dưới 50 nghìn || intent=GENERAL_FOOD;price=50000
+Cho mình hỏi giá túi cơm chiều hôm nay là bao nhiêu? || intent=RICE,BUDGET;time=TODAY
+Bên nào ở Đống Đa có tráng miệng rẻ không? || intent=DESSERT,BUDGET;loc=Đống Đa
+Mình cần thống kê... à thôi, mình chỉ cần chọn bữa trưa nhẹ nhẹ || intent=LIGHT_MEAL;meal=LUNCH
+Mình ăn chay, muốn tìm quán chay trong khu Ba Đình || intent=VEGETARIAN;loc=Ba Đình
+Món nào ngon mà không nhiều dầu mỡ? || intent=LIGHT_MEAL;avoid=OILY
+Cho mình danh sách các túi còn hàng ở Thanh Xuân || intent=GENERAL_FOOD;loc=Thanh Xuân
+Mình muốn đặt đồ ăn tối qua app này, có túi nào còn không? || group=t_codeapp;intent=GENERAL_FOOD;meal=DINNER
+
+@class=FOOD_REQUEST;scenario=FOOD_MATCH;sub=FOLLOW_UP;ctx=followup
+Có món nào dưới 50k không?  || ctx=standalone;intent=GENERAL_FOOD;price=50000
+Thế còn ở Đống Đa thì sao? || intent=GENERAL_FOOD;loc=Đống Đa
+Có cái nào rẻ hơn không? || intent=BUDGET
+Còn món nào ít cay hơn không? || intent=GENERAL_FOOD;avoid=SPICY
+Vậy lấy giúp mình loại không có hành nhé || intent=GENERAL_FOOD;avoid=ONION_GARLIC
+Thế tối nay có được không? || ctx=standalone;intent=GENERAL_FOOD;meal=DINNER;time=TONIGHT
+Nếu ở gần Cầu Giấy thì sao? || intent=NEARBY;loc=Cầu Giấy
+Có loại chay không? || intent=VEGETARIAN
+Còn gì nhẹ nhẹ hơn không? || intent=LIGHT_MEAL
+Thôi, tìm giúp tôi món ăn dưới 50k. || ctx=standalone;intent=GENERAL_FOOD;price=50000
+Thôi bỏ đi, cho mình xem túi bất ngờ gần đây đi || ctx=standalone;intent=SURPRISE_ME,NEARBY
+Vậy thôi mình đổi ý, ăn gì cay cay cũng được || ctx=standalone;intent=SPICY
