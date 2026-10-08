@@ -13,8 +13,8 @@ import { formatPhone } from '@/utils/format';
 
 /**
  * 10.2 Edit Profile (reference): name and default area are editable and saved to
- * the session user (`updateProfile`); phone (verified) and email are read-only,
- * because changing a phone would need a new OTP. Birth date and change-password
+ * the session user (`updateProfile`); phone and email (verified) are read-only,
+ * because changing the email would need a new email OTP. Birth date and change-password
  * are not part of the mock user model.
  */
 export default function EditProfileScreen() {

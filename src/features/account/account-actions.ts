@@ -15,7 +15,7 @@ export type UpdateProfileResult = { ok: true } | { ok: false; field: 'name' | 'a
  * Edit Profile (reference 10.2): saves the display name and default area for the
  * signed-in account. The mock auth service keeps the account; the session auth
  * store (`useAuth().profile` / `.area`, read by Home) is updated to match. Phone and
- * email are shown read-only (changing a phone would need a new OTP).
+ * email are shown read-only (changing the email would need a new email OTP).
  */
 export async function updateProfile(input: { name: string; areaId: string }): Promise<UpdateProfileResult> {
   const state = getAuthState();

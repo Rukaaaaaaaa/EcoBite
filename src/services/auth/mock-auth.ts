@@ -16,8 +16,8 @@ const accounts = new Map<string, StoredAccount>(
   ]),
 );
 
-/** Registrations waiting for their OTP, keyed by normalised phone. */
-const pending = new Map<string, { email: string; password: string }>();
+/** Registrations waiting for their email OTP, keyed by lower-case email. */
+const pending = new Map<string, { phone: string; password: string }>();
 
 const publicAccount = ({ password: _password, ...account }: StoredAccount): AuthAccount => account;
 
@@ -45,7 +45,7 @@ export const mockAuthService: AuthService = {
     const lowerEmail = email.trim().toLowerCase();
     if ([...accounts.values()].some((a) => a.phone === normalized)) return { ok: false, error: 'phone_taken' };
     if ([...accounts.values()].some((a) => a.email === lowerEmail)) return { ok: false, error: 'email_taken' };
-    pending.set(normalized, { email: lowerEmail, password });
+    pending.set(lowerEmail, { phone: normalized, password });
     return { ok: true };
   },
 
@@ -54,16 +54,16 @@ export const mockAuthService: AuthService = {
     return { resendAfterSeconds: OTP_RESEND_SECONDS };
   },
 
-  async verifyOtp(phone, code) {
+  async verifyOtp(email, code) {
     await delay(350);
-    const normalized = normalizePhone(phone);
-    const registration = pending.get(normalized);
+    const lowerEmail = email.trim().toLowerCase();
+    const registration = pending.get(lowerEmail);
     if (!registration || code !== DEMO_OTP) return { ok: false };
-    pending.delete(normalized);
+    pending.delete(lowerEmail);
     const account: StoredAccount = {
       id: createId('usr'),
-      phone: normalized,
-      email: registration.email,
+      phone: registration.phone,
+      email: lowerEmail,
       name: '',
       areaId: null,
       password: registration.password,
