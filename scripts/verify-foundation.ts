@@ -1211,7 +1211,11 @@ async function main() {
     assert.deepEqual(r, { ok: true, resendAfterSeconds: 60 });
     assert.equal(OTP_RESEND_SECONDS, 60);
     assert.equal(DEMO_OTP, '1234');
-    assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /OTP for every phone number: 1234/);
+    assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /OTP \(verified by email, no SMS\) for every address: 1234/);
+    // The OTP goes to the registration email; the OTP screen shows the email, never the phone.
+    const otpScreen = read(path.join(SRC, 'app', '(auth)', 'otp.tsx'));
+    assert.match(otpScreen, /pendingRegistration\.email/);
+    assert.doesNotMatch(otpScreen, /pendingRegistration\.phone/);
     assert.equal(tickCountdown(3), 2);
     assert.equal(tickCountdown(0), 0);
   });
