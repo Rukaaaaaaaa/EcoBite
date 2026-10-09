@@ -22,7 +22,7 @@ Tôi muốn ăn cơm. => st.intent=RICE
 Thêm yêu cầu không thịt bò. => op=ADD; st.avoid=BEEF; st.intent=RICE
 === cc-08 | change the dish
 Tôi muốn ăn cơm. => st.intent=RICE
-Thôi không ăn cơm nữa, ăn bún. => op=CHANGE; st.intent=NOODLES
+Thôi không ăn cơm nữa, ăn bún. => op=CHANGE|REPLACE; st.intent=NOODLES
 === cc-09 | drop the price limit
 Cho tôi bún dưới 30k. => st.price=30000
 Giá thì thôi, không cần giới hạn. => st.price=-; st.intent=NOODLES

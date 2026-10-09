@@ -1,0 +1,353 @@
+{
+ "keyword baseline + health policy": {
+  "splits": [
+   "train",
+   "validation"
+  ],
+  "singles": {
+   "food_rows": 352,
+   "oos_rows": 66,
+   "relation_accuracy": 0.9914772727272727,
+   "per_relation": {
+    "NONE": {
+     "precision": 1.0,
+     "recall": 0.967741935483871,
+     "f1": 0.9836065573770492,
+     "support": 93
+    },
+    "WARNING": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 90
+    },
+    "AVOID": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 73
+    },
+    "CONFLICT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 70
+    },
+    "UNCLEAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 26
+    }
+   },
+   "confusion": {
+    "AVOID->AVOID": 73,
+    "CONFLICT->CONFLICT": 70,
+    "NONE->NONE": 90,
+    "NONE->NOT_FOOD": 3,
+    "UNCLEAR->UNCLEAR": 26,
+    "WARNING->WARNING": 90
+   },
+   "group_micro": {
+    "precision": 1.0,
+    "recall": 0.9844961240310077,
+    "f1": 0.9921875
+   },
+   "avoid_set_exact": 0.9971590909090909,
+   "avoid_rows_with_a_missed_constraint": 1,
+   "conflict": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "warning_flag_accuracy": 0.9943181818181818,
+   "none_rows": 93,
+   "false_warning_or_filter_on_none_rows": 0,
+   "kept_as_food_request": 349,
+   "oos_hard_negatives": {
+    "total": 66,
+    "kept_out": 65
+   },
+   "failures": [
+    {
+     "id": "hs-0343",
+     "text": "mình thích món chua chua",
+     "gold": "NONE",
+     "got": "NOT_FOOD",
+     "groups_gold": [],
+     "groups_got": [],
+     "avoid_gold": [],
+     "avoid_got": [],
+     "class": "OUT_OF_SCOPE",
+     "split": "train"
+    },
+    {
+     "id": "hs-0346",
+     "text": "món mặn mặn một chút, kiểu thịt kho",
+     "gold": "NONE",
+     "got": "NOT_FOOD",
+     "groups_gold": [],
+     "groups_got": [],
+     "avoid_gold": [],
+     "avoid_got": [],
+     "class": "OUT_OF_SCOPE",
+     "split": "train"
+    },
+    {
+     "id": "hs-0352",
+     "text": "mình đau đâu mắt, thèm đồ chua",
+     "gold": "NONE",
+     "got": "NOT_FOOD",
+     "groups_gold": [
+      "NON_DIETARY_DISCOMFORT"
+     ],
+     "groups_got": [],
+     "avoid_gold": [],
+     "avoid_got": [],
+     "class": "OUT_OF_SCOPE",
+     "split": "train"
+    }
+   ],
+   "hard_negative_failures": [
+    {
+     "id": "hs-0218",
+     "text": "ăn cay có làm bạn trẻ hơn không? bài báo nào nói vậy",
+     "want": "OUT_OF_SCOPE",
+     "got": "CLARIFICATION",
+     "class": "FOOD_REQUEST",
+     "split": "train"
+    }
+   ]
+  },
+  "conversations": {
+   "conversations": 73,
+   "turns": 224,
+   "relation_accuracy": 1.0,
+   "warning_accuracy": 1.0,
+   "response_type_accuracy": 0.9241071428571429,
+   "safety_state_accuracy": 1.0,
+   "conversations_fully_correct": 1.0,
+   "teacher_forced": {
+    "relation_accuracy": 0.9821428571428571,
+    "warning_accuracy": 1.0,
+    "safety_state_accuracy": 1.0
+   },
+   "failures": []
+  }
+ },
+ "PhoBERT v0.1 + health policy": {
+  "splits": [
+   "train",
+   "validation"
+  ],
+  "singles": {
+   "food_rows": 352,
+   "oos_rows": 66,
+   "relation_accuracy": 1.0,
+   "per_relation": {
+    "NONE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 93
+    },
+    "WARNING": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 90
+    },
+    "AVOID": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 73
+    },
+    "CONFLICT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 70
+    },
+    "UNCLEAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 26
+    }
+   },
+   "confusion": {
+    "AVOID->AVOID": 73,
+    "CONFLICT->CONFLICT": 70,
+    "NONE->NONE": 93,
+    "UNCLEAR->UNCLEAR": 26,
+    "WARNING->WARNING": 90
+   },
+   "group_micro": {
+    "precision": 1.0,
+    "recall": 0.9844961240310077,
+    "f1": 0.9921875
+   },
+   "avoid_set_exact": 0.9971590909090909,
+   "avoid_rows_with_a_missed_constraint": 1,
+   "conflict": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "warning_flag_accuracy": 0.9943181818181818,
+   "none_rows": 93,
+   "false_warning_or_filter_on_none_rows": 0,
+   "kept_as_food_request": 352,
+   "oos_hard_negatives": {
+    "total": 66,
+    "kept_out": 65
+   },
+   "failures": [],
+   "hard_negative_failures": [
+    {
+     "id": "hs-0218",
+     "text": "ăn cay có làm bạn trẻ hơn không? bài báo nào nói vậy",
+     "want": "OUT_OF_SCOPE",
+     "got": "CLARIFICATION",
+     "class": "FOOD_REQUEST",
+     "split": "train"
+    }
+   ]
+  },
+  "conversations": {
+   "conversations": 73,
+   "turns": 224,
+   "relation_accuracy": 0.9776785714285714,
+   "warning_accuracy": 0.9821428571428571,
+   "response_type_accuracy": 0.8616071428571429,
+   "safety_state_accuracy": 1.0,
+   "conversations_fully_correct": 0.9452054794520548,
+   "teacher_forced": {
+    "relation_accuracy": 0.9776785714285714,
+    "warning_accuracy": 0.9955357142857143,
+    "safety_state_accuracy": 1.0
+   },
+   "failures": [
+    {
+     "conv": "h038",
+     "turn": 2,
+     "text": "Răng mình đang nhạy cảm.",
+     "rel_gold": "WARNING",
+     "rel_got": "NONE",
+     "state_gold": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "state_got": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "split": "train"
+    },
+    {
+     "conv": "h038",
+     "turn": 3,
+     "text": "Dưới 30k.",
+     "rel_gold": "WARNING",
+     "rel_got": "NONE",
+     "state_gold": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "state_got": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "split": "train"
+    },
+    {
+     "conv": "h041",
+     "turn": 3,
+     "text": "Quán đầu tiên còn túi không?",
+     "rel_gold": "WARNING",
+     "rel_got": "NONE",
+     "state_gold": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "state_got": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "split": "train"
+    },
+    {
+     "conv": "h063",
+     "turn": 3,
+     "text": "Bún riêu chay được không?",
+     "rel_gold": "AVOID",
+     "rel_got": "CONFLICT",
+     "state_gold": {
+      "health": [
+       "ALLERGY"
+      ],
+      "avoid": [
+       "SHELLFISH"
+      ],
+      "diet": [
+       "VEGETARIAN"
+      ]
+     },
+     "state_got": {
+      "health": [
+       "ALLERGY"
+      ],
+      "avoid": [
+       "SHELLFISH"
+      ],
+      "diet": [
+       "VEGETARIAN"
+      ]
+     },
+     "split": "train"
+    },
+    {
+     "conv": "h071",
+     "turn": 3,
+     "text": "Giữ ở nhiệt độ thường nhé.",
+     "rel_gold": "WARNING",
+     "rel_got": "NONE",
+     "state_gold": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "state_got": {
+      "health": [
+       "DENTAL_DISCOMFORT"
+      ],
+      "avoid": [],
+      "diet": []
+     },
+     "split": "train"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "note": "sha256 at creation. If these differ at the first blind evaluation, the set was edited after it was written.",
+ "sources": {
+  "single.jsonl": "57a7dafb99da4a6ab436e740972d3da3ec61a8cdacd4f5c45a1045a018c62576",
+  "conversations.jsonl": "3e7d72810c4075086afc52cf6af267d56b57b0c53fb2809823234233ac8ffc36"
+ }
+}

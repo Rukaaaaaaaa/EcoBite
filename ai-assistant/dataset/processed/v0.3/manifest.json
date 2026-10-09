@@ -1,0 +1,80 @@
+{
+  "seed": 20261008,
+  "split_by": "food family",
+  "train_foods": [
+    "sushi",
+    "phở",
+    "bún chả",
+    "bún bò",
+    "cơm tấm",
+    "cơm gà",
+    "cháo",
+    "lẩu",
+    "gà rán",
+    "bánh mì",
+    "xôi",
+    "trà sữa",
+    "cà phê",
+    "sinh tố",
+    "chè",
+    "kem",
+    "bánh ngọt",
+    "hamburger",
+    "mì ý",
+    "dimsum",
+    "thịt nướng",
+    "cá",
+    "gà",
+    "đồ chay"
+  ],
+  "validation_foods": [
+    "sashimi",
+    "ramen",
+    "bánh cuốn",
+    "salad",
+    "nem rán"
+  ],
+  "test_foods": [
+    "pizza",
+    "kimbap",
+    "bánh xèo",
+    "sandwich",
+    "tokbokki",
+    "hủ tiếu"
+  ],
+  "singles": 1087,
+  "conversations": 41,
+  "turns": 87,
+  "dropped_duplicates": 80,
+  "by_variation": {
+    "single": 35,
+    "short": 105,
+    "natural": 102,
+    "colloquial": 70,
+    "typo": 66,
+    "spacing": 15,
+    "no_diacritics": 140,
+    "price": 70,
+    "location": 70,
+    "meal": 35,
+    "combo": 35,
+    "avoid": 35,
+    "health": 68,
+    "diet": 11,
+    "hard_negative": 210,
+    "extra": 20
+  },
+  "by_class": {
+    "FOOD_REQUEST": 863,
+    "OUT_OF_SCOPE": 221,
+    "INVALID_FOOD": 3
+  },
+  "by_split": {
+    "train": 731,
+    "validation": 161,
+    "test": 195
+  },
+  "hard_negatives": 210,
+  "typo_rows": 66,
+  "foods": 35
+}

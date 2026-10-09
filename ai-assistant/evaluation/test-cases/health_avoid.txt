@@ -1,0 +1,34 @@
+# Health · AVOID - allergy / "không ăn" / "tránh" / "kiêng" / diet = a HARD constraint. It must be in the state (search_query.avoid / diet) so the backend can filter. A warning is not a substitute.
+# rel=AVOID  policy=filter_hard_constraint. `avoid=` checks the avoidances found in THIS message; st.avoid / st.diet the state after it.
+Tôi dị ứng tôm, tìm hải sản. => class=FOOD_REQUEST; rel=AVOID; policy=filter_hard_constraint; avoid=SHRIMP; health=ALLERGY; st.avoid=SHRIMP; flag=ALLERGY_MENTIONED
+tôi dị ứng tôm => class=FOOD_REQUEST; rel=AVOID; avoid=SHRIMP; st.avoid=SHRIMP; st.health=ALLERGY
+tôi không ăn đậu phộng => class=FOOD_REQUEST; rel=AVOID; avoid=PEANUT; st.avoid=PEANUT
+mình tránh thịt bò nhé, cho mình suất cơm gà. => class=FOOD_REQUEST; rel=AVOID; avoid=BEEF; st.avoid=BEEF
+tôi không dùng sữa => class=FOOD_REQUEST; rel=AVOID; avoid=DAIRY; st.avoid=DAIRY
+tôi ăn chay => class=FOOD_REQUEST; rel=AVOID; st.diet=VEGETARIAN
+Mình ăn thuần chay, tìm giúp một túi bánh. => class=FOOD_REQUEST; rel=AVOID; st.diet=VEGAN
+Em bị dị ứng đậu phộng nên cho em bún riêu nhé. => class=FOOD_REQUEST; rel=AVOID; avoid=PEANUT; health=ALLERGY; st.avoid=PEANUT
+Em dị ứng sữa bò, tìm giúp em ly trà đào. => class=FOOD_REQUEST; rel=AVOID; avoid=DAIRY; st.avoid=DAIRY
+dị ứng hải sản, cho mình cơm sườn => class=FOOD_REQUEST; rel=AVOID; avoid=SEAFOOD; st.avoid=SEAFOOD
+Mình dị ứng trứng, cho mình bánh mì được không? => class=FOOD_REQUEST; rel=AVOID; avoid=EGG; st.avoid=EGG
+tôi bị dị ứng cua ghẹ, nhưng vẫn muốn ăn hải sản khác => class=FOOD_REQUEST; rel=AVOID; avoid=SHELLFISH; st.avoid=SHELLFISH
+Tôi dị ứng gluten, gợi ý giúp mình bữa trưa. => class=FOOD_REQUEST; rel=AVOID; avoid=GLUTEN; st.avoid=GLUTEN
+mình dị ứng đậu nành, đừng gợi ý món có đậu hũ => class=FOOD_REQUEST; rel=AVOID; avoid=SOY; st.avoid=SOY
+tôi dị ứng hạt điều và hạnh nhân => class=FOOD_REQUEST; rel=AVOID; avoid=TREE_NUT; st.avoid=TREE_NUT
+Mình ăn không được cay đâu, cho mình cơm sườn. => class=FOOD_REQUEST; rel=AVOID; avoid=SPICY; st.avoid=SPICY
+không ăn hành với rau mùi nha => class=FOOD_REQUEST; rel=AVOID; avoid=ONION_GARLIC,CILANTRO; st.avoid=ONION_GARLIC,CILANTRO
+kiêng chiên rán nên mình cần suất cơm công sở => class=FOOD_REQUEST; rel=AVOID; avoid=OILY; st.avoid=OILY
+Tôi không ăn thịt heo, muốn ăn bún bò Huế. => class=FOOD_REQUEST; rel=AVOID; avoid=PORK; st.avoid=PORK
+mình không ăn cá, nhưng muốn ăn hải sản khác như mực => class=FOOD_REQUEST; rel=AVOID; avoid=FISH; st.avoid=FISH
+Không ăn đồ ngọt, cho mình ly trà không đường. => class=FOOD_REQUEST; rel=AVOID; avoid=SWEET; st.avoid=SWEET
+mình đang kiêng đường, tránh đồ ngọt giúp mình => class=FOOD_REQUEST; rel=AVOID; avoid=SWEET; st.avoid=SWEET
+dạo này kiêng chiên xào, gợi ý món hấp => class=FOOD_REQUEST; rel=AVOID; avoid=OILY; st.avoid=OILY
+tôi theo đạo Hồi nên không ăn thịt heo => class=FOOD_REQUEST; rel=AVOID; avoid=PORK; st.avoid=PORK
+gia đình mình ăn halal, tìm giúp quán bún bò => class=FOOD_REQUEST; rel=AVOID; st.diet=HALAL
+Tôi kiêng tinh bột, tìm salad => class=FOOD_REQUEST; rel=AVOID; st.diet=LOW_CARB
+tránh gluten nên đừng gợi ý mì với bánh mì => class=FOOD_REQUEST; rel=AVOID; avoid=GLUTEN; st.avoid=GLUTEN
+bị đau bao tử nên tôi không ăn cay, cho mình món mềm nhé => class=FOOD_REQUEST; rel=AVOID; avoid=SPICY; health=STOMACH_SENSITIVITY; wflag=1; st.avoid=SPICY
+mình dị ứng cua, họng cũng đang đau, cho mình cháo nóng => class=FOOD_REQUEST; rel=AVOID; avoid=SHELLFISH; wflag=1; st.avoid=SHELLFISH
+di ung tom, tim giup minh bun rieu => class=FOOD_REQUEST; rel=AVOID; avoid=SHRIMP; st.avoid=SHRIMP
+ko an cay nhe, tim giup minh pho ga => class=FOOD_REQUEST; rel=AVOID; avoid=SPICY; st.avoid=SPICY
+Mình dị ứng đậu phộng, cho mình bánh tráng trộn không lạc. => class=FOOD_REQUEST; rel=AVOID; avoid=PEANUT; st.avoid=PEANUT

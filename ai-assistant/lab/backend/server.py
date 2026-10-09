@@ -59,7 +59,7 @@ def pipeline_for(name: str, rules: bool) -> Pipeline:
 
 def status() -> dict:
     cs = CS.load_all()
-    return {"models": sorted(STATE["understanders"]), "model_error": STATE["model_error"],
+    return {"models": sorted(STATE["understanders"]), "model_error": STATE["model_error"], "groups": {"health": [k for k in cs if k.startswith("health_")], "food": [k for k in cs if k.startswith("food_") or k in ("context_v3", "response_actions")]},
             "categories": [{"key": k, "title": CS.CATEGORIES.get(k, k), "cases": len(v), "turns": sum(len(c["turns"]) for c in v)} for k, v in cs.items()]}
 
 
@@ -78,7 +78,7 @@ def run_case_dict(case: dict, pipe: Pipeline) -> dict:
 
 def slim(out: dict) -> dict:
     return {k: out[k] for k in ("request_class", "subtype", "intent", "confidence", "constraints", "context_operation", "context_ops", "reference", "response_type",
-                                "response_key", "response_text", "clarification", "safety_flags", "notices", "needs_backend", "search_query", "state", "state_spec", "trace")}
+                                "response_key", "response_text", "clarification", "safety_flags", "notices", "needs_backend", "search_query", "health", "warning_text", "response_action", "state", "state_spec", "trace")}
 
 
 def find_case(cid: str) -> dict | None:
@@ -145,6 +145,17 @@ class Handler(BaseHTTPRequestHandler):
                     pipe = pipeline_for(b.get("model", "phobert"), bool(b.get("rules", True)))
                     results = [run_case_dict(c, pipe) for c in cs]
                 return self._json({"category": b.get("category"), "total": len(results), "passed": sum(r["passed"] for r in results), "results": results})
+            if path == "/api/run-group":          # several categories at once: RUN HEALTH TESTS, RUN NONE, RUN WARNING ...
+                allc = CS.load_all()
+                cats = [c for c in b.get("categories", []) if c in allc]
+                summary, failed = [], []
+                with LOCK:
+                    pipe = pipeline_for(b.get("model", "phobert"), bool(b.get("rules", True)))
+                    for cat in cats:
+                        rs = [run_case_dict(c, pipe) for c in allc[cat]]
+                        summary.append({"category": cat, "title": CS.CATEGORIES.get(cat, cat), "total": len(rs), "passed": sum(r["passed"] for r in rs)})
+                        failed += [r for r in rs if not r["passed"]]
+                return self._json({"summary": summary, "results": failed})
             if path == "/api/run-all":
                 summary = []
                 with LOCK:

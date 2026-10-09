@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EcoBite AI Assistant - health-context dataset (dataset/processed/health/)",
+  "description": "single.jsonl = one record per message; conversations.jsonl = one record per conversation. Gold labels are hand-written (dataset/raw/source/health_*.txt) and checked against the policy table in common/health.py (training/validate_health.py).",
+  "single_record": {
+    "id": "hs-NNNN", "text": "raw user message",
+    "request_class": "FOOD_REQUEST | OUT_OF_SCOPE | INVALID_FOOD (hard negatives are mostly OUT_OF_SCOPE)",
+    "subtype": "OUT_OF_SCOPE subtype or PRODUCT_INFO; null for food requests",
+    "rel": "NONE | WARNING | AVOID | CONFLICT | UNCLEAR (OUT_OF_SCOPE rows: NONE = not applicable)",
+    "health_groups": "groups mentioned: STOMACH_SENSITIVITY DIABETES_CONCERN HIGH_BLOOD_PRESSURE SICK_RECOVERING PREGNANCY ALLERGY (v0.1) + DENTAL_DISCOMFORT THROAT_DISCOMFORT SPICY_SENSITIVITY GENERAL_HEALTH_CONTEXT NON_DIETARY_DISCOMFORT",
+    "pref": "items the user wants (SHRIMP, CHICKEN, SPICY ...)", "trait": "characteristics of the requested food: SPICY SOFT_LIGHT HARD_CRUNCHY SWEET COLD HOT_TEMP OILY SALTY SOUR RAW",
+    "avoid": "explicit hard-avoid items (common/labels_v02.AVOID_V02)", "diet": "VEGETARIAN VEGAN LOW_CARB LOW_SUGAR LOW_OIL HALAL", "kind": "allergy | avoid | restriction (iff avoid or diet)",
+    "warn": "AVOID rows only: a related health group is also present, so the WARNING sentence is owed too",
+    "hn": "hard-negative type: pair | health_word | health_word_none | food_word | ''", "group": "minimal-pair group (kept in one split)", "style": "colloquial nodiac typo short long indirect",
+    "wanted": "derived: pref + traits that are also avoidable", "avoid_effective": "derived: avoid + what the diet implies (VEGETARIAN -> MEAT, SEAFOOD ...)",
+    "expected_policy": "derived from rel: recommend_no_health_text | recommend_then_append_template | filter_hard_constraint | clarify_keep_constraint | recommend_no_health_text_flag",
+    "expect_warning": "derived: the WARNING sentence is owed", "warning_groups": "derived: groups related to the requested traits", "conflicts": "derived: [wanted, avoided] pairs",
+    "expected_response_type": "derived: CLARIFICATION for CONFLICT; OUT_OF_SCOPE / PRODUCT_INFO for out-of-scope rows; null otherwise (depends on the ask-or-search rule)",
+    "expected_warning_text": "derived: the rendered fixed sentence or null", "family": "union-find family id", "split": "train | validation | test", "origin": "health_v1", "source": "file:line"
+  },
+  "conversation_record": {
+    "id": "hNNN", "title": "", "tags": [], "n_turns": "3-8", "split": "train | validation | test", "family": "", "final": "state after the last turn, written independently",
+    "turns": [{"turn": 1, "text": "", "request_class": "FOOD_REQUEST | OUT_OF_SCOPE | INVALID_FOOD", "subtype": "", "context_update": ["state ops"], "operation": "ADD REMOVE CHANGE KEEP RESET REFERENCE UNCLEAR NONE",
+               "expected_response_type": "FOOD_MATCH | CLARIFICATION | OUT_OF_SCOPE | INVALID_FOOD | GREETING | THANKS ...", "expected_relation": "NONE WARNING AVOID CONFLICT UNCLEAR",
+               "state_after": "full dialogue state", "traits": "active food traits", "wanted": "active wanted items", "expect_warning": "bool", "expected_policy": ""}]
+  }
+}

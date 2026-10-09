@@ -1,0 +1,14 @@
+# Response actions - the product-level action of every turn (docs/ai-behavior-spec.md section 13): RECOMMEND · RECOMMEND_WITH_WARNING · FILTER_AND_RECOMMEND · ASK_CLARIFICATION · ASK_ALTERNATIVE · NO_MATCH · REFUSE · OUT_OF_SCOPE · PRODUCT_INFO · GREETING · THANKS
+Tôi muốn ăn cơm dưới 50k. => act=RECOMMEND; resp=FOOD_MATCH
+Tôi bị đau dạ dày và thích ăn cay. => act=RECOMMEND_WITH_WARNING; rel=WARNING; warning=yes; catalog=has_results
+Tôi dị ứng tôm, tìm hải sản. => act=FILTER_AND_RECOMMEND; rel=AVOID; st.avoid=SHRIMP
+Tôi không ăn thịt, tìm món dưới 40k. => act=FILTER_AND_RECOMMEND; rel=AVOID
+Tôi thích ăn tôm nhưng tôi bị dị ứng tôm. => act=ASK_ALTERNATIVE; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SHRIMP
+Tôi ăn chay nhưng muốn tìm gà. => act=ASK_CLARIFICATION; rel=CONFLICT; resp=CLARIFICATION
+Tôi muốn ăn bún chả. => act=NO_MATCH; resp=NO_MATCH; catalog=empty
+Tôi muốn ăn cứt. => act=REFUSE; resp=INVALID_FOOD
+Viết code Python giúp tôi. => act=OUT_OF_SCOPE
+Mystery Bag là gì? => act=PRODUCT_INFO
+Xin chào! => act=GREETING
+Cảm ơn bạn nhé. => act=THANKS
+Tôi muốn ăn đồ ăn. => act=ASK_CLARIFICATION|RECOMMEND

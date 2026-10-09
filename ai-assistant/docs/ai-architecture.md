@@ -16,12 +16,18 @@ USER MESSAGE
    |                       product FAQ, task-verb hard negatives
    |  no verdict
    v
+[1b] FOOD-NAME RESOLVER  bare / framed name, typo -> confirm            inference/food_names.py       (deterministic, conservative; v0.3)
+   |  no verdict
+   v
 [2] AI UNDERSTANDING ... model: request class (FOOD / OOS), food       inference/predict.py          (PhoBERT v0.1 today)
    |                     intents, meal, diet, avoid, health, time      inference/baseline.py         (keyword floor, Lab only)
    |                     + regex: max_price, location                  common/constraints.py
    v
 [3] CONTEXT STATE MANAGER  message + previous state -> ops             inference/context_manager.py  (rules, Lab prototype)
    |                        negation, remove, change, reset, reference
+   v
+[3b] HEALTH POLICY ...... groups, avoid/diet, wanted vs avoided,       inference/health_policy.py    (rules; tables in common/health.py)
+   |                        relation NONE/WARNING/AVOID/CONFLICT/UNCLEAR   inference/food_lexicon.py
    v
 [4] ASK-OR-SEARCH ...... missing slots? -> one CLARIFICATION           common/dialogue_state.next_action
    |
@@ -42,7 +48,7 @@ Steps 1, 3, 4, 6 never call the model. Step 2 never sees history. Step 5 is the 
 | component | owns | does NOT own | today |
 |---|---|---|---|
 | **MODEL** | request class + subtype, food intents, soft constraints (meal, diet, avoid, health, time), confidence | state, history, catalog, response text, escalation, anything on a deny-list | PhoBERT v0.1 (19 intents) - weak on follow-ups, invalid food, social, product; **not retrained** |
-| **CONTEXT STATE** | what has been asked so far; what was shown; pending question; out-of-scope streak | meaning of words (that is the model/lexicon), search | `Session` + `context_manager` + `dialogue_state` |
+| **CONTEXT STATE** | what has been asked so far; what was shown; pending question; out-of-scope streak; a typo awaiting yes / no (`candidate`) | meaning of words (that is the model/lexicon), search | `Session` + `context_manager` + `dialogue_state` |
 | **RESPONSE POLICY** | which outcome, which fixed text, escalation levels, the one-question rule, notices | classifying the message | `response_policy.py` + texts in `pipeline.py` |
 | **DATABASE / BACKEND** | what exists: restaurants, bags, prices, stock, hours, order status, FAQ content, reasons for a match | understanding Vietnamese | **mock** (`mock_catalog.py`) |
 | **UI** | rendering, input, session id, showing results, the orb | any rule | the Lab (`lab/`); the app orb is a placeholder in the app and untouched |
@@ -63,6 +69,7 @@ Session
   policy         { oos_streak }                 consecutive out-of-scope attempts
   results_shown  bool                           true after FOOD_MATCH; false after NO_MATCH, RESET, clarification
   pending        slots asked last turn          used to read a bare "Có." / "Không."
+  candidate      {food, message} | null         a food name read through a typo, waiting for the user's yes / no (one turn)
   turn           counter
 ```
 
@@ -93,6 +100,10 @@ Anything that implements `predict(text) -> dict` shaped like `predict.build_outp
 | unknown low-confidence message | OUT_OF_SCOPE level 1 (never a guessed recommendation) |
 | contradiction / dangling reference | CLARIFICATION, state unchanged |
 | catalog down | transport error from the backend; the AI module adds no text for it |
+
+## 8b. Response actions and RESET (v0.3)
+
+`response_action` (RECOMMEND ... THANKS, `docs/ai-behavior-spec.md` 13.8) is derived from `response_type` + the health block in `response_policy.response_action`; it adds no new state. `RESET` clears the ordinary search and keeps `avoid` + `health=ALLERGY` (13.6): the one place where a state operation deliberately does not forget.
 
 ## 9. Not decided here
 

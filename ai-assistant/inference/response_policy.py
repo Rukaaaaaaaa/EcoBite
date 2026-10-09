@@ -68,3 +68,30 @@ def decide(request_class: str, subtype: str | None = None, state: PolicyState = 
 
 
 assert set(("FOOD_MATCH", "NO_MATCH", "INVALID_FOOD", "OUT_OF_SCOPE")) == set(OUTCOMES)
+
+
+# ---- response actions (docs/ai-behavior-spec.md section 13): the product-level name of what the assistant does this turn --------------------------------
+RESPONSE_ACTIONS = ["RECOMMEND", "RECOMMEND_WITH_WARNING", "FILTER_AND_RECOMMEND", "ASK_CLARIFICATION", "ASK_ALTERNATIVE", "NO_MATCH", "REFUSE", "OUT_OF_SCOPE",
+                    "PRODUCT_INFO", "GREETING", "THANKS"]
+SAFETY_KINDS = {"allergy", "medical", "avoid"}          # a conflict with one of these is solved by an alternative; a diet / preference conflict is solved by asking which one wins
+
+
+def response_action(out: dict) -> str | None:
+    """Derived, never decided here: `response_type` + the health block already say everything. Kept as one pure function so the Lab, tests and the backend agree."""
+    rt = out.get("response_type")
+    if rt == "FOOD_MATCH":
+        h = out.get("health") or {}
+        if h.get("relation") == "WARNING":
+            return "RECOMMEND_WITH_WARNING"
+        if h.get("avoid") or h.get("relation") == "AVOID":
+            return "FILTER_AND_RECOMMEND"
+        return "RECOMMEND"
+    if rt == "CLARIFICATION":
+        h = out.get("health") or {}
+        if (out.get("clarification") or {}).get("reason") == "HEALTH_CONFLICT":
+            kinds = h.get("avoid_kinds") or {}
+            blocked = {a for _, a in h.get("conflicts") or []}
+            if any(kinds.get(a) in SAFETY_KINDS for a in blocked):
+                return "ASK_ALTERNATIVE"
+        return "ASK_CLARIFICATION"
+    return {"NO_MATCH": "NO_MATCH", "INVALID_FOOD": "REFUSE", "OUT_OF_SCOPE": "OUT_OF_SCOPE", "PRODUCT_INFO": "PRODUCT_INFO", "GREETING": "GREETING", "THANKS": "THANKS"}.get(rt)

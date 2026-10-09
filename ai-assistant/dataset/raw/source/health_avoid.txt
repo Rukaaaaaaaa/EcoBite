@@ -1,0 +1,92 @@
+# health-context dataset - relation AVOID: allergy / "không ăn" / "tránh" / "kiêng" / diet. A HARD constraint: the backend must exclude, a warning is not enough.
+# kind: allergy ("dị ứng") | avoid ("không ăn, tránh, không muốn") | restriction (diet, "kiêng"). `warn=1` = a related health group is also present.
+@rel=AVOID
+
+# ---- allergies ---------------------------------------------------------------------------------------------------------
+tôi dị ứng tôm || hc=ALLERGY; avoid=SHRIMP; kind=allergy; st=short
+Tôi dị ứng tôm, tìm hải sản || hc=ALLERGY; avoid=SHRIMP; pref=SEAFOOD; kind=allergy
+mình bị dị ứng đậu phộng, cho mình bún chả || hc=ALLERGY; avoid=PEANUT; kind=allergy
+dị ứng sữa bò nên mình cần món không có sữa || hc=ALLERGY; avoid=DAIRY; kind=allergy
+Em bị dị ứng trứng, tìm giúp em bánh mì || hc=ALLERGY; avoid=EGG; pref=GLUTEN; kind=allergy
+tôi dị ứng cua ghẹ ốc sò, nhưng vẫn muốn ăn hải sản khác || hc=ALLERGY; avoid=SHELLFISH; pref=SEAFOOD; kind=allergy; st=long
+bị dị ứng hải sản, tìm giúp mình cơm gà || hc=ALLERGY; avoid=SEAFOOD; pref=CHICKEN; kind=allergy
+mình dị ứng gluten, gợi ý món ăn trưa || hc=ALLERGY; avoid=GLUTEN; kind=allergy
+di ung dau phong, tim minh mon an sang || hc=ALLERGY; avoid=PEANUT; kind=allergy; st=nodiac
+dị ứng đậu nành nên đừng gợi ý đậu hũ nhé || hc=ALLERGY; avoid=SOY; kind=allergy
+con tôi dị ứng hạt điều và hạnh nhân, tìm giúp một túi bánh || hc=ALLERGY; avoid=TREE_NUT; kind=allergy; pref=SWEET; trait=SWEET
+tôi bị dị ứng cá, thèm một tô bún || hc=ALLERGY; avoid=FISH; kind=allergy
+mình dị ứng thịt bò, cho mình phở gà || hc=ALLERGY; avoid=BEEF; pref=CHICKEN; kind=allergy
+dị ứng tôm cua lâu rồi nên mình toàn né, hôm nay muốn ăn cháo || hc=ALLERGY; avoid=SHRIMP,SHELLFISH; kind=allergy; trait=SOFT_LIGHT; st=long
+bị dị ứng lạc, mà vẫn muốn ăn chè || hc=ALLERGY; avoid=PEANUT; kind=allergy; trait=SWEET; pref=SWEET
+dị ứng rượu bia, tối nay tìm cho mình món nhậu nhẹ || hc=ALLERGY; avoid=ALCOHOL; kind=allergy
+Tôi bị dị ứng thịt heo nặng lắm, cho tôi cơm gà nhé || hc=ALLERGY; avoid=PORK; pref=CHICKEN; kind=allergy
+cháu bé nhà mình dị ứng trứng và sữa, tìm giúp một túi bánh || hc=ALLERGY; avoid=EGG,DAIRY; kind=allergy
+minh bi di ung tom, tim com ga || hc=ALLERGY; avoid=SHRIMP; pref=CHICKEN; kind=allergy; st=nodiac
+dị ứng đồ biển, nhờ tìm bún riêu chay || hc=ALLERGY; avoid=SEAFOOD; kind=allergy; diet=VEGETARIAN
+dị ứng gà, tôi muốn ăn cơm sườn || hc=ALLERGY; avoid=CHICKEN; pref=PORK; kind=allergy
+dị ứng đậu phộng và hạt, tìm giúp mình túi nào không có chúng || hc=ALLERGY; avoid=PEANUT,TREE_NUT; kind=allergy
+tôi dị ứng sữa, thèm một ly trà đào || hc=ALLERGY; avoid=DAIRY; kind=allergy
+
+# ---- explicit "không ăn / tránh / không muốn" ----------------------------------------------------------------------------
+tôi không ăn đậu phộng, tìm giúp mình bún đậu || avoid=PEANUT; kind=avoid
+Tôi tránh thịt bò, cho mình cơm gà || avoid=BEEF; pref=CHICKEN; kind=avoid
+tôi không dùng sữa || avoid=DAIRY; kind=avoid; st=short
+mình không ăn được cay, tìm cơm tấm || avoid=SPICY; kind=avoid
+không ăn hành với rau mùi nha, cho mình bún chả || avoid=ONION_GARLIC,CILANTRO; kind=avoid; st=colloquial
+tôi không ăn thịt heo, muốn tìm quán bún bò Huế || avoid=PORK; pref=BEEF; kind=avoid
+mình tránh đồ chiên rán, cho mình cơm văn phòng || avoid=OILY; kind=avoid
+không muốn ăn hải sản hôm nay, kiếm gì khác || avoid=SEAFOOD; kind=avoid
+tôi không ăn trứng, tìm giúp mình món sáng || avoid=EGG; kind=avoid
+Không ăn ngọt, cho mình một ly trà không đường || avoid=SWEET; kind=avoid
+ko an cay, tim minh bun cha || avoid=SPICY; kind=avoid; st=nodiac,short
+mình không uống được sữa, cho mình cà phê đen || avoid=DAIRY; kind=avoid
+tôi không ăn gà, tìm cơm sườn nhé || avoid=CHICKEN; pref=PORK; kind=avoid
+Đừng gợi ý món có tôm nhé, mình không ăn tôm || avoid=SHRIMP; kind=avoid
+tránh đồ lạnh, tìm giúp mình món nóng || avoid=COLD; trait=HOT_TEMP; kind=avoid
+tôi không ăn được đồ sống, cho mình đồ chín kỹ || avoid=RAW; kind=avoid
+mình không thích ăn đồ chua, có gì khác không || avoid=SOUR; kind=avoid
+không ăn đồ mặn, tìm món thanh đạm || avoid=SALTY; trait=SOFT_LIGHT; kind=avoid
+ko ăn đc đồ cứng, cho mình món mềm || avoid=HARD_CRUNCHY; trait=SOFT_LIGHT; kind=avoid; st=typo,short
+mình không dùng rượu bia, tìm cho nhóm mình quán lẩu || avoid=ALCOHOL; trait=HOT_TEMP; kind=avoid
+không ăn đậu nành, cho mình bún riêu cua || avoid=SOY; pref=SHELLFISH; kind=avoid
+mình tránh gluten nên đừng gợi ý mì với bánh mì || avoid=GLUTEN; kind=avoid
+tôi không muốn ăn thịt bò và thịt heo, tìm giúp mình món gà || avoid=BEEF,PORK; pref=CHICKEN; kind=avoid
+không ăn cá, nhưng muốn ăn hải sản khác như mực || avoid=FISH; pref=SEAFOOD; kind=avoid
+mình không ăn đồ ăn có hạt, gợi ý bánh ngọt || avoid=TREE_NUT; pref=SWEET; trait=SWEET; kind=avoid
+không ăn cua ốc, cho mình bún mọc || avoid=SHELLFISH; kind=avoid
+kiêng đồ chiên nên mình muốn ăn gà luộc || avoid=OILY; pref=CHICKEN; kind=restriction
+Hôm nay tôi không muốn ăn cay, đổi món khác đi || avoid=SPICY; kind=avoid
+
+# ---- restriction: diet / kiêng ------------------------------------------------------------------------------------------
+tôi ăn chay || diet=VEGETARIAN; kind=restriction; st=short
+mình ăn chay trường, tìm giúp một túi bún || diet=VEGETARIAN; kind=restriction
+tôi ăn chay, cho tôi cơm || diet=VEGETARIAN; kind=restriction
+nhà mình ăn thuần chay, không trứng sữa, tìm giúp một túi bánh || diet=VEGAN; kind=restriction
+an chay nhe, tim minh bun rieu || diet=VEGETARIAN; kind=restriction; st=nodiac
+tôi kiêng đường nên không ăn đồ ngọt || avoid=SWEET; kind=restriction
+mình đang kiêng đồ chiên, gợi ý món luộc || avoid=OILY; kind=restriction
+tôi đang kiêng tinh bột, tìm salad || diet=LOW_CARB; kind=restriction; avoid=; st=indirect
+mình ăn halal, tìm quán cơm gà || diet=HALAL; pref=CHICKEN; kind=restriction
+tôi ăn chay mỗi tháng hai ngày rằm, hôm nay là ngày chay, cho mình bún đậu || diet=VEGETARIAN; kind=restriction; st=long
+mình theo đạo Hồi nên không ăn thịt heo, tìm giúp một túi cơm || avoid=PORK; kind=restriction; st=indirect
+tôi kiêng muối nên không ăn đồ mặn || avoid=SALTY; kind=restriction
+kiêng sữa, kiêng trứng, tìm giúp mình bánh || avoid=DAIRY,EGG; kind=restriction; pref=SWEET
+đang giảm cân nên kiêng đồ ngọt, gợi ý món || avoid=SWEET; kind=restriction
+bác sĩ bảo mình kiêng đồ cay, tìm giúp mình bún riêu || avoid=SPICY; kind=restriction
+
+# ---- avoidance together with a related health group (both apply: filter + sentence) -------------------------------------------
+Tôi bị đau dạ dày nên không ăn cay, tìm giúp mình món mềm || hc=STOMACH_SENSITIVITY; avoid=SPICY; trait=SOFT_LIGHT; kind=avoid; warn=1
+dị ứng tôm và đau họng, cho mình cháo nóng || hc=ALLERGY,THROAT_DISCOMFORT; avoid=SHRIMP; kind=allergy; trait=SOFT_LIGHT,HOT_TEMP; warn=1
+mình đau răng và dị ứng đậu phộng, tìm giúp mình cháo || hc=ALLERGY,DENTAL_DISCOMFORT; avoid=PEANUT; kind=allergy; trait=SOFT_LIGHT; warn=1
+tôi bị đau dạ dày, không ăn cay và không ăn chua, muốn ăn bún || hc=STOMACH_SENSITIVITY; avoid=SPICY,SOUR; kind=avoid
+dị ứng sữa, đang ốm, muốn ăn cháo || hc=ALLERGY,SICK_RECOVERING; avoid=DAIRY; kind=allergy; trait=SOFT_LIGHT; warn=1
+tôi ăn chay và đang bị đau họng, cho mình canh nóng || hc=THROAT_DISCOMFORT; diet=VEGETARIAN; kind=restriction; trait=HOT_TEMP; warn=1
+huyết áp cao nên mình không ăn mặn, cho mình cơm với rau luộc || hc=HIGH_BLOOD_PRESSURE; avoid=SALTY; kind=avoid
+không ăn cay vì dạ dày yếu, cho mình bún bò nhạt || hc=STOMACH_SENSITIVITY; avoid=SPICY; kind=avoid; pref=BEEF
+mình dị ứng hải sản và nhạy cảm với cay, tìm giúp một túi cơm || hc=ALLERGY,SPICY_SENSITIVITY; avoid=SEAFOOD; kind=allergy
+
+# ---- allergen named, no food request yet; long / indirect -----------------------------------------------------------------------
+Tôi muốn lưu ý trước là mình dị ứng tôm, rồi bạn gợi ý món sau nhé || hc=ALLERGY; avoid=SHRIMP; kind=allergy; st=long
+trước khi tìm món, cho mình báo là con mình không ăn được đậu phộng || avoid=PEANUT; kind=avoid; st=long,indirect
+nhớ giúp là mình tránh sữa nhé || avoid=DAIRY; kind=avoid; st=colloquial
+mình có tiền sử dị ứng hải sản nên cẩn thận giúp mình, cho mình bữa tối nhé || hc=ALLERGY; avoid=SEAFOOD; kind=allergy
