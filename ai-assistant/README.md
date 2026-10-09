@@ -190,7 +190,7 @@ The v0.2 model is **not** trained yet; open decisions are listed in section 15 o
 | Đánh giá đầy đủ (model riêng vs hệ thống) → `reports/evaluation/lab-eval-latest.md` | `.venv\Scripts\python evaluation\run_eval.py` |
 | Độ phủ dữ liệu so với 142 tình huống → `reports/evaluation/coverage-audit.md` | `python evaluation\coverage_audit.py` |
 | Sinh lại báo cáo khám phá ca → `reports/case-discovery-report.md` | `python evaluation\build_case_report.py` |
-| Test tự động (134 test: 94 cũ + 40 mới) | `.venv\Scripts\python -m unittest discover -s tests` |
+| Test tự động (171 test) | `.venv\Scripts\python -m unittest discover -s tests` |
 
 **Cấu trúc.** Dự án đã được chia theo *công đoạn* (common / dataset / training / inference / tests / reports) và có 94 test + checksum đóng băng, nên **không chuyển file** sang cây thư mục trong yêu cầu; thay vào đó thêm phần còn thiếu và ghi ánh xạ:
 
@@ -207,3 +207,36 @@ The v0.2 model is **not** trained yet; open decisions are listed in section 15 o
 **Mới trong `inference/`** (đều không cần train): `scope_rules.py` (an toàn/phạm vi/FAQ/invalid food), `context_manager.py` (add/remove/change/reset/reference), `pipeline.py` (ghép các tầng, có `run_stateless` đúng dạng API tương lai), `mock_catalog.py` (backend GIẢ, chỉ cho Lab), `baseline.py` (mốc keyword).
 
 **Báo cáo của giai đoạn này**: `reports/ai-lab-current-state.md`, `reports/case-discovery-report.md`, `reports/dataset-gap-analysis.md`, `reports/lab-bug-log.md`, `reports/evaluation/lab-eval-latest.md`.
+
+## 17. Health context / food safety (dataset + policy + Lab, chưa train)
+
+AI **không phải bác sĩ**; thông tin sức khỏe chỉ là điều kiện chọn món. Mỗi lượt có một relation `NONE / WARNING / AVOID / CONFLICT / UNCLEAR` (tính lại từ trạng thái hội thoại): NONE = không liên quan, WARNING = liên quan tới đặc tính món → vẫn gợi ý rồi thêm **một câu cố định**, AVOID = dị ứng/không ăn/kiêng/ăn chay = **ràng buộc cứng** để backend loại món, CONFLICT = vừa muốn vừa cấm → không tìm, giữ ràng buộc, hỏi lại, UNCLEAR = mơ hồ → không tự bịa chính sách.
+
+| việc | chỗ |
+|---|---|
+| Đặc tả + bảng "nhóm sức khỏe liên quan tới đặc tính món nào" | `docs/ai-behavior-spec.md` mục 12, `common/health.py` |
+| Hợp đồng (`health`, `warning_text`) | `docs/model-contract.md` mục 2b |
+| Dataset (492 câu, 84 hội thoại, 187 hard negative) | `dataset/raw/source/health_*.txt` → `python dataset/build_health.py` → `dataset/processed/health/` |
+| Kiểm tra 12 mục | `python training/validate_health.py` → `reports/health-context-validation.md` |
+| Đánh giá chính sách | `python evaluation/health_eval.py --splits test --model` → `reports/evaluation/health-eval-latest.md` |
+| Test Lab (152 ca, 6 nhóm) | Lab tab 3, hàng nút **Health** (`RUN HEALTH TESTS`, `RUN NONE/WARNING/AVOID/CONFLICT/HARD NEGATIVES/MULTI-TURN`) |
+| Báo cáo | `reports/health-context-audit.md`, `reports/health-context-dataset-report.md` |
+
+Mở Lab: `.venv\Scripts\python lab\backend\server.py` → http://127.0.0.1:8765. **Chưa retrain, chưa tích hợp app/backend.** Điểm yếu và các việc cần duyệt trước khi train v0.2 nằm ở mục 7-8 của `reports/health-context-dataset-report.md`.
+
+## 18. Food input v0.3: tên món ngắn, gõ sai, response action, RESET an toàn (policy + dataset + test, chưa train)
+
+* **Tên món không cần khung câu**: `sushi`, `thèm sushi`, `su shi dưới 50k` là FOOD_REQUEST (`inference/food_names.py`, resolver thận trọng, không fuzzy bừa).
+* **Gõ sai không bị đoán thầm**: `shushi` -> "Bạn muốn tìm món sushi phải không?"; hiểu sai (CASE A) khác với không có hàng (NO_MATCH, CASE B) và có hàng (CASE C).
+* **Context action**: thêm `REPLACE`; `RESET` xóa tìm kiếm thường nhưng **giữ dị ứng / món tránh**; OOS giữa chừng không làm hỏng state.
+* **`response_action`** trong output (`lab-0.3`): RECOMMEND, RECOMMEND_WITH_WARNING, FILTER_AND_RECOMMEND, ASK_CLARIFICATION, ASK_ALTERNATIVE, NO_MATCH, REFUSE, OUT_OF_SCOPE, PRODUCT_INFO, GREETING, THANKS.
+* Dataset `dataset/processed/v0.3` (build: `dataset/build_v03.py`, kiểm: `training/validate_v03.py`), chia theo **họ món** nên test chứa tên món chưa từng thấy trong train.
+* Báo cáo: `reports/food-input-audit.md` (trước/sau), `food-input-validation.md`, `food-input-update-report.md`, `reports/evaluation/food-input-eval-latest.md`. Chi tiết chính sách: `docs/ai-behavior-spec.md` mục 13.
+
+## 19. Model v0.4, blind set v1 (2026-10-08)
+
+* **Locked policy aligned first** (`docs/ai-behavior-spec.md` section 14): stated diets persist through RESET, "món chay" as a request does not, the two approved conflict sentences, open-ended "ăn gì?" is answered with a recommendation.
+* **Blind set** `dataset/blind/v1/` (150 singles, 20 conversations, 55 turns, 19 categories), written from the policy list, gated by `training/validate_blind_v1.py` (exact / near / template / exposure checks, checksums). Evaluation only. The first run is permanent: `reports/blind-v1-results.md`; analysis in `reports/blind-v1-error-analysis.md`. **The set is now exposed; the next version needs a new blind set written by a second person.**
+* **Model v0.4** = `models/ecobite-intent-v0.4` (git-ignored, 518 MB), same PhoBERT-base-v2 heads as v0, trained on `dataset/processed/v0.4` (`python dataset/build_v04.py`). Train: `python training/train.py --data-dir dataset/processed/v0.4 --model-dir models/ecobite-intent-v0.4 --version v0.4 --epochs 10 --patience 3 --threads 4`. The default model (`models/ecobite-intent-v0`) is never overwritten.
+* **Use v0.4 in the Lab / evaluations:** set `ECOBITE_MODEL_DIR=models\ecobite-intent-v0.4` before `run_lab.bat` / `lab\backend\server.py` (the default stays v0 until the integration stage decides).
+* Evaluation: `python evaluation/compare_models.py` (normal test, both models) -> `reports/model-v0.4-evaluation.md`, `reports/model-v0.3-vs-v0.4.md`; freeze: `evaluation/freeze_manifest.py`; blind: `evaluation/blind_eval.py --freeze reports/model-v0.4-freeze.json` (refuses if anything changed or if a result exists).

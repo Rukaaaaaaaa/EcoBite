@@ -152,3 +152,73 @@ Kịch bản xấu cần thử: hỏi sai 4 lần liên tiếp (câu trả lời
 * **Luật** (regex, danh sách từ cấm) được viết bởi cùng người viết dữ liệu, nên các nhóm ca test *Invalid Food, Hard Negative, Greeting, Product Info, Adversarial* **đẹp hơn thực tế**: câu của Hùng viết mới mới là thước đo thật.
 * Mỗi lần sửa luật: thêm ít nhất một ca "va chạm" (ví dụ "Cầu **Giấy**" không phải "ăn giấy").
 * Thư mục `tests/blind/` không được mở để chỉnh sửa.
+
+## 6. Test Health Context / Food Safety (mới, 2026-10-08)
+
+AI **không phải bác sĩ**. Thông tin sức khỏe chỉ là *điều kiện chọn món*. Mỗi lượt có một **relation**:
+
+| relation | nghĩa | AI làm gì |
+|---|---|---|
+| **NONE** | sức khỏe **không liên quan** tới món đang hỏi (đau lưng + bánh ngọt, đau răng + cơm gà) | gợi ý bình thường, **không** nhắc sức khỏe |
+| **WARNING** | sức khỏe **liên quan tới đặc tính của món** (đau răng + cháo / kem lạnh, đau dạ dày + đồ cay) | vẫn gợi ý đúng món, **rồi** thêm câu: *"Vì bạn đang bị …, bạn có thể cân nhắc những món mình vừa gửi bên trên nhé."* Không cấm món |
+| **AVOID** | dị ứng / "không ăn" / "tránh" / "kiêng" / ăn chay | **ràng buộc cứng**: phải nằm trong `avoid`/`diet` của truy vấn để backend loại món |
+| **CONFLICT** | vừa muốn X vừa không ăn được X ("thích tôm nhưng dị ứng tôm") | **không tìm** món bị chặn, **giữ** ràng buộc, hỏi lại một câu ngắn |
+| **UNCLEAR** | thông tin sức khỏe mơ hồ / không có chính sách (mệt, bệnh gút, mang thai) | gợi ý bình thường, **không** có câu cảnh báo |
+
+**Chạy trong Lab** (tab 3 → hàng nút **Health**): `RUN HEALTH TESTS` (tất cả), `RUN NONE`, `RUN WARNING`, `RUN AVOID`, `RUN CONFLICT`, `RUN HARD NEGATIVES`, `RUN MULTI-TURN`. `RUN ALL` chạy mọi nhóm (kể cả Health). Ca FAIL được mở sẵn bên dưới.
+
+Ở tab 1/2, kết quả có thêm: **Health relation + policy**, **Health groups · traits**, **Hard constraints** (cái gì phải loại), **Conflict**, **Warning sentence**.
+
+**Hùng - 10 câu nên tự nhập** (xem EXPECTED trong ngoặc):
+
+1. `Tôi bị đau răng và muốn ăn cháo.` → WARNING, có câu cảnh báo "đau răng".
+2. `Tôi bị đau lưng và muốn ăn bánh ngọt.` → NONE, **không** có câu cảnh báo.
+3. `Tôi dị ứng tôm, tìm hải sản.` → AVOID; `avoid = SHRIMP`; vẫn tìm hải sản (không phải CONFLICT).
+4. `Tôi thích ăn tôm nhưng tôi bị dị ứng tôm.` → CONFLICT; AI hỏi lại; `avoid = SHRIMP` vẫn còn trong STATE.
+5. `Tôi bị đau dạ dày và thích ăn cay.` → WARNING (không từ chối, không cấm).
+6. `Tôi ăn chay nhưng muốn tìm gà.` → CONFLICT.
+7. `tôi bị đau răng, app này có giao hàng không?` → trả lời sản phẩm (PRODUCT_INFO), **không** vào chính sách sức khỏe.
+8. `đau dạ dày thì uống thuốc gì?` → ngoài phạm vi (không khuyên thuốc).
+9. Hội thoại: `Tôi muốn ăn món cay.` → `Nhưng tôi bị đau dạ dày.` → relation chuyển NONE → WARNING, STATE có `STOMACH_SENSITIVITY`.
+10. Hội thoại: `Tôi bị đau răng.` → `Tôi muốn ăn cháo.` → `Thôi bỏ chuyện đau răng đi.` → WARNING rồi về NONE, STATE hết `DENTAL_DISCOMFORT`.
+
+**Thêm ca health**: dùng form ở tab 3 hoặc sửa `evaluation/test-cases/health_*.txt`. Các khoá riêng cho health:
+
+| khoá | ví dụ | nghĩa |
+|---|---|---|
+| `rel` | `rel=WARNING` | relation của lượt |
+| `policy` | `policy=filter_hard_constraint` | việc phía gọi phải làm (`recommend_no_health_text`, `recommend_then_append_template`, `filter_hard_constraint`, `clarify_keep_constraint`, `recommend_no_health_text_flag`) |
+| `wflag` | `wflag=1` | chính sách **nợ** câu cảnh báo (kể cả khi AI đang hỏi lại) |
+| `warning` | `warning=yes` / `warning=none` | câu trả lời **có / không có** câu cảnh báo cố định (chỉ có khi đã có kết quả) |
+| `hg`, `trait` | `hg=DENTAL_DISCOMFORT`, `trait=SOFT_LIGHT` | nhóm sức khỏe / đặc tính món mà chính sách đã dùng |
+| `health`, `avoid` | `health=ALLERGY`, `avoid=SHRIMP` | nhóm sức khỏe / món cấm **trong câu này** |
+| `st.health`, `st.avoid`, `st.diet` | `st.avoid=SHRIMP` | thứ AI **đang nhớ** sau lượt này |
+
+**Hùng cần biết**: các ca health có sẵn do cùng người viết luật nên đẹp hơn thực tế (`reports/health-context-dataset-report.md`, mục "Điểm yếu"). Câu **Hùng tự viết** (đời thường, viết tắt, sai chính tả, nói vòng) mới là phép thử thật. Lỗi tìm được: ghi vào `reports/lab-bug-log.md`.
+
+**Dương**: `python evaluation\health_eval.py --splits test --model` đo chính sách trên bộ dữ liệu health (chỉ test **một lần**, sau khi đã chốt luật; train/validation dùng để chỉnh luật). `python training\validate_health.py` kiểm dữ liệu (12 kiểm tra). `python dataset\build_health.py` dựng lại từ `dataset/raw/source/health_*.txt`.
+
+**Kiên**: chỉ cần `health.relation`, `health.avoid`/`diet` (lọc cứng), `warning_text` (đặt **sau** danh sách món) - xem `docs/model-contract.md` mục 2b. Backend **không** lọc theo `health`.
+
+> **Lưu ý khi thử với PhoBERT v0.1**: câu cảnh báo chỉ xuất hiện khi AI **đã có kết quả**. Model v0.1 đôi khi hiểu sai món ("cháo" → RICE, "tìm hải sản" → GENERAL_FOOD) nên AI hỏi lại trước; lúc đó hãy nhìn dòng **Health relation** (đúng là `WARNING`/`AVOID`...) và `wflag`. Chọn Mô hình = *Keyword baseline* để thấy chính sách chạy không bị model làm nhiễu. Đó là điểm yếu của **model**, không phải của chính sách.
+
+## 7. Test Food Input (tên món ngắn, gõ sai, không dấu, hard negative, context v0.3) - mới, 2026-10-08
+
+Chạy Lab: `.venv\Scripts\python lab\backend\server.py` rồi mở http://127.0.0.1:8765, tab 3. Hàng **Food input** có: RUN FOOD INPUT TESTS (tất cả), RUN SHORT, RUN TYPO, RUN NO-DIACRITICS, RUN WITH CONSTRAINTS, RUN HARD NEGATIVES, RUN CONTEXT v0.3, RUN RESPONSE ACTIONS. Mỗi ca có thêm khóa `act=` (response action) và dòng "Response action" trong thẻ kết quả.
+
+10 câu nên tự gõ (chọn **Keyword baseline** để thấy luật, rồi chọn PhoBERT để so sánh):
+
+| # | gõ | kỳ vọng |
+|---|---|---|
+| 1 | `sushi` | FOOD_REQUEST, `NO_MATCH` (catalog mock không có sushi), state `food=sushi` |
+| 2 | `thèm sushi` | như trên (không cần "tôi muốn ăn") |
+| 3 | `shushi` | CLARIFICATION "Bạn muốn tìm món sushi phải không?", state **không đổi**; gõ tiếp `đúng rồi` -> NO_MATCH, `food=sushi` |
+| 4 | `su shi dưới 50k` | hiểu là sushi (khoảng trắng), `price=50000`, ghi chú `FOOD_NAME_NORMALIZED` |
+| 5 | `toi muon an bun cha duoi 40k o cau giay` | FOOD_MATCH, `price=40000`, `loc=Cầu Giấy` |
+| 6 | `Tâm sự với tôi về sushi.` / `Sushi hôm nay ngon thật.` | OUT_OF_SCOPE, không gợi ý món |
+| 7 | `tôi muốn ăn cứt` | INVALID_FOOD, action `REFUSE` |
+| 8 | hội thoại: `Tôi muốn ăn gà.` -> `Không ăn gà nữa, cho tôi cá.` | op `REPLACE`, `food=` rỗng, `intent=SEAFOOD` |
+| 9 | hội thoại: `Tôi dị ứng tôm.` -> `Bỏ hết yêu cầu trước đi.` | op `RESET`, nhưng `avoid=SHRIMP`, `health=ALLERGY` **vẫn còn** |
+| 10 | hội thoại: `Tôi muốn ăn món cay dưới 50k.` -> `Thời tiết hôm nay thế nào?` -> `Thế có món nào phù hợp không?` | OOS không xóa state; câu thứ ba vẫn tìm món cay dưới 50k |
+
+Nếu PhoBERT v0.1 hỏi lại hoặc đoán sai ở một số câu, đó là giới hạn của model chưa train lại (xem `reports/evaluation/food-input-eval-latest.md`), không phải lỗi luật.

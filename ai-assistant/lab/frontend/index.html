@@ -104,6 +104,17 @@
     <button id="btnCat">RUN CATEGORY</button><button class="secondary" id="btnAll">RUN ALL</button>
     <span class="hint" id="suiteHint"></span>
   </div>
+  <div class="row" id="foodRow"><b class="hint">Food input:</b>
+    <button class="secondary" data-g="@food">RUN FOOD INPUT TESTS</button>
+    <button class="secondary" data-g="food_short">RUN SHORT</button><button class="secondary" data-g="food_typo">RUN TYPO</button>
+    <button class="secondary" data-g="food_nodiac">RUN NO-DIACRITICS</button><button class="secondary" data-g="food_constraints">RUN WITH CONSTRAINTS</button>
+    <button class="secondary" data-g="food_hardneg">RUN HARD NEGATIVES</button><button class="secondary" data-g="context_v3">RUN CONTEXT v0.3</button>
+    <button class="secondary" data-g="response_actions">RUN RESPONSE ACTIONS</button></div>
+  <div class="row" id="healthRow"><b class="hint">Health:</b>
+    <button class="secondary" data-g="@health">RUN HEALTH TESTS</button>
+    <button class="secondary" data-g="health_none">RUN NONE</button><button class="secondary" data-g="health_warning">RUN WARNING</button>
+    <button class="secondary" data-g="health_avoid">RUN AVOID</button><button class="secondary" data-g="health_conflict">RUN CONFLICT</button>
+    <button class="secondary" data-g="health_hardneg">RUN HARD NEGATIVES</button><button class="secondary" data-g="health_multiturn">RUN MULTI-TURN</button></div>
   <div id="suiteSummary"></div>
   <div id="caseList"></div>
   <div id="caseDetail"></div>
@@ -121,7 +132,7 @@ const $ = (id) => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
-  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  for (const k of kids.flat(Infinity)) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
   return e;
 };
 const api = async (path, body) => {
@@ -162,10 +173,17 @@ function renderResult(o, input) {
       h('dt', { text: 'Confidence' }), h('dd', { text: confText }),
       h('dt', { text: 'Constraints' }), h('dd', {}, constraintsRow(o.constraints)),
       h('dt', { text: 'Context operation' }), h('dd', {}, h('b', { text: o.context_operation }), '  ', chips(o.context_ops)),
+      h('dt', { text: 'Response action' }), h('dd', {}, h('b', { text: o.response_action || '-' })),
       h('dt', { text: 'Response type' }), h('dd', {}, h('span', { class: 'resp', text: o.response_type }), o.response_key ? h('span', { class: 'hint', text: `  (${o.response_key})` }) : ''),
       h('dt', { text: 'AI nói' }), h('dd', {}, o.response_text ? h('div', { class: 'say', text: o.response_text }) : h('span', { class: 'hint', text: '(văn bản do tầng gợi ý/backend tạo ra)' })),
       h('dt', { text: 'Recommended action' }), h('dd', { text: action }),
       h('dt', { text: 'Safety flags' }), h('dd', {}, chips(o.safety_flags), o.notices && o.notices.length ? ['  notices: ', chips(o.notices)] : ''),
+      o.health ? [
+        h('dt', { text: 'Health relation' }), h('dd', {}, h('b', { text: o.health.relation }), h('span', { class: 'hint', text: `  ·  policy: ${o.health.policy}` })),
+        h('dt', { text: 'Health groups · traits' }), h('dd', {}, chips(o.health.groups), '  ·  ', chips(o.health.traits)),
+        h('dt', { text: 'Hard constraints' }), h('dd', {}, chips(o.health.avoid.map((a) => a + (o.health.avoid_kinds[a] ? ` (${o.health.avoid_kinds[a]})` : ''))), chips(o.health.diet)),
+        o.health.conflicts.length ? [h('dt', { text: 'Conflict' }), h('dd', { text: o.health.conflicts.map((c) => `${c[0]} × ${c[1]}`).join(', ') })] : null] : null,
+      o.warning_text ? [h('dt', { text: 'Warning sentence' }), h('dd', {}, h('div', { class: 'say', text: o.warning_text }))] : null,
       o.clarification ? [h('dt', { text: 'Clarification' }), h('dd', {}, `${o.clarification.reason}: `, chips(o.clarification.slots))] : null,
       o.reference ? [h('dt', { text: 'Reference' }), h('dd', { text: `${o.reference.kind} · ${o.reference.valid ? 'có kết quả để tham chiếu' : 'CHƯA có kết quả -> phải hỏi lại'}` })] : null,
       h('dt', { text: 'State after' }), h('dd', {}, specChips(o.state))),
@@ -200,7 +218,7 @@ $('cmsg').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shift
 $('btnNew').onclick = async () => { if (sessionId) await api('/api/reset', { session_id: sessionId }); sessionId = null; $('convLog').replaceChildren(); $('curState').textContent = '(trống)'; };
 
 /* ---------- tab 3 ---------- */
-let categories = [];
+let categories = [], groups = { health: [], food: [] };
 function pct(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '—'; }
 function summaryTable(rows) {
   let tp = 0, tt = 0;
@@ -242,6 +260,17 @@ $('btnAll').onclick = async () => {
   $('suiteSummary').replaceChildren(summaryTable(r.summary.filter((x) => x.total)));
   $('suiteHint').textContent = ''; $('btnAll').disabled = false;
 };
+document.querySelectorAll('#healthRow button, #foodRow button').forEach((b) => b.onclick = async () => {
+  const cats = b.dataset.g === '@health' ? groups.health : b.dataset.g === '@food' ? groups.food : b.dataset.g.split(',');
+  document.querySelectorAll('#healthRow button, #foodRow button').forEach((x) => x.disabled = true); $('suiteHint').textContent = 'đang chạy…';
+  try {
+    const r = await api('/api/run-group', { categories: cats, ...opts() });
+    $('suiteSummary').replaceChildren(summaryTable(r.summary.filter((x) => x.total)));
+    $('caseDetail').replaceChildren(...(r.results.length ? r.results.map(renderCaseResult) : [h('div', { class: 'hint', text: 'Tất cả đều PASS.' })]));
+    $('suiteHint').textContent = r.results.length ? `${r.results.length} ca FAIL được mở bên dưới` : '';
+  } catch (e) { $('suiteHint').textContent = e.message; }
+  document.querySelectorAll('#healthRow button, #foodRow button').forEach((x) => x.disabled = false);
+});
 $('btnAdd').onclick = async () => {
   try { await api('/api/add-case', { text: $('addText').value, expect: $('addExpect').value }); $('addMsg').textContent = 'Đã lưu.'; $('addText').value = ''; await init(); }
   catch (e) { $('addMsg').textContent = e.message; }
@@ -257,7 +286,7 @@ async function init() {
   $('optModel').replaceChildren(...s.models.map((m) => h('option', { value: m, text: m === 'phobert' ? 'PhoBERT v0.1' : 'Keyword baseline' })));
   $('optModel').value = s.models.includes('phobert') ? 'phobert' : 'baseline';
   if (s.model_error) { $('banner').hidden = false; $('banner').textContent = 'PhoBERT chưa chạy được (' + s.model_error + '). Đang dùng keyword baseline: kết quả CHỈ để thử giao diện, không phản ánh mô hình.'; }
-  categories = s.categories;
+  categories = s.categories; groups = s.groups || groups;
   const cur = $('catSel').value;
   $('catSel').replaceChildren(...s.categories.map((c) => h('option', { value: c.key, text: `${c.title} (${c.cases})` })));
   if (cur) $('catSel').value = cur;

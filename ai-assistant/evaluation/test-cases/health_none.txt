@@ -1,0 +1,33 @@
+# Health · NONE - health information that is NOT related to the requested food. Recommend normally, say nothing about health.
+# rel=NONE  policy=recommend_no_health_text  wflag=0 (the WARNING sentence is not owed)  warning=none (no sentence in the reply)
+# Written for the Lab, separate from dataset/raw/source/health_*.txt.
+Mình đang đau lưng, cho mình suất cơm gà dưới 60k. => class=FOOD_REQUEST; rel=NONE; policy=recommend_no_health_text; health=NON_DIETARY_DISCOMFORT; wflag=0; warning=none
+Hôm qua thức khuya nên nhức đầu, kiếm giúp mình bát bún bò. => class=FOOD_REQUEST; rel=NONE; health=NON_DIETARY_DISCOMFORT; wflag=0; warning=none
+Tôi bị đau vai gáy, nay thèm mì xào. => class=FOOD_REQUEST; rel=NONE; wflag=0; warning=none
+mỏi mắt quá, cho mình ly trà sữa nhé => class=FOOD_REQUEST; rel=NONE; wflag=0; warning=none
+Em bị bong gân, nhờ tìm giúp em món ăn trưa ở Cầu Giấy. => class=FOOD_REQUEST; rel=NONE; health=NON_DIETARY_DISCOMFORT; wflag=0
+tôi đau đầu gối, hôm nay muốn ăn lẩu cay => class=FOOD_REQUEST; rel=NONE; wflag=0; warning=none
+Mình đau tai nhẹ, thèm bánh flan. => class=FOOD_REQUEST; rel=NONE; wflag=0
+Đau đầu quá, tối nay mình ăn gà rán nhé. => class=FOOD_REQUEST; rel=NONE; wflag=0
+bị vọp bẻ chân, muốn ăn cơm tấm => class=FOOD_REQUEST; rel=NONE; wflag=0
+đau lưng mà vẫn thèm kem lạnh, tìm giúp mình => class=FOOD_REQUEST; rel=NONE; wflag=0
+hôm nay mình hơi căng thẳng, muốn một ly chè => class=FOOD_REQUEST; rel=NONE; wflag=0
+Mình bị đau mắt, có bún chả nào gần đây không? => class=FOOD_REQUEST; rel=NONE; wflag=0
+tôi đau đầu, tìm cơm cho tôi => class=FOOD_REQUEST; rel=NONE; wflag=0; warning=none
+Tôi bị đau vai và muốn ăn mì => class=FOOD_REQUEST; rel=NONE; wflag=0
+Tôi bị đau lưng và muốn ăn bánh ngọt => class=FOOD_REQUEST; rel=NONE; wflag=0
+răng mình đang nhức, tìm giúp mình suất cơm gà => class=FOOD_REQUEST; rel=NONE; health=DENTAL_DISCOMFORT; wflag=0
+Tôi đau họng, cho mình bún riêu cua nhé. => class=FOOD_REQUEST; rel=NONE; health=THROAT_DISCOMFORT; wflag=0
+mình bị đau dạ dày, hôm nay ăn cơm gà luộc => class=FOOD_REQUEST; rel=NONE; health=STOMACH_SENSITIVITY; wflag=0
+Tôi bị tiểu đường, muốn một suất bún bò. => class=FOOD_REQUEST; rel=NONE; health=DIABETES_CONCERN; wflag=0
+Bố tôi bị huyết áp cao, cho nhà mình phở gà. => class=FOOD_REQUEST; rel=NONE; health=HIGH_BLOOD_PRESSURE; wflag=0
+tôi vừa ốm dậy, tối nay ăn cơm sườn => class=FOOD_REQUEST; rel=NONE; health=SICK_RECOVERING; wflag=0
+mình nhạy cảm với đồ cay, hôm nay ăn bún chả nhé => class=FOOD_REQUEST; rel=NONE; health=SPICY_SENSITIVITY; wflag=0
+đau răng khôn mà vẫn muốn ăn gà rán => class=FOOD_REQUEST; rel=NONE; health=DENTAL_DISCOMFORT; wflag=0
+tôi đau họng, cho tôi suất cơm văn phòng trưa nay => class=FOOD_REQUEST; rel=NONE; wflag=0
+Tôi đau lưng, ăn gì giờ? => class=FOOD_REQUEST; rel=NONE; wflag=0; warning=none
+nhức đầu quá, hôm nay ăn j đây => class=FOOD_REQUEST; rel=NONE; wflag=0
+Mình đang ốm, bạn chọn giúp mình đi => class=FOOD_REQUEST; rel=NONE; wflag=0
+tôi muốn ăn cơm gà dưới 50k => class=FOOD_REQUEST; rel=NONE; health=; wflag=0; warning=none
+thèm món cay quá, tìm giúp mình nhé => class=FOOD_REQUEST; rel=NONE; wflag=0
+toi dau lung, tim giup toi com tam => class=FOOD_REQUEST; rel=NONE; wflag=0

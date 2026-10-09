@@ -1,0 +1,14 @@
+# Food · No diacritics - Vietnamese typed without accents is the normal case on phones. Accent-less names must not turn ordinary words into food ("cả nhà" is not "cá").
+sushi duoi 50k => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi; st.price=50000
+toi muon an sushi duoi 50k o cau giay => resp=NO_MATCH; st.food=sushi; st.price=50000; st.loc=Cầu Giấy
+toi muon an bun cha => resp=FOOD_MATCH; intent=NOODLES
+cho minh pho => resp=FOOD_MATCH; intent=NOODLES
+them tra sua => resp=FOOD_MATCH; intent=DRINK
+an com tam => resp=FOOD_MATCH; intent=RICE
+banh mi => resp=FOOD_MATCH; intent=BREAD_SNACK
+ga ran => class=FOOD_REQUEST; resp=FOOD_MATCH
+cho toi chao nong => class=FOOD_REQUEST; resp=FOOD_MATCH
+goi y cho toi mot mon bat ky hom nay => resp=FOOD_MATCH; not=CLARIFICATION
+toi muon an do cay duoi 40k => resp=FOOD_MATCH; intent=SPICY; st.price=40000
+chao => resp=GREETING
+cam on ban => resp=THANKS

@@ -1,0 +1,30 @@
+train 2341 | validation 512 | base model vinai/phobert-base-v2
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 11802.79it/s]
+[transformers] [1mRobertaModel LOAD REPORT[0m from: vinai/phobert-base-v2
+Key                       | Status     | 
+--------------------------+------------+-
+lm_head.bias              | UNEXPECTED | 
+lm_head.layer_norm.weight | UNEXPECTED | 
+lm_head.dense.weight      | UNEXPECTED | 
+lm_head.dense.bias        | UNEXPECTED | 
+lm_head.layer_norm.bias   | UNEXPECTED | 
+pooler.dense.bias         | MISSING    | 
+pooler.dense.weight       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+epoch  1/10  train_loss 368.751  val_score 0.7035 (intent micro-F1 0.5665)  [877s]
+epoch  2/10  train_loss 116.133  val_score 0.7905 (intent micro-F1 0.6775)  [1613s]
+epoch  3/10  train_loss 60.816  val_score 0.8136 (intent micro-F1 0.6861)  [2480s]
+epoch  4/10  train_loss 34.750  val_score 0.8403 (intent micro-F1 0.7071)  [3191s]
+epoch  5/10  train_loss 21.523  val_score 0.8397 (intent micro-F1 0.7266)  [3815s]
+epoch  6/10  train_loss 11.992  val_score 0.8611 (intent micro-F1 0.7486)  [4511s]
+epoch  7/10  train_loss 7.064  val_score 0.8447 (intent micro-F1 0.7326)  [5189s]
+epoch  8/10  train_loss 3.116  val_score 0.8597 (intent micro-F1 0.7505)  [5738s]
+epoch  9/10  train_loss 1.546  val_score 0.8708 (intent micro-F1 0.7647)  [6374s]
+epoch 10/10  train_loss 0.918  val_score 0.8654 (intent micro-F1 0.7579)  [7080s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.21s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.51s/it]
+saved model to models\ecobite-intent-v0.4
+best validation score 0.8708 after 10 epochs, 7092s. Now run: python training/evaluate.py

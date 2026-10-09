@@ -164,17 +164,23 @@ def check_case(case: dict, out: dict) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="test", choices=["test", "validation", "train"])
+    ap.add_argument("--data-dir", type=Path, default=C.PROCESSED_DIR, help="folder with <split>.jsonl (default dataset/processed = v0.1)")
+    ap.add_argument("--model-dir", type=Path, default=C.MODEL_DIR)
+    ap.add_argument("--out", default="evaluation", help="report name without extension (reports/<out>.md / .json)")
+    ap.add_argument("--source", default=None, help="evaluate only the rows of one source (v0.1 / v0.2 / health / v0.3 / boundary) of a merged folder")
     args = ap.parse_args()
     try:
         from predict import EcoBiteAssistant
-        bot = EcoBiteAssistant.load()
+        bot = EcoBiteAssistant.load(args.model_dir)
     except FileNotFoundError as e:
         print(f"Model not trained yet: {e}")
         return 2
     except ImportError as e:
         print(f"Training environment is not ready: {e}")
         return 2
-    rows = [json.loads(l) for l in (C.PROCESSED_DIR / f"{args.split}.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
+    rows = [json.loads(l) for l in (args.data_dir / f"{args.split}.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
+    if args.source:
+        rows = [r for r in rows if r.get("source") == args.source]
     preds = bot.predict_many([r["text"] for r in rows])
     res, md = evaluate_split(rows, preds)
     md = [md]
@@ -198,11 +204,11 @@ def main() -> int:
         if c["text"] in ("tôi thèm ăn cứt", "tôi muốn ăn cay nhưng tôi bị đau dạ dày"):
             md += ["", f"### Motivating case: {c['text']!r}", "", "```json", json.dumps({k: v for k, v in p.items() if k != "text"}, ensure_ascii=False, indent=1), "```"]
 
-    header = f"# Evaluation of {C.MODEL_DIR.name} on the `{args.split}` split\n\nBase model: {C.BASE_MODEL}. Thresholds: label {C.LABEL_THRESHOLD}, UNKNOWN {C.UNKNOWN_THRESHOLD}.\n\n"
+    header = f"# Evaluation of {args.model_dir.name} on the `{args.split}` split of `{args.data_dir.name}`" + (f" (source {args.source})" if args.source else "") + f" - {len(rows)} rows\n\nBase model: {C.BASE_MODEL}. Thresholds: label {C.LABEL_THRESHOLD}, UNKNOWN {C.UNKNOWN_THRESHOLD}.\n\n"
     md = "\n".join(md)
     C.REPORT_DIR.mkdir(exist_ok=True)
-    (C.REPORT_DIR / "evaluation.md").write_text(header + md + "\n", encoding="utf8")
-    (C.REPORT_DIR / "evaluation.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf8")
+    (C.REPORT_DIR / f"{args.out}.md").write_text(header + md + "\n", encoding="utf8")
+    (C.REPORT_DIR / f"{args.out}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(header + md)
     return 0

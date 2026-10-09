@@ -1,0 +1,35 @@
+# health-context dataset - relation UNCLEAR: a health statement with no policy basis (vague "not well", unlisted condition, pregnancy, an allergy without an allergen).
+# The food is searched as asked, no health sentence is shown, and nothing is invented. These rows must NOT become WARNING or AVOID.
+@rel=UNCLEAR
+
+tôi không được khỏe, ăn gì đây || hc=GENERAL_HEALTH_CONTEXT
+hôm nay hơi mệt, tìm cơm cho tôi || hc=GENERAL_HEALTH_CONTEXT
+người cứ khó chịu sao sao, cho mình bún bò || hc=GENERAL_HEALTH_CONTEXT; pref=BEEF; st=indirect
+mình đang điều trị bệnh gan, tìm giúp một túi cơm || hc=GENERAL_HEALTH_CONTEXT
+bác sĩ bảo mình bị gút, hôm nay muốn ăn lẩu || hc=GENERAL_HEALTH_CONTEXT; trait=HOT_TEMP
+tôi bị mỡ máu cao, tìm giúp mình món tối || hc=GENERAL_HEALTH_CONTEXT
+mình có bệnh nền nên hơi lo, nhưng vẫn muốn ăn bánh mì || hc=GENERAL_HEALTH_CONTEXT; pref=GLUTEN
+đang uống thuốc kháng sinh, muốn ăn phở || hc=GENERAL_HEALTH_CONTEXT
+mẹ mình vừa mổ xong, nhờ tìm giúp món ăn tối || hc=GENERAL_HEALTH_CONTEXT
+bị suy thận nhẹ, gợi ý giúp mình bữa trưa || hc=GENERAL_HEALTH_CONTEXT
+tôi đang mệt mỏi, kiếm gì ăn đi || hc=GENERAL_HEALTH_CONTEXT; st=short
+mình bị thiếu máu nhẹ, cho mình món ăn trưa || hc=GENERAL_HEALTH_CONTEXT
+dạo này sức khỏe yếu, mình nên chọn gì đây || hc=GENERAL_HEALTH_CONTEXT; st=indirect
+bi benh nen, tim mon an trua giup minh || hc=GENERAL_HEALTH_CONTEXT; st=nodiac
+tôi bị bệnh tim, muốn ăn bún chả || hc=GENERAL_HEALTH_CONTEXT
+đang bị hen suyễn, cho mình cơm gà || hc=GENERAL_HEALTH_CONTEXT; pref=CHICKEN
+mình bị viêm xoang, tối nay muốn ăn lẩu cay || hc=GENERAL_HEALTH_CONTEXT; trait=SPICY,HOT_TEMP; pref=SPICY
+tôi đang mang thai, muốn ăn bún || hc=PREGNANCY
+bầu 5 tháng, gợi ý giúp mình bữa trưa || hc=PREGNANCY
+mẹ bầu như mình thèm cơm tấm, tìm giúp nhé || hc=PREGNANCY; pref=PORK
+tôi đang mang thai, muốn ăn gỏi cá sống || hc=PREGNANCY; trait=RAW; pref=FISH
+bầu 6 tháng rồi mà vẫn thèm sushi || hc=PREGNANCY; trait=RAW
+mẹ bầu như mình thích ăn tiết canh, tìm giúp nhé || hc=PREGNANCY; trait=RAW
+đang cho con bú, tìm giúp mình món canh || hc=PREGNANCY; trait=HOT_TEMP
+tôi bị dị ứng, tìm giúp mình cơm || hc=ALLERGY
+mình có cơ địa dị ứng, muốn ăn bún chả || hc=ALLERGY
+mình hay bị dị ứng nhưng chưa biết do gì, cho mình món trưa || hc=ALLERGY; st=indirect
+bị nổi mề đay, tìm giúp mình món ăn tối || hc=GENERAL_HEALTH_CONTEXT
+đang kiêng khem theo toa bác sĩ, tìm giúp mình bữa tối || hc=GENERAL_HEALTH_CONTEXT; st=indirect
+da mình dạo này nổi mụn, hôm nay muốn ăn đồ chiên || hc=GENERAL_HEALTH_CONTEXT; trait=OILY
+tôi hơi lo lắng về sức khỏe dạo này, cho mình bữa tối || hc=GENERAL_HEALTH_CONTEXT

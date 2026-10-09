@@ -1,10 +1,11 @@
 """All tunable settings of the EcoBite AI Assistant training project in one place."""
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = ROOT / "dataset" / "processed"
-MODEL_DIR = ROOT / "models" / "ecobite-intent-v0"   # not committed (see models/README.md)
+MODEL_DIR = Path(os.environ["ECOBITE_MODEL_DIR"]) if os.environ.get("ECOBITE_MODEL_DIR") else ROOT / "models" / "ecobite-intent-v0"   # not committed (see models/README.md); ECOBITE_MODEL_DIR selects another version (e.g. models/ecobite-intent-v0.4)
 REPORT_DIR = ROOT / "reports"
 TEST_CASES_FILE = ROOT / "tests" / "test_cases.json"
 

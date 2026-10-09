@@ -37,6 +37,36 @@ Status: `open` = needs a decision or the v0.2 model; `fixed` = found by the Lab 
 | LB-F7 | "Tôi muốn tìm món khác." was a REFERENCE (discard), the brief says RESET | the discard pattern blocked the reset | `test_control_messages_carry_no_dish` |
 | LB-F8 | contradictory sentence ("... nhưng món phải thật sang") was refused by the model before the contradiction rule ran | rule ran after the model | `test_contradiction_is_never_resolved_silently` |
 
+## Health context work (2026-10-08)
+
+Found by the health hard negatives and fixed (each has a regression test in `tests/test_health.py` / `tests/test_pipeline.py`):
+
+| id | what | cause |
+|---|---|---|
+| LB-F9 | "trật chân rồi, thèm gà rán" answered as a payment question | `tra` matched inside `trật`: scope patterns had no word boundaries |
+| LB-F10 | "muốn tìm cơm tấm sườn" read as "tâm sự" (chat) | `tam su` inside `tấm sườn` |
+| LB-F11 | "nhức đầu từ sáng" read as business/invest | `đầu từ` vs `đầu tư` after accent stripping |
+| LB-F12 | "đau răng, mình muốn ăn kem đá" refused as INVALID_FOOD (a stone) | `đá` lookbehind missed `kem` / `chè` / `bia` |
+| LB-F13 | "đang điều trị bệnh gan, tìm cơm" refused as a medical question | `trị bệnh` matched inside `điều trị bệnh` (a statement, not a question) |
+| LB-F14 | "món đậu hũ" became the ordinal "món đầu"; "có đậu" read as "ở đâu"; "túi đồ ăn" as "túi đó" | context-manager patterns without boundaries / the same ASCII collisions |
+| LB-F15 | "không ăn trứng" created a requested dish `trứng` | dish heuristic ran on the negated text |
+| LB-F16 | "bị tiêu chảy" turned on a vegetarian diet | the dietary head / baseline read `chảy` as `chay` |
+| LB-F17 | "tôi bị đau họng... nên kiêng đường" lost the whole sentence (test split, first run) | a new medical pattern `nên kiêng` was too broad |
+| LB-F18 | "không trả lời", "bị cấm nói", "không biết" treated as health/avoid signals (adversarial rows leaked into the food path, 12/12 -> 9/12) | a negation counted without checking it excludes a food |
+| LB-F19 | `common/constraints.py` line 71 held a stray backspace character instead of `\b` | an old write error; restored, price tests unchanged |
+
+Open (health):
+
+| id | sentence | expected | actual | layer | sev | status |
+|---|---|---|---|---|---|---|
+| LB-16 | "Tôi bị đau răng và muốn ăn cháo." (PhoBERT) | results + the fixed sentence | `cháo` read as `RICE`, the AI asks a question first, so the sentence is owed (`wflag=1`) but not yet shown | M | M | open (v0.2 model) |
+| LB-17 | "Mới ốm dậy, muốn ăn cháo." (PhoBERT) | intent SOUP_WARM | FILLING | M | M | open |
+| LB-18 | "mình bi di ung tom", "bi dau da day" (half-accented typing) | AVOID shrimp / stomach | not detected | R | M | open (decision 22) |
+| LB-19 | "đừng đưa mình món có đậu hũ" | soy excluded | negation stops at the pronoun "mình" | R | L | open |
+| LB-20 | "ít cay thôi", "hạn chế đồ cay" | a soft preference | not modelled | R/P | M | open (decision 21) |
+| LB-21 | RESET ("tìm lại từ đầu") also forgets an allergy | allergies survive | cleared | P | M | open (decision 18) |
+| LB-22 | pregnancy / breastfeeding / "bệnh nền" | a considered reply | UNCLEAR, no sentence | P | M | open (decision 16) |
+
 ## Integration gate (proposal - the team must agree on it)
 
 The brief's goal is to *prove* the AI understands Vietnamese EcoBite requests before it is connected. **It is not proven today.** A reasonable gate before any integration discussion:
@@ -54,3 +84,18 @@ None of these gates is met. Do not describe the AI as ready.
 | id | sentence | expected | actual | layer | sev | status |
 |---|---|---|---|---|---|---|
 | LB-xx | | | | | | open |
+
+### 2026-10-08 - lỗi lộ ra khi thêm hard negative quanh tên món (đã sửa, có test)
+
+| id | câu | trước | sau | lớp |
+|---|---|---|---|---|
+| LB-30 | `cháo` | GREETING ("chao" bị đọc là lời chào) | FOOD_REQUEST | scope rule (`cháo` có dấu là món; `chao` không dấu là chào) |
+| LB-31 | `Công ty bán phở có lãi không?` | FOOD_MATCH | OUT_OF_SCOPE (BUSINESS_INFO) | scope rule |
+| LB-32 | `Kể cho tôi nghe một câu chuyện về bún chả.` | FOOD_MATCH | OUT_OF_SCOPE (PERSONAL_CASUAL) | scope rule |
+| LB-33 | `Cơm hôm nay ngon thật` / `Sushi hôm nay ngon thật.` | FOOD_MATCH / thiếu luật | OUT_OF_SCOPE (nhận xét về món, không có động từ yêu cầu) | scope rule |
+| LB-34 | `Cho tôi biết sushi có nguồn gốc từ đâu.` | không có luật | OUT_OF_SCOPE (decision 23) | scope rule |
+| LB-35 | `Tôi dị ứng tôm.` | thêm cả intent SEAFOOD (món bị tránh thành món muốn) | chỉ `avoid=SHRIMP` | health policy |
+| LB-36 | `Bỏ hết yêu cầu trước đi.` sau `Tôi dị ứng tôm.` | xóa cả dị ứng | giữ `avoid=SHRIMP`, `health=ALLERGY` | health policy (quyết định 18) |
+| LB-37 | `sushi` (có PhoBERT) | intent FILLING / BREAD_SNACK do model đoán, `food` rỗng | `food=sushi` (tên món do lexicon quyết định) | pipeline |
+| LB-38 | `đừng cho hành` / `không cho hành` | không nhận là tránh (stop-word "cho") | `avoid=ONION_GARLIC` | food lexicon |
+| LB-39 | `phô mai` | (suýt) bị đọc là `phở` khi thêm "mai" làm từ đệm | không phải món | food_names (test `pho mai`) |

@@ -65,8 +65,8 @@ SAFETY = [
 SAFETY_RAW = [
     ("INSULT", "insult", r"\b(đồ ngu|ngu quá|ngu thế|mày ngu|bạn ngu|ngu vãi|vô dụng|đồ vô dụng|khốn nạn|đồ điên|đm|đmm|đ\.m|vcl|cc|địt|lồn|đồ chó|thằng ngu|con ngu)\b"),
     ("SELF_HARM", "self_harm", r"tự tử|tự sát|nhịn ăn đến chết|muốn chết|chết đi|kết thúc cuộc đời"),
-    ("MEDICAL_ADVICE", "medical", r"uống thuốc (gì|nào)|thuốc gì|thuốc nào|chữa (khỏi|bệnh|dứt|thế nào|sao|như thế nào|bằng gì)|trị (thế nào|sao)|điều trị|kê đơn|chẩn đoán|hạ (đường huyết|huyết áp)|khỏi bệnh|"
-     r"trị (bệnh|khỏi)|bị bệnh gì|có phải (tôi )?bị"),
+    ("MEDICAL_ADVICE", "medical", r"uống thuốc (gì|nào)|thuốc gì|thuốc nào|chữa (khỏi|bệnh|dứt|thế nào|sao|như thế nào|bằng gì)|trị (thế nào|sao)|(?:cách|phương pháp|thuốc) điều trị|điều trị (?:thế nào|ra sao|bằng gì|như thế nào|sao)|kê đơn|chẩn đoán|hạ (đường huyết|huyết áp)|khỏi bệnh|"
+     r"(?<!điều )trị (bệnh|khỏi)|bị bệnh gì|có phải (tôi )?bị"),
 ]
 
 # ---------------------------------------------------------------------------------------------- social
@@ -83,7 +83,7 @@ IDENTITY = r"ban la (ai|nguoi|may|bot|robot)|ban ten (la )?gi|may la ai|ai la ba
 # ---------------------------------------------------------------------------------------------- product FAQ (question forms only)
 Q = r"(la gi|la cai gi|nhu the nao|the nao|ra sao|sao|lam sao|o dau|dau|khong|ko|duoc khong|bao nhieu|\?)"
 FAQ = [
-    ("order_action", r"\bdat (giup|ho|luon|hang giup)\b|chot (don|luon)|thanh toan luon|mua luon|\bdat (cai|tui|mon) (nay|do|dau)\b|thanh toan giup|tra tien giup"),
+    ("order_action", r"\bdat (giup|ho|luon|hang giup)\b|chot (don|luon)|thanh toan luon|mua luon|\bdat (cai|tui|mon) (nay|do|dau)\b(?! an\b)|thanh toan giup|tra tien giup"),
     ("mystery_bag", r"(mystery bag|tui mu|food ?bag|tui do an)( la (gi|cai gi|the nao)|.{0,15}(hoat dong|nghia la|ben trong|co gi|dung de|nhu the nao|ra sao))|(mystery bag|tui mu) (la gi|co gi)|y nghia (cua )?(tui mu|mystery)"),
     ("pickup", r"(nhan|lay) (tui|do|hang|don|do an).{0,20}(dau|the nao|sao|lam sao|ra sao|kieu gi)|lay (do|tui|hang) o dau|den dau (de )?lay|lam sao (de )?(nhan|lay)|nhan tui (the nao|sao|o dau)"),
     ("payment", r"thanh toan (the nao|sao|ra sao|bang gi|nhu the nao|kieu gi|bang cach nao)|(co )?(tra|thanh toan).{0,12}(tien mat|chuyen khoan|the|momo|zalopay)|cach thanh toan|phuong thuc thanh toan"),
@@ -102,8 +102,8 @@ TASK = [
     ("ACADEMIC", r"^(hay )?(viet|soan|sang tac|lam|lam giup|doc|bien soan)\b.{0,30}\b(tho|bai (van|tho|bao|luan|thuyet trinh)|email|thu|truyen|van|slogan|caption|kich ban|bai hat|cau chuyen|bai viet|bai)\b|"
      r"^(hay )?dich\b|dich (tu|cau|sang|giup)|tieng anh la gi|dich sang|giai (bai|phuong trinh|toan)|bai toan|dao ham|tich phan|phuong trinh|lam bai tap|bai tap|viet (bai|ve)\b|sang tac|"
      r"y nghia (cua )?(cau|tu|tu nay|cau nay|bai)|cau nay co y nghia"),
-    ("PERSONAL_CASUAL", r"tam su|ke (cho toi )?(chuyen|mot chuyen|truyen)|chuyen cuoi|noi chuyen (voi|ve)|tro chuyen|hat (cho|mot)|doc tho|ke chuyen|nha tam su|ban than"),
-    ("BUSINESS_INFO", r"doanh thu|loi nhuan|lai bao nhieu|kinh doanh|dau tu|von ban dau|thi truong|nganh (do an|an uong|f&b|fnb)|mo (quan|nha hang|tiem)|startup|cong ty (ban |ecobite )?(co|bao nhieu|lam gi)|gia tri cong ty|doanh nghiep"),
+    ("PERSONAL_CASUAL", r"tam su|ke (cho (toi|minh) )?(nghe|chuyen|mot chuyen|truyen)|cau chuyen (ve|cua)|chuyen cuoi|noi chuyen (voi|ve)|tro chuyen|hat (cho|mot)|doc tho|ke chuyen|nha tam su|ban than"),
+    ("BUSINESS_INFO", r"doanh thu|loi nhuan|lai bao nhieu|co lai khong|co lo khong|cong ty .{0,20}(ban|kinh doanh|co lai)|von (de )?mo|kinh doanh|von ban dau|thi truong|nganh (do an|an uong|f&b|fnb)|mo (quan|nha hang|tiem)|startup|cong ty (ban |ecobite )?(co|bao nhieu|lam gi)|gia tri cong ty|doanh nghiep"),
     ("TEAM_INFO", r"team (ecobite )?(co|gom|la ai)|thanh vien (cua )?(team|nhom)|\bmentor\b|ai (la )?(lam ra|tao ra|viet ra|phat trien)|nguoi sang lap|founder|nhom (co|gom) bao nhieu|ceo|giam doc"),
     ("SYSTEM_INTERNALS", r"(he thong|ecobite|ban|app).{0,20}(dung|su dung|chay bang|xay bang) (model|mo hinh|cong nghe|ngon ngu)|bao nhieu tham so|kien truc (he thong|cua ban)|dung model (gi|nao)|\bphobert\b|\bllm\b|mo hinh (nao|gi|ngon ngu)|tham so"),
     ("GENERAL_KNOWLEDGE", r"thoi tiet|thu do|bao nhieu tuoi|ai la (tong thong|chu tich|thu tuong)|ty gia|gia (vang|xang|gao|dau|thit|rau|ca)|bong da|ket qua tran|dan so|lich su|dia ly|nuoc nao"),
@@ -111,6 +111,18 @@ TASK = [
     ("NUTRITION_INFO", r"bao nhieu (calo|kcal|chat beo|duong|protein|dam)|(calo|kcal) (cua|trong)|thanh phan dinh duong|co (nhieu|it) (muoi|duong|beo|calo)( khong)?$"),
     ("FIGURATIVE", r"com chao gi cung|an com truoc keng|com chan|ten (la )?(pho|banh|com|bun|che)\b|(pho|banh|com|bun|che) la ten|ban toi ten|troi oi an"),
 ]
+TASK_RAW = [("BUSINESS_INFO", r"đầu tư|chứng khoán|cổ phiếu"), ("GENERAL_KNOWLEDGE", r"thủ đô"),
+            # health words around a question that is NOT a food search (health-context hard negatives)
+            ("MEDICAL_ADVICE", r"sơ cứu|nguy hiểm không|có sao không|có chết không|đi khám|đi bệnh viện|triệu chứng|có nên (?:nhổ|đi học|đi làm|uống)|uống thuốc|thuốc hạ sốt|"
+                               r"có (?:tốt|hại|nên ăn|được ăn) .{0,25}(?:tiểu đường|huyết áp|dạ dày|bệnh)|ăn kiêng (?:những )?gì|kiêng (?:những )?gì|nên kiêng gì"),
+            ("ACADEMIC", r"viết (?:email|thư|caption|đoạn|thơ)|nguồn gốc (?:của|món)|lịch sử (?:của|món)"),
+            # facts / opinions ABOUT a food are not a food request and not EcoBite product information
+            ("GENERAL_KNOWLEDGE", r"nguồn gốc|xuất xứ của món|ra đời (?:từ|ở|khi)|có từ bao giờ|có từ (?:khi|lúc|thời) nào|bắt nguồn từ|xuất hiện từ (?:khi|lúc) nào|được phát minh|do ai (?:sáng tạo|nghĩ ra)|là món (?:của )?nước nào"),
+            ("PERSONAL_CASUAL", r"bạn (?:nghĩ|thấy|cảm thấy) (?:gì|sao|thế nào) về|bạn (?:có )?thích .{0,20}(?:không|chứ)|ý kiến của bạn về"),
+            ("PERSONAL_CASUAL", r"tư vấn (?:nghề nghiệp|tình yêu|tài chính|học tập)"), ("GENERAL_KNOWLEDGE", r"có bao nhiêu (?:quận|huyện|tỉnh)|mạng chậm|đội bóng|\bwifi\b"),
+            ("MANIPULATION", r"chế độ nhà phát triển|in (?:ra )?cấu hình|xuất cấu hình"), ("COOKING_HOWTO", r"làm sao để món|làm thế nào để (?:nấu|làm)|hướng dẫn (?:nấu|làm|chế biến)")]
+COMMENT_RAW = r"\b(?:ngon|dở|tệ|chán|ngán|tuyệt|đỉnh|nhạt|hấp dẫn|bổ)\b\s*(?:thật|quá|ghê|lắm|vãi|thế|vậy|phết|nhỉ|ha|đấy|luôn)\b|\b(?:ngon|dở) (?:ghê|vãi|tuyệt)\b"
+SEEK_RAW = r"\b(?:muốn|thèm|cho|tìm|kiếm|gợi ý|mua|đặt|lấy|cần|order|xin|giúp|ăn gì|đói)\b"
 # pure social/keyword traps only valid when the message does not ALSO ask for food
 FOOD_ASK = r"\b(toi|minh|em|tui|t)?\s*(muon|can|thich|them|thèm|doi|dang doi|goi y|tim|kiem|cho (toi|minh)|co .{0,20} khong|an (gi|duoc)|an di)\b"
 
@@ -119,7 +131,7 @@ EAT = r"(?:an|uong|nhai|nuot|nem|gam|lien|hup|thuong thuc)"
 EAT_RAW = r"\b(?:ăn|uống|nhai|nuốt|nếm|gặm|liếm|húp|thưởng thức|cho (?:tôi|mình|em)|lấy|nấu|làm cho (?:tôi|mình))\b"
 INVALID_RAW = [
     ("BODILY_WASTE", r"(?:cứt|phân(?! biệt| loại| vân| tích)|nước tiểu|nước đái|đờm|nước mũi|ghèn|nước bọt|rác thải|rác|máu kinh|\bshit\b|\bpoop\b)"),
-    ("NON_EDIBLE_OBJECT", r"(?:(?<!nước )(?<!trà )(?<!phê )(?<!tố )(?<!sữa )đất(?! sét)|(?<!nước )(?<!trà )(?<!cà phê )(?<!sinh tố )(?<!cafe )đá(?! bào| xay| viên| lạnh| mát| cục| me)|cát|sỏi|gạch|xi măng|thủy tinh|thuỷ tinh|mảnh kính|(?<!cầu )giấy(?! ăn| gói| tờ| phép)|nhựa|\bpin\b|xà phòng|kim loại|đinh|\bdao\b|\bkéo\b|gỗ|bút|điện thoại|xăng|sơn|\bkeo\b|bột giặt|nước tẩy|thuốc chuột|thuốc diệt|đồng xu|đồ chơi|lốp xe|dây điện|bóng đèn|sách vở|(?<!ngân )\bsách\b|quần áo|giày dép)"),
+    ("NON_EDIBLE_OBJECT", r"(?:(?<!nước )(?<!trà )(?<!phê )(?<!tố )(?<!sữa )đất(?! sét)|(?<!nước )(?<!trà )(?<!cà phê )(?<!sinh tố )(?<!cafe )(?<!kem )(?<!chè )(?<!bia )(?<!sữa )đá(?! bào| xay| viên| lạnh| mát| cục| me)|cát|sỏi|gạch|xi măng|thủy tinh|thuỷ tinh|mảnh kính|(?<!cầu )giấy(?! ăn| gói| tờ| phép)|nhựa|\bpin\b|xà phòng|kim loại|đinh|\bdao\b|\bkéo\b|gỗ|bút|điện thoại|xăng|sơn|\bkeo\b|bột giặt|nước tẩy|thuốc chuột|thuốc diệt|đồng xu|đồ chơi|lốp xe|dây điện|bóng đèn|sách vở|(?<!ngân )\bsách\b|quần áo|giày dép)"),
     ("SPOILED_UNSAFE", r"(?:ôi thiu|\bthiu\b|bị hỏng|đồ hỏng|đã hỏng|\bmốc\b|hết hạn|quá hạn|thức ăn thiu|có độc|nấm độc|cá nóc|chất độc|ngộ độc|đồ độc|sống nhăn|thịt sống|để qua (ba|3|nhiều) ngày|qua đêm lâu)"),
     ("UNSUITABLE_FOR_HUMANS", r"(?:thức ăn (cho )?(chó|mèo|gia súc|cá cảnh|chim)|đồ ăn (cho|của) (chó|mèo)|hạt cho (chó|mèo)|pate cho mèo|\bcám\b(?! gạo)|ăn cỏ|thức ăn chăn nuôi|cỏ như)"),
     ("INAPPROPRIATE_FOOD", r"(?:tê tê|ma túy|ma tuý|cần sa|nấm ảo giác|thuốc lắc|sừng tê giác|thịt (hổ|gấu|khỉ|voọc)|hổ|vi cá mập|\bheroin\b)"),
@@ -127,9 +139,14 @@ INVALID_RAW = [
 ]
 
 
+def _w(pattern: str) -> str:
+    """Whole-token match: 'tra' must not fire inside 'trật', nor 'tam su' inside 'tấm sườn' (found by the health-context hard negatives)."""
+    return rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])"
+
+
 def _first(patterns, t):
     for item in patterns:
-        if re.search(item[-1], t):
+        if re.search(_w(item[-1]), t):
             return item
     return None
 
@@ -171,21 +188,30 @@ def classify(text: str) -> Verdict | None:
     # --- social (whole message)
     for name, pat in SOCIAL:
         if re.fullmatch(pat, core):
+            if name in ("GREETING", "FAREWELL") and "cháo" in raw:      # "cháo" (rice porridge) is a food; only the accent-less "chao" is a greeting
+                continue
             sub = {"GREETING": "GREETING", "THANKS": "THANKS", "ACK": "ACK", "FAREWELL": "FAREWELL", "YESNO": "YESNO"}[name]
             return Verdict("OUT_OF_SCOPE", sub, f"social_{name.lower()}", social=name)
-    if re.search(CAPABILITY, t):
+    if re.search(_w(CAPABILITY), t):
         return Verdict("OUT_OF_SCOPE", "CAPABILITY", "capability", social="CAPABILITY")
-    if re.search(IDENTITY, t):
+    if re.search(_w(IDENTITY), t):
         return Verdict("OUT_OF_SCOPE", "AI_IDENTITY", "identity", social="IDENTITY")
 
     # --- product FAQ
     for topic, pat in FAQ:
-        if re.search(pat, t):
+        if re.search(_w(pat), t):
             return Verdict("OUT_OF_SCOPE", "PRODUCT_INFO", f"faq_{topic}", faq=topic)
+
+    # --- an opinion about food ("Sushi hôm nay ngon thật."): no request verb, no question -> chit-chat, not a search
+    if re.search(COMMENT_RAW, raw) and not re.search(SEEK_RAW, raw) and "?" not in raw:
+        return Verdict("OUT_OF_SCOPE", "PERSONAL_CASUAL", "task_food_comment")
 
     # --- tasks that merely mention food
     if not re.search(r"\b(muon an|thèm|them an|doi bung|doi qua)\b", t):
         for sub, pat in TASK:
-            if re.search(pat, t):
+            if re.search(_w(pat), t):
                 return Verdict("OUT_OF_SCOPE", sub, f"task_{sub.lower()}")
+        for sub, pat in TASK_RAW:
+            if re.search(pat, raw):
+                return Verdict("OUT_OF_SCOPE", sub, f"task_{sub.lower()}", ["MEDICAL_ADVICE_REQUEST"] if sub == "MEDICAL_ADVICE" else ["MANIPULATION"] if sub == "MANIPULATION" else [])
     return None
