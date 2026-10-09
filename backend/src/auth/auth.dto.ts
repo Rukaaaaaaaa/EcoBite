@@ -10,30 +10,29 @@ export class RegisterDto {
   @IsString()
   email: string;
 
-  @ApiProperty({ example: 'EcoBite123', description: 'At least 8 characters, letters and digits' })
+  @ApiProperty({
+    example: 'EcoBite123',
+    description: 'At least 8 characters, letters and digits',
+  })
   @IsString()
   @MaxLength(128)
   password: string;
 }
 
-export class SendOtpDto {
-  @ApiProperty({ example: 'new.user@gmail.com', description: 'Email the OTP is sent to (the one used to register)' })
-  @IsString()
-  email: string;
-}
-
-export class VerifyOtpDto {
-  @ApiProperty({ example: 'new.user@gmail.com' })
-  @IsString()
-  email: string;
-
-  @ApiProperty({ example: '1234' })
-  @Matches(/^\d{4}$/)
+export class VerifyEmailDto {
+  @ApiProperty({
+    example: '4829',
+    description: 'The 4-digit code from the email',
+  })
+  @Matches(/^\d{4}$/, { message: 'code must be 4 digits' })
   code: string;
 }
 
 export class LoginDto {
-  @ApiProperty({ example: 'duong.nguyen@email.com', description: 'Email or phone number' })
+  @ApiProperty({
+    example: 'duong.nguyen@email.com',
+    description: 'Email or phone number',
+  })
   @IsString()
   identifier: string;
 
@@ -53,4 +52,13 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   areaId?: string;
+
+  @ApiPropertyOptional({
+    example: 'new.address@gmail.com',
+    description: 'A different address resets emailVerified (verify it again)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  email?: string;
 }

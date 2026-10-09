@@ -1,5 +1,12 @@
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { defineConfig } from 'vitest/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
+
+/** In-memory MongoDB data files go here (the project's drive), not the system temp folder. */
+const tmpDir = resolve(import.meta.dirname, '.tmp');
+mkdirSync(tmpDir, { recursive: true });
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
@@ -17,6 +24,9 @@ export default defineConfig({
       SMTP_USER: '',
       // Payments stay pending until a test resolves them through the dev route.
       PAYMENT_SIMULATOR_RESOLVE_AFTER_MS: '0',
+      TMP: tmpDir,
+      TEMP: tmpDir,
+      TMPDIR: tmpDir,
     },
   },
 });
