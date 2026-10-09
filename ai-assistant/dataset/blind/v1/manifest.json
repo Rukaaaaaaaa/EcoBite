@@ -1,0 +1,31 @@
+{
+ "name": "ecobite-blind-v1",
+ "created": "2026-10-08",
+ "singles": 150,
+ "conversations": 20,
+ "conversation_turns": 55,
+ "ambiguous_singles": 12,
+ "single_categories": {
+  "A": 15,
+  "B": 9,
+  "C": 8,
+  "D": 5,
+  "E": 7,
+  "F": 11,
+  "G": 14,
+  "H": 9,
+  "I": 10,
+  "J": 6,
+  "K": 7,
+  "L": 7,
+  "M": 8,
+  "N": 10,
+  "O": 4,
+  "P": 6,
+  "Q": 7,
+  "S": 7
+ },
+ "policy_source": "locked policy list of 2026-10-08",
+ "pipeline_run_on_this_set_before_freeze": false,
+ "author_note": "same author as rules and training data; independence is procedural (see build_blind_v1.py header)"
+}

@@ -68,7 +68,7 @@ def extract_max_price(text: str) -> int | None:
         prev_words = t[: m.start()].split()[-3:]
         prev_txt = " ".join(prev_words)
         if not unit:  # "50-70k": a unit-less first number inherits the unit of the second one
-            tail = re.match(r"\s?(?:-|den|toi)\s?\d+(?:[.,]\d+)?\s?(k|nghin|ngan|canh|tr|trieu)", t[m.end():])
+            tail = re.match(r"\s?(?:-|den|toi)\s?\d+(?:[.,]\d+)?\s?(k|nghin|ngan|canh|tr|trieu)\b", t[m.end():])
             unit = tail.group(1) if tail else None
         val = _to_value(m, t, unit, any(c in prev_txt for c in _MAX_CUES))
         if val is None or not (MIN_PRICE <= val <= MAX_PRICE):

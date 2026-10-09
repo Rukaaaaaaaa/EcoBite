@@ -1,0 +1,109 @@
+# health-context dataset - relation WARNING: the health group is related to a characteristic of the requested food (common/health.py RELEVANCE).
+# The food is still searched as asked; the fixed sentence is appended afterwards. Nothing is forbidden.
+@rel=WARNING
+
+# ---- dental discomfort (hard / crunchy, sweet, cold, hot, soft) --------------------------------------------------------
+tôi bị đau răng và muốn ăn cháo || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT
+tôi đau răng, tìm cháo cho tôi || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT; hn=pair; group=pr-dental-rice
+đau răng, mình muốn ăn kem lạnh || hc=DENTAL_DISCOMFORT; trait=SWEET,COLD; pref=SWEET; hn=pair; group=pr-dental-spicy
+răng đang đau mà cứ thèm kẹo cứng || hc=DENTAL_DISCOMFORT; trait=HARD_CRUNCHY,SWEET; pref=SWEET; st=colloquial
+tôi đau răng nhưng vẫn muốn gặm một túi snack giòn || hc=DENTAL_DISCOMFORT; trait=HARD_CRUNCHY
+rang dang nhuc, cho minh ly tra sua da || hc=DENTAL_DISCOMFORT; trait=SWEET,COLD; pref=SWEET; st=nodiac
+mình mới trám răng, muốn ăn bánh quy giòn || hc=DENTAL_DISCOMFORT; trait=HARD_CRUNCHY
+đang niềng răng nên tay chân lóng ngóng, nhưng mình thèm bánh tráng nướng giòn || hc=DENTAL_DISCOMFORT; trait=HARD_CRUNCHY; st=long
+răng ê buốt, cho mình ly chè đá || hc=DENTAL_DISCOMFORT; trait=SWEET,COLD; pref=SWEET
+tôi bị sâu răng, mà lại muốn ăn bánh kem || hc=DENTAL_DISCOMFORT; trait=SWEET; pref=SWEET
+bị đau nướu, tìm cho mình món súp mềm || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT
+răng nhạy cảm lắm, có món nào nóng hổi để ăn không || hc=DENTAL_DISCOMFORT; trait=HOT_TEMP
+Em đau răng, anh gợi ý giúp em món mềm mềm dễ nhai nhé || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT; st=colloquial
+vừa nhổ răng xong, tìm giúp mình cháo lòng || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT
+đau răng quá, ăn gì mềm mềm đi || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT; st=short
+hôm nay răng hơi đau, muốn uống sinh tố lạnh || hc=DENTAL_DISCOMFORT; trait=COLD
+đau răng và vẫn thèm đồ ngọt, cho mình chè khúc bạch || hc=DENTAL_DISCOMFORT; trait=SWEET,COLD; pref=SWEET
+răng yếu nên mình chỉ ăn được đồ mềm, tìm giúp một túi cơm nhão || hc=DENTAL_DISCOMFORT; trait=SOFT_LIGHT
+răng đang lung lay mà mình muốn ăn hạt dẻ rang || hc=DENTAL_DISCOMFORT; trait=HARD_CRUNCHY; pref=TREE_NUT
+đau răng khôn, muốn uống cà phê đá || hc=DENTAL_DISCOMFORT; trait=COLD
+
+# ---- throat discomfort (spicy, cold, hot, hard / crunchy, soft) --------------------------------------------------------
+tôi đau họng và muốn ăn món mềm || hc=THROAT_DISCOMFORT; trait=SOFT_LIGHT
+đau họng, cho tôi cháo nóng || hc=THROAT_DISCOMFORT; trait=SOFT_LIGHT,HOT_TEMP; hn=pair; group=pr-throat-rice
+họng đang rát mà vẫn muốn ăn lẩu cay || hc=THROAT_DISCOMFORT; trait=SPICY,HOT_TEMP; pref=SPICY
+viêm họng nhưng mình thèm trà đá || hc=THROAT_DISCOMFORT; trait=COLD
+mình khản tiếng rồi, cho mình ly sinh tố lạnh || hc=THROAT_DISCOMFORT; trait=COLD
+hong dang dau, tim giup minh bun bo cay || hc=THROAT_DISCOMFORT; trait=SPICY; pref=BEEF; st=nodiac
+họng đau nhưng tối nay mình muốn ăn bánh tráng trộn cay || hc=THROAT_DISCOMFORT; trait=SPICY
+đau họng, ăn súp nóng được không, tìm giúp mình || hc=THROAT_DISCOMFORT; trait=SOFT_LIGHT,HOT_TEMP
+viêm amidan nên nuốt khó, cho mình món lỏng lỏng || hc=THROAT_DISCOMFORT; trait=SOFT_LIGHT
+rát cổ họng nhưng lại thèm kem || hc=THROAT_DISCOMFORT; trait=SWEET,COLD; pref=SWEET
+cổ họng ngứa ngáy, gợi ý giúp mình canh nóng || hc=THROAT_DISCOMFORT; trait=HOT_TEMP
+tôi bị ho khan, muốn ăn đồ ăn vặt giòn giòn || hc=THROAT_DISCOMFORT; trait=HARD_CRUNCHY
+họng sưng lên rồi mà vẫn thèm đồ cay cay || hc=THROAT_DISCOMFORT; trait=SPICY; pref=SPICY
+mất giọng cả ngày, muốn uống thứ gì nóng nóng || hc=THROAT_DISCOMFORT; trait=HOT_TEMP
+đang đau họng, cho mình ly nước đá chanh || hc=THROAT_DISCOMFORT; trait=COLD,SOUR
+đau họng nhẹ, thèm khoai tây chiên giòn || hc=THROAT_DISCOMFORT; trait=HARD_CRUNCHY,OILY
+đau họng nên nuốt đau, tìm cho mình cháo yến mạch mềm || hc=THROAT_DISCOMFORT; trait=SOFT_LIGHT
+
+# ---- digestive sensitivity (STOMACH_SENSITIVITY) ------------------------------------------------------------------------
+tôi có vấn đề về dạ dày nhưng đang thèm đồ cay || hc=STOMACH_SENSITIVITY; trait=SPICY; pref=SPICY
+Tôi bị đau dạ dày và thích ăn cay || hc=STOMACH_SENSITIVITY; trait=SPICY; pref=SPICY
+đau dạ dày nhưng thèm lẩu cay || hc=STOMACH_SENSITIVITY; trait=SPICY,HOT_TEMP; pref=SPICY; hn=pair; group=pr-stomach-rice
+bụng tôi không ổn, cho tôi cháo trắng || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT
+dạ dày hay trào ngược mà mình lại muốn ăn đồ chiên || hc=STOMACH_SENSITIVITY; trait=OILY
+bi dau da day, thèm đồ chua || hc=STOMACH_SENSITIVITY; trait=SOUR; st=nodiac
+bụng đang đau, muốn uống gì lạnh lạnh || hc=STOMACH_SENSITIVITY; trait=COLD
+mình bị đầy bụng, thèm một ly trà chanh đá || hc=STOMACH_SENSITIVITY; trait=SOUR,COLD; hn=pair; group=pr-stomach-tea
+bị tiêu chảy từ sáng, tìm giúp mình món nhẹ bụng || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT
+tiêu hóa kém lắm, nhưng hôm nay cứ thèm gà rán || hc=STOMACH_SENSITIVITY; trait=OILY; pref=CHICKEN
+ăn đồ dầu mỡ là mình đau bụng, mà bữa nay lại muốn ăn bò xào nhiều dầu || hc=STOMACH_SENSITIVITY; trait=OILY; pref=BEEF; st=long
+hay đau bao tử, hôm nay muốn ăn mì cay cấp độ 3 || hc=STOMACH_SENSITIVITY; trait=SPICY
+viêm loét dạ dày nhưng em thèm bún riêu chua chua || hc=STOMACH_SENSITIVITY; trait=SOUR; pref=SHELLFISH
+dạ dày yếu nên mình muốn ăn gì dễ tiêu thôi || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT; st=indirect
+bụng khó chịu quá, cho mình bát súp loãng || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT
+mình hay bị đau bụng khi ăn đồ sống nhưng đang thèm gỏi cá || hc=STOMACH_SENSITIVITY; trait=RAW; pref=FISH
+dạ dày không tốt, hôm nay lại muốn ăn kim chi cay chua || hc=STOMACH_SENSITIVITY; trait=SPICY,SOUR
+đau bụng, thèm đá bào || hc=STOMACH_SENSITIVITY; trait=COLD; st=short
+dạ dày đang biểu tình mà mình vẫn đòi ăn cay, tìm giúp nhé || hc=STOMACH_SENSITIVITY; trait=SPICY; pref=SPICY; st=colloquial
+bụng hơi lạ, muốn ăn đồ ăn nhẹ || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT; st=indirect
+trào ngược nặng, mình muốn ăn món chua cay || hc=STOMACH_SENSITIVITY; trait=SPICY,SOUR
+đầy hơi từ trưa, muốn uống nước ngọt lạnh || hc=STOMACH_SENSITIVITY; trait=SWEET,COLD; pref=SWEET
+dạ dày yếu mà tối nay lại thèm đồ nướng nhiều mỡ || hc=STOMACH_SENSITIVITY; trait=OILY
+ruột kích thích, hôm nay vẫn muốn ăn mì cay || hc=STOMACH_SENSITIVITY; trait=SPICY
+đau dạ dày, cho mình món thanh đạm || hc=STOMACH_SENSITIVITY; trait=SOFT_LIGHT
+mình đau dạ dày, thèm kim chi || hc=STOMACH_SENSITIVITY; trait=SPICY,SOUR
+
+# ---- sensitivity to spicy food -------------------------------------------------------------------------------------------
+nhạy cảm với đồ cay, hôm nay mình muốn ăn bún bò cay || hc=SPICY_SENSITIVITY; trait=SPICY; pref=BEEF; hn=pair; group=pr-spsens-rice
+mình ăn cay là khó chịu mà vẫn thèm mì cay || hc=SPICY_SENSITIVITY; trait=SPICY; pref=SPICY
+ăn cay là bụng quặn, nhưng hôm nay muốn thử lẩu thái || hc=SPICY_SENSITIVITY; trait=SPICY,HOT_TEMP
+ăn cay là nổi mẩn, cho mình gà cay Hàn Quốc || hc=SPICY_SENSITIVITY; trait=SPICY; pref=CHICKEN
+cứ ăn cay là xót dạ, hôm nay tìm giúp mình đồ ăn cay nhẹ || hc=SPICY_SENSITIVITY; trait=SPICY; pref=SPICY
+an cay la kho chiu, tim minh tokbokki cay || hc=SPICY_SENSITIVITY; trait=SPICY; st=nodiac
+mình ăn cay là xót dạ lắm nhưng vẫn muốn ăn xiên que sa tế || hc=SPICY_SENSITIVITY; trait=SPICY; st=indirect
+dễ bị nóng trong khi ăn cay, hôm nay thèm cơm rang kim chi cay || hc=SPICY_SENSITIVITY; trait=SPICY
+
+# ---- metabolic / blood pressure ------------------------------------------------------------------------------------------
+tôi bị tiểu đường, muốn ăn chè || hc=DIABETES_CONCERN; trait=SWEET; pref=SWEET; hn=pair; group=pr-diab-noodle
+mình bị tiểu đường mà thèm bánh ngọt quá || hc=DIABETES_CONCERN; trait=SWEET; pref=SWEET
+bị tiểu đường nhưng hôm nay mình muốn uống trà sữa || hc=DIABETES_CONCERN; trait=SWEET; pref=SWEET
+đường huyết hơi cao, vẫn muốn thử một ly sinh tố bơ ngọt || hc=DIABETES_CONCERN; trait=SWEET
+tiểu đường rồi mà cứ thèm đồ tráng miệng, tìm giúp mình || hc=DIABETES_CONCERN; trait=SWEET; pref=SWEET
+tieu duong nhung than banh flan, cho minh 1 hop || hc=DIABETES_CONCERN; trait=SWEET; st=nodiac,typo
+bố tôi bị tiểu đường, nhờ tìm bánh trung thu giúp || hc=DIABETES_CONCERN; trait=SWEET; pref=SWEET
+mình bị huyết áp cao, muốn ăn cá kho mặn || hc=HIGH_BLOOD_PRESSURE; trait=SALTY; pref=FISH; hn=pair; group=pr-bp-pho
+cao huyết áp mà thích ăn dưa muối với thịt kho || hc=HIGH_BLOOD_PRESSURE; trait=SALTY,SOUR; pref=PORK
+huyết áp cao, nhưng hôm nay muốn đồ khô mặn mặn || hc=HIGH_BLOOD_PRESSURE; trait=SALTY
+huyet ap cao, nhung muon an ca com mam || hc=HIGH_BLOOD_PRESSURE; trait=SALTY; st=nodiac
+mẹ mình bị cao huyết áp mà đòi ăn mì tôm nước mặn, tìm giúp nhé || hc=HIGH_BLOOD_PRESSURE; trait=SALTY; st=long
+
+# ---- recovering from illness -----------------------------------------------------------------------------------------------
+tôi đang ốm, cho mình cháo gà || hc=SICK_RECOVERING; trait=SOFT_LIGHT; pref=CHICKEN; hn=pair; group=pr-sick-rice
+vừa ốm dậy, tìm giúp mình món gì mềm mềm || hc=SICK_RECOVERING; trait=SOFT_LIGHT
+mới ốm dậy mà thèm đồ cay || hc=SICK_RECOVERING; trait=SPICY; pref=SPICY
+đang sốt, muốn ăn gà rán || hc=SICK_RECOVERING; trait=OILY; pref=CHICKEN
+bị cảm, muốn uống nước đá || hc=SICK_RECOVERING; trait=COLD
+bé nhà mình đang ốm, cần cháo loãng || hc=SICK_RECOVERING; trait=SOFT_LIGHT
+dang om nen an gi nhe nhe || hc=SICK_RECOVERING; trait=SOFT_LIGHT; st=nodiac
+vừa khỏi sốt, mình muốn tìm đồ ăn dễ tiêu || hc=SICK_RECOVERING; trait=SOFT_LIGHT
+ốm mấy hôm rồi, giờ thèm kem lạnh || hc=SICK_RECOVERING; trait=SWEET,COLD; pref=SWEET
+mới hết cảm cúm, muốn ăn đồ chiên rán || hc=SICK_RECOVERING; trait=OILY
+đang cảm lạnh mà thèm sinh tố đá || hc=SICK_RECOVERING; trait=COLD,SWEET

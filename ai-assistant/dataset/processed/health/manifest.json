@@ -1,0 +1,62 @@
+{
+ "singles_written": 492,
+ "singles_kept": 492,
+ "dropped_duplicates": 0,
+ "conversations": 84,
+ "conversation_turns": 257,
+ "by_relation_food": {
+  "AVOID": 87,
+  "CONFLICT": 82,
+  "NONE": 111,
+  "WARNING": 104,
+  "UNCLEAR": 31
+ },
+ "out_of_scope_rows": 77,
+ "hard_negatives": 187,
+ "hard_negatives_by_type": {
+  "health_word": 57,
+  "food_word": 26,
+  "health_word_none": 86,
+  "pair": 18
+ },
+ "single_split": {
+  "train": 341,
+  "test": 74,
+  "validation": 77
+ },
+ "conversation_split": {
+  "train": 62,
+  "validation": 11,
+  "test": 11
+ },
+ "split_by_relation": {
+  "AVOID": {
+   "train": 59,
+   "test": 14,
+   "validation": 14
+  },
+  "CONFLICT": {
+   "train": 57,
+   "test": 12,
+   "validation": 13
+  },
+  "NONE": {
+   "train": 74,
+   "test": 18,
+   "validation": 19
+  },
+  "UNCLEAR": {
+   "train": 21,
+   "validation": 5,
+   "test": 5
+  },
+  "WARNING": {
+   "train": 76,
+   "validation": 14,
+   "test": 14
+  }
+ },
+ "seed": 42,
+ "link_jaccard": 0.6,
+ "drop_jaccard": 0.8
+}

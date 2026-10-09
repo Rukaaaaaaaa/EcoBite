@@ -45,13 +45,13 @@ CHANGE_CUE = r"\b(doi sang|chuyen sang|thay (bang|vao)|doi thanh|thoi.{0,30}(san
 DISH_INTENTS = ["RICE", "NOODLES", "BREAD_SNACK", "SEAFOOD", "DRINK", "DESSERT", "SOUP_WARM", "SPICY", "VEGETARIAN", "HIGH_PROTEIN"]
 RESET_FORCE = r"\btim (lai )?(mon|do an) khac|muon tim (mon|do an|thu) khac"      # "find a different dish" starts a new search (brief, section R)
 ORDINALS = [(r"thu (hai|2)|cai (thu )?2|so 2|thu nhi", "2"), (r"thu (ba|3)|so 3", "3"), (r"thu (bon|tu|4)|so 4", "4"), (r"thu (nam|5)", "5"),
-            (r"dau tien|thu nhat|thu 1|cai dau|mon dau|quan dau|so 1", "1"), (r"cuoi cung|cai cuoi|mon cuoi|quan cuoi", "last")]
-LAST_RE = r"(cai|mon|quan|tui|thu) (vua|luc) (nay|roi)|cai (do|kia)\b|mon (do|kia)\b|quan (do|kia)\b|tui (do|kia)\b|cai ban dau"
+            (r"dau tien|thu nhat|thu 1|so 1|(?:cai|mon|quan) dau\b(?!\s+(?:hu|phu|phong|nanh|xanh|do|den|que))", "1"), (r"cuoi cung|cai cuoi|mon cuoi|quan cuoi", "last")]
+LAST_RE = r"(cai|mon|quan|tui|thu) (vua|luc) (nay|roi)|cai (do|kia)\b(?! an\b)|mon (do|kia)\b(?! an\b)|quan (do|kia)\b|tui (do|kia)\b(?! an\b)|cai ban dau"
 DISCARD_RE = r"(cai|mon|thu|quan|tui|lua chon|phuong an) khac|doi (sang )?(cai|mon|thu|quan) khac|khong thich (cai|mon|may)|khong hop|khong (muon|can) (cai|mon|may) (nay|do)|bo (cai|mon) (nay|do|vua)|khong (ung|vua y)|loai (cai|mon)"
 REL_RE = [(r"re hon|ruat hon|giam gia hon|gia mem hon|it tien hon", ("pprice", "cheaper")), (r"gan hon|gan (chut|them)", ("dist", "closer"))]
 RANK_RE = r"cai nao (ngon|tot|hop|re) nhat|quan nao (ngon|tot|hop|re) nhat|ngon nhat|hop nhat|nen chon (cai|quan|mon) nao"
 COMPARE_RE = r"so sanh|khac nhau (gi|the nao)|(cai|quan|mon) nao (tot|re|ngon|gan) hon"
-ASK_RE = r"(cai|mon|quan|tui|lua chon).{0,12}(con bao nhieu|o dau|mo cua|dia chi|gia bao nhieu)|con bao nhieu|mo (cua )?den may gio|sao lai goi y|dua vao dau|vi sao goi y"
+ASK_RE = r"(cai|mon|quan|tui|lua chon).{0,12}(con bao nhieu|\bo dau\b|mo cua|dia chi|gia bao nhieu)|con bao nhieu|mo (cua )?den may gio|sao lai goi y|dua vao dau|vi sao goi y"
 MORE_RE = r"con gi nua|them lua chon|con (cai|mon|quan) nao khac|xem them|cho (toi|minh) them"
 
 
@@ -85,28 +85,37 @@ def extract_extra(text: str) -> dict:
 
 
 def negated_avoids(text: str) -> tuple[list[str], list[str]]:
-    """(avoid labels the user excludes, intents that must not be treated as 'wanted'). Skips 'không X nữa' (a removal)."""
-    t = strip_accents(text)
+    """(avoid items the user excludes, intents that must not be treated as 'wanted'). Vocabulary: inference/food_lexicon.py.
+    Skips "không X nữa" (a removal) and "bỏ X" (a withdrawal): those are handled as REMOVE."""
+    import food_lexicon as F
+    clean, spans = F.split_negated(text)
     avoid, drop = [], []
-    for kw, (intents, label) in AVOID_LEX.items():
-        for m in re.finditer(rf"{NEG}{FILL}\s+(?:co\s+)?(?:nhieu\s+)?(?:{kw})", t):
-            if re.match(r"\s*(?:\w+\s+){0,2}nua\b", t[m.end():]):
-                continue
-            if label not in avoid:
-                avoid.append(label)
-            drop += intents
-    if re.search(ALLERGY, t):
-        for kw, (intents, label) in AVOID_LEX.items():
-            if re.search(ALLERGY + rf"(?:\w+\s+){{0,2}}?(?:{kw})", t) and label not in avoid:
-                avoid.append(label)
-                drop += intents
+    for sp in spans:
+        withdrawn = sp["followed_by_nua"] or sp["kind"] in ("remove", "deny")      # "không bị dị ứng tôm" names an item to NOT avoid
+        for item in F.items_in(sp["text"]):
+            if item not in avoid and not withdrawn:
+                avoid.append(item)
+            drop += F.INTENT_DROP.get(item, [])          # a negated / withdrawn word is never a wanted intent
     return avoid, drop
 
 
+def withdrawn_items(text: str) -> list[tuple[str, bool]]:
+    """(item, lifts_the_avoidance) for what the user withdraws: "không ăn cay nữa" / "bỏ cay" drop the WISH; "bỏ yêu cầu không tôm" also lifts the avoidance.
+    An avoidance is never lifted by a bare "bỏ X" - that is a safety rule."""
+    import food_lexicon as F
+    clean, spans = F.split_negated(text)
+    out = []
+    for sp in spans:
+        if sp["followed_by_nua"] or sp["kind"] == "remove":
+            explicit = bool(re.search(r"\b(?:không|ko|tránh|kiêng|dị ứng)\b", sp["text"].split(" ", 1)[-1])) if sp["kind"] == "remove" else False
+            out += [(i, explicit) for i in F.items_in(sp["text"])]
+    return out
+
+
 FOOD_TEXT_RE = re.compile(r"(?:muốn ăn|muốn|thèm|thèm ăn|ăn|tìm|kiếm|cho (?:tôi|mình|em)|lấy|đặt)\s+(?:một\s+|1\s+)?(?:món\s+|phần\s+|suất\s+|tô\s+|đĩa\s+)?"
-                          r"(?P<f>[\w][\w ]{1,24}?)(?=\s+(?:dưới|trên|tầm|khoảng|ở|gần|không|ko|cho|nhé|nha|đi|được|với|vào|lúc|tối|sáng|trưa|nữa|giúp|giùm|hôm|nay|mai|và|nhưng|mà)|[,.!?]|$)")
+                          r"(?P<f>[\w][\w ]{1,24}?)(?=\s+(?:dưới|trên|tầm|khoảng|ở|gần|không|ko|cho|nhé|nha|đi|được|với|vào|lúc|tối|sáng|trưa|nữa|giúp|giùm|hôm|nay|mai|và|nhưng|mà)\b|[,.!?]|$)")
 FOOD_TEXT_STOP = {"gi", "nao", "do", "cai", "thu", "mon", "may", "bat", "bua", "toi", "sang", "trua", "mot", "chut", "tui", "goi", "vai", "ngon", "re", "no", "nhe", "an",
-                  "gi do", "cai gi", "mon gi", "thu gi", "do an", "mon an", "gi ngon", "gi cung", "cai nao", "mon nao", "dai", "chon", "ban", "tuy", "thoi", "luon"}
+                  "xem", "vai", "quan", "cho", "minh", "gi do", "cai gi", "mon gi", "thu gi", "do an", "mon an", "gi ngon", "gi cung", "cai nao", "mon nao", "dai", "chon", "ban", "tuy", "thoi", "luon"}
 
 
 def extract_food_text(text: str) -> str | None:
@@ -139,7 +148,8 @@ def removal_ops(target: str, state: dict) -> list[str]:
         if re.search(kw, tg):
             for i in intents:
                 ops += _rm(state, "intent", i)
-            ops += _rm(state, "avoid", label)
+            if re.search(r"\b(?:khong|ko|tranh|kieng|di ung)\b", tg):     # "bỏ cay" drops the WISH; only "bỏ yêu cầu không cay" lifts the avoidance (safety)
+                ops += _rm(state, "avoid", label)
     if re.search(r"\bchay\b", tg):
         ops += _rm(state, "intent", "VEGETARIAN") + _rm(state, "diet", "VEGETARIAN") + _rm(state, "diet", "VEGAN") + _rm(state, "avoid", "MEAT")
     if re.search(r"\bgia\b|ngan sach|tien|gioi han", tg) and not re.search(r"gia (re|sinh)", tg):
@@ -242,6 +252,11 @@ def derive(text: str, u: dict, state: dict, results_shown: bool) -> dict:
     tgt = None if reset_done else find_removal_target(t)
     if tgt is not None and not (ref and ref[0] == "discard"):
         rops = removal_ops(tgt, state)
+        import food_lexicon as F
+        for item, lifts in withdrawn_items(text):
+            rops += (_rm(state, 'avoid', item) if lifts else []) + [o for i in F.INTENT_DROP.get(item, []) for o in _rm(state, 'intent', i)]
+        rops += [f"-food:{f}" for f in state["food"] if re.search(r"\b" + re.escape(strip_accents(f)) + r"\b", tgt)]      # "không ăn gà nữa" drops the named dish too
+        rops = list(dict.fromkeys(rops))
         removes += rops
         if not rops:
             res["notes"].append(f"remove target {tgt!r} not in state")
@@ -262,7 +277,8 @@ def derive(text: str, u: dict, state: dict, results_shown: bool) -> dict:
                 removes.append(f"-intent:{old}")
                 changed = True
     if not [i for i in intents if i not in V.VAGUE_INTENTS] and not reset_done and ref is None and tgt is None:     # control messages carry no dish
-        dish = extract_food_text(text)
+        import food_lexicon as F
+        dish = u.get("food_text") or extract_food_text(F.split_negated(text)[0])      # "không ăn trứng" excludes eggs, it does not ask for them
         if dish and dish not in state["food"]:
             adds.append(f"+food:{dish}")
     for i in intents:
@@ -336,7 +352,10 @@ def derive(text: str, u: dict, state: dict, results_shown: bool) -> dict:
     elif res["reference"]:
         res["operation"] = "REFERENCE"
     elif removes and adds:
-        res["operation"] = "CHANGE"
+        dish_out = any(o.startswith(("-intent:", "-food:")) for o in removes)
+        dish_in = any(o.startswith(("+intent:", "+food:")) for o in adds)
+        named = tgt is not None or bool(re.search(r"\b(?:doi|chuyen|thay) (?!sang\b|qua\b|mon\b)\w+(?: \w+)? (?:sang|thanh|bang)\b", t))      # the old dish is NAMED
+        res["operation"] = "REPLACE" if dish_out and dish_in and named else "CHANGE"      # one named dish for another ("không ăn gà nữa, cho tôi cá"); "đổi sang chè" and a moved limit ("dưới 50k") stay CHANGE
     elif removes or tgt is not None:
         res["operation"] = "REMOVE" if removes else "UNCLEAR"
     elif changed:

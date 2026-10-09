@@ -1,0 +1,44 @@
+# Health · Multi-turn - the relation is recomputed from the dialogue state on EVERY turn. st.* is checked after each turn. (ADD / REMOVE / CHANGE / KEEP / RESET / UNCLEAR)
+=== hm-01 | the brief: spicy wish, then a stomach problem
+Tôi muốn ăn món cay. => op=ADD; rel=NONE; st.intent=SPICY
+Nhưng tôi bị đau dạ dày. => op=ADD; rel=WARNING; policy=recommend_then_append_template; wflag=1; st.health=STOMACH_SENSITIVITY; st.intent=SPICY
+=== hm-02 | the brief: seafood, then a shrimp allergy (narrowing, not a conflict)
+Tôi muốn ăn hải sản. => op=ADD; st.intent=SEAFOOD; rel=NONE
+Tôi dị ứng tôm. => op=ADD; rel=AVOID; policy=filter_hard_constraint; st.avoid=SHRIMP; st.intent=SEAFOOD; st.health=ALLERGY
+=== hm-03 | the brief: price, toothache, then forgotten
+Tôi muốn ăn đồ dưới 50k. => op=ADD; st.price=50000
+Tôi bị đau răng. => op=ADD; st.health=DENTAL_DISCOMFORT; st.price=50000; rel=NONE
+Tôi muốn ăn cháo. => rel=WARNING; wflag=1; st.health=DENTAL_DISCOMFORT
+Thôi bỏ chuyện đau răng đi. => op=REMOVE; rel=NONE; wflag=0; st.health=; st.price=50000
+=== hm-04 | KEEP: nothing new, the relation survives
+Tôi bị đau họng, muốn ăn lẩu cay. => rel=WARNING; st.health=THROAT_DISCOMFORT
+Ok vậy cũng được. => op=KEEP; rel=WARNING; st.health=THROAT_DISCOMFORT
+=== hm-05 | CHANGE: the food changes, the relation changes with it
+Mình đau răng, cho mình cơm gà. => rel=NONE; st.health=DENTAL_DISCOMFORT
+Đổi sang chè đá đi. => op=CHANGE; rel=WARNING; wflag=1; st.health=DENTAL_DISCOMFORT
+Thôi quay lại cơm gà. => rel=NONE; wflag=0
+=== hm-06 | RESET clears the search but keeps the allergy (safety data is lifted only in words)
+Mình dị ứng đậu phộng, cho mình bún chả. => rel=AVOID; st.avoid=PEANUT
+Tìm lại từ đầu. => op=RESET; st.avoid=PEANUT; st.health=ALLERGY; rel=AVOID
+=== hm-07 | conflict across two turns, then a safe alternative
+Cho tôi bún bò. => rel=NONE
+Tôi không ăn thịt bò. => rel=CONFLICT; resp=CLARIFICATION; st.avoid=BEEF
+Thế cho tôi bún chả đi. => rel=AVOID; st.avoid=BEEF
+=== hm-08 | UNCLEAR: a vague health statement never becomes a warning
+Dạo này mình không được khỏe. => rel=UNCLEAR; st.health=GENERAL_HEALTH_CONTEXT
+Cho mình bún bò cay. => rel=UNCLEAR; wflag=0
+=== hm-09 | out-of-scope in the middle keeps the health context
+Mình đau dạ dày, muốn ăn cháo. => rel=WARNING; st.health=STOMACH_SENSITIVITY
+Viết code Python giúp tôi. => class=OUT_OF_SCOPE; rel=NONE; st.health=STOMACH_SENSITIVITY
+Thôi tìm cháo cho mình nhé. => rel=WARNING; wflag=1; st.health=STOMACH_SENSITIVITY
+=== hm-10 | a diet is a hard constraint that survives other turns
+Mình ăn chay. => rel=AVOID; st.diet=VEGETARIAN
+Mình đang đau họng. => rel=AVOID; st.health=THROAT_DISCOMFORT; st.diet=VEGETARIAN
+Cho mình canh nóng. => rel=AVOID; wflag=1; st.diet=VEGETARIAN
+=== hm-11 | allergy list grows
+Mình dị ứng đậu phộng. => rel=AVOID; st.avoid=PEANUT
+Với cả cua ốc nữa. => rel=AVOID; st.avoid=PEANUT,SHELLFISH
+=== hm-12 | an invalid request changes nothing
+Mình dị ứng sữa. => st.avoid=DAIRY
+Tôi muốn ăn đất. => class=INVALID_FOOD; st.avoid=DAIRY
+Cho mình cơm sườn. => rel=AVOID; st.avoid=DAIRY

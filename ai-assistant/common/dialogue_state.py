@@ -21,7 +21,7 @@ LIST_KEYS = V.STATE_LIST_KEYS
 SCALAR_KEYS = V.STATE_SCALAR_KEYS
 VOCAB = {
     "intent": [i for i in L.INTENTS if i not in V.NOT_IN_STATE], "meal": L.MEAL_TYPES, "diet": L.DIETARY_PREFERENCES,
-    "avoid": V.AVOID_V02, "health": L.HEALTH_CONTEXT, "excl": None, "food": None,
+    "avoid": V.AVOID_V02, "health": V.HEALTH_V02, "excl": None, "food": None,
 }
 SCALAR_VOCAB = {"pprice": V.PRICE_PREFERENCES, "loc": L.LOCATIONS, "time": L.TIME_CONTEXT, "dist": V.DISTANCE_PREFERENCES}
 

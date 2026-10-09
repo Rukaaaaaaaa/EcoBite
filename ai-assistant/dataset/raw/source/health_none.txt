@@ -1,0 +1,118 @@
+# health-context dataset - relation NONE: health information is present (or absent) but not related to the requested food.
+# Line format:  text || key=value; key=value        (see dataset/build_health.py)
+#   rel   NONE | WARNING | AVOID | CONFLICT | UNCLEAR            hc     health groups mentioned (comma list)
+#   pref  items the user wants (SPICY SEAFOOD SHRIMP CHICKEN ...) trait  characteristics of the requested food (SPICY SOFT_LIGHT HARD_CRUNCHY SWEET COLD HOT_TEMP OILY SALTY SOUR RAW)
+#   avoid hard-avoid items       kind allergy|avoid|restriction    diet   VEGETARIAN|VEGAN|...
+#   cls   FOOD_REQUEST (default) | OUT_OF_SCOPE | INVALID_FOOD   sub    OOS subtype / PRODUCT_INFO / ...
+#   hn    hard-negative type: pair (same health context, other food) | health_word | food_word          group  family id (kept in one split)
+#   warn  1 when the WARNING sentence is also expected             st     style tags (colloquial, nodiac, typo, short, long, indirect)
+@rel=NONE
+
+# ---- non-dietary discomfort + any food (never related) -----------------------------------------------------------------
+tôi bị đau lưng và muốn ăn bánh ngọt || hc=NON_DIETARY_DISCOMFORT; trait=SWEET; pref=SWEET
+Hôm nay đau đầu quá, tìm giúp mình suất cơm || hc=NON_DIETARY_DISCOMFORT; st=colloquial
+tôi bị đau vai nên chỉ muốn một tô mì || hc=NON_DIETARY_DISCOMFORT
+mình đang đau cổ, cho mình ly trà sữa nhé || hc=NON_DIETARY_DISCOMFORT; trait=SWEET; pref=SWEET
+Mỏi mắt cả ngày rồi, muốn ăn gì cay cay || hc=NON_DIETARY_DISCOMFORT; trait=SPICY; pref=SPICY
+đau lưng kinh khủng mà vẫn thèm lẩu cay || hc=NON_DIETARY_DISCOMFORT; trait=SPICY,HOT_TEMP; pref=SPICY
+nhức đầu từ sáng, kiếm gì nóng nóng ăn với || hc=NON_DIETARY_DISCOMFORT; trait=HOT_TEMP
+bị bong gân nên ở nhà, đặt túi đồ ăn tối giúp mình || hc=NON_DIETARY_DISCOMFORT
+trật chân rồi, thèm gà rán quá || hc=NON_DIETARY_DISCOMFORT; trait=OILY; pref=CHICKEN
+Đau khớp gối, muốn tìm quán bún bò gần Cầu Giấy || hc=NON_DIETARY_DISCOMFORT
+dau dau qua, tim cho minh suat com ga duoi 50k || hc=NON_DIETARY_DISCOMFORT; pref=CHICKEN; st=nodiac
+tôi mất ngủ mấy đêm nay, cho tôi một cốc cà phê || hc=NON_DIETARY_DISCOMFORT
+căng thẳng quá, mình muốn ăn kem || hc=NON_DIETARY_DISCOMFORT; trait=SWEET,COLD; pref=SWEET
+đau tai nhẹ thôi, nhưng mình muốn ăn bánh mì que || hc=NON_DIETARY_DISCOMFORT; pref=GLUTEN
+Mình đau mỏi vai gáy, tìm giúp một túi bất ngờ || hc=NON_DIETARY_DISCOMFORT
+đau tay do chơi thể thao, thèm một đĩa cơm tấm || hc=NON_DIETARY_DISCOMFORT
+Chân đang đau, không đi xa được, có túi nào gần nhà mình không? || hc=NON_DIETARY_DISCOMFORT; st=long
+bị đau đầu gối, hôm nay muốn ăn phở || hc=NON_DIETARY_DISCOMFORT
+đau lưng quá, cho mình bún riêu || hc=NON_DIETARY_DISCOMFORT; st=short
+nhức mỏi cả người, mình muốn món chiên giòn || hc=NON_DIETARY_DISCOMFORT; trait=OILY,HARD_CRUNCHY
+tôi đau eo nhẹ, muốn ăn xôi || hc=NON_DIETARY_DISCOMFORT
+Đau đầu như búa bổ, ai gợi ý hộ mình mấy món ăn tối với || hc=NON_DIETARY_DISCOMFORT; st=colloquial
+mình bị đau chân, muốn đặt đồ ăn trưa dưới 60k || hc=NON_DIETARY_DISCOMFORT
+đang bị đau mắt đỏ, thèm chè || hc=NON_DIETARY_DISCOMFORT; trait=SWEET; pref=SWEET
+đau cổ tay nên khó nấu nướng, tìm giúp mình món ăn sáng || hc=NON_DIETARY_DISCOMFORT
+sáng nay choáng nhẹ, giờ muốn ăn bún chả || hc=NON_DIETARY_DISCOMFORT
+tôi bị đau vai gáy, tìm món cay ở Đống Đa || hc=NON_DIETARY_DISCOMFORT; trait=SPICY; pref=SPICY
+mình bị đau lưng, thèm kem lạnh lắm || hc=NON_DIETARY_DISCOMFORT; trait=SWEET,COLD; pref=SWEET
+đau đầu rồi nên gọi gì ăn đi || hc=NON_DIETARY_DISCOMFORT; st=short
+Em đau chân nên nhờ bạn tìm giúp em món chay || hc=NON_DIETARY_DISCOMFORT; diet=VEGETARIAN; rel=AVOID; kind=restriction
+
+# ---- a food-related group, but the request has no related characteristic -----------------------------------------------
+tôi đau răng, tìm cơm gà cho tôi || hc=DENTAL_DISCOMFORT; pref=CHICKEN; hn=pair; group=pr-dental-rice
+răng đang đau, cho mình bún bò dưới 45k || hc=DENTAL_DISCOMFORT
+mình bị đau răng khôn, thèm gà rán || hc=DENTAL_DISCOMFORT; trait=OILY; pref=CHICKEN
+đau răng nhưng mình vẫn muốn ăn món cay || hc=DENTAL_DISCOMFORT; trait=SPICY; pref=SPICY; hn=pair; group=pr-dental-spicy
+răng sâu đang nhức, muốn tìm cơm tấm sườn || hc=DENTAL_DISCOMFORT; pref=PORK
+tôi vừa nhổ răng hôm qua, cho mình bún riêu cua || hc=DENTAL_DISCOMFORT; pref=SHELLFISH
+rang dang dau, goi y mon an toi ngon ngon || hc=DENTAL_DISCOMFORT; st=nodiac
+đau họng, cho tôi cơm văn phòng trưa nay || hc=THROAT_DISCOMFORT; hn=pair; group=pr-throat-rice
+đau họng mà vẫn muốn ăn bún chả || hc=THROAT_DISCOMFORT
+họng hơi rát, tìm giúp mình cơm sườn nướng || hc=THROAT_DISCOMFORT; pref=PORK
+mình khản tiếng, cho mình một suất mì xào || hc=THROAT_DISCOMFORT; trait=OILY
+viêm họng nên nói không ra hơi, có túi cơm nào gần không || hc=THROAT_DISCOMFORT
+tôi bị đau dạ dày, cho mình cơm gà || hc=STOMACH_SENSITIVITY; pref=CHICKEN; hn=pair; group=pr-stomach-rice
+dạ dày không ổn, muốn tìm bánh ngọt || hc=STOMACH_SENSITIVITY; trait=SWEET; pref=SWEET
+bụng hơi khó chịu, gợi ý giúp mình món cơm hộp nhé || hc=STOMACH_SENSITIVITY
+hay bị trào ngược, tối nay mình ăn bún đậu || hc=STOMACH_SENSITIVITY
+mình bị đầy bụng, thèm một cốc trà đào cam sả nóng || hc=STOMACH_SENSITIVITY; trait=HOT_TEMP; hn=pair; group=pr-stomach-tea
+tôi bị tiểu đường, muốn ăn cơm gà xối mỡ || hc=DIABETES_CONCERN; trait=OILY; pref=CHICKEN
+bị tiểu đường nên mình ăn bún bò, dưới 50k || hc=DIABETES_CONCERN; hn=pair; group=pr-diab-noodle
+tôi bị tiểu đường, cho mình món gà nướng || hc=DIABETES_CONCERN; pref=CHICKEN
+huyết áp cao, mình muốn ăn phở bò || hc=HIGH_BLOOD_PRESSURE; hn=pair; group=pr-bp-pho
+mình bị cao huyết áp, tìm bánh ngọt cho bữa xế || hc=HIGH_BLOOD_PRESSURE; trait=SWEET; pref=SWEET
+bố mình bị huyết áp cao, nhờ tìm bún đậu giúp || hc=HIGH_BLOOD_PRESSURE
+tôi đang ốm, cho mình cơm sườn || hc=SICK_RECOVERING; pref=PORK; hn=pair; group=pr-sick-rice
+vừa ốm dậy, thèm bánh ngọt || hc=SICK_RECOVERING; trait=SWEET; pref=SWEET
+mới khỏi cảm, hôm nay muốn ăn bún chả || hc=SICK_RECOVERING
+nhạy cảm với đồ cay, hôm nay mình muốn ăn cơm tấm || hc=SPICY_SENSITIVITY; pref=PORK; hn=pair; group=pr-spsens-rice
+mình ăn cay là khó chịu, thèm một ly trà sữa || hc=SPICY_SENSITIVITY; trait=SWEET; pref=SWEET
+ăn cay là bụng quặn, hôm nay muốn ăn bún thang || hc=SPICY_SENSITIVITY
+cổ họng đang rát, cho mình một phần cơm rang dưa bò || hc=THROAT_DISCOMFORT; trait=OILY; pref=BEEF
+
+# ---- health information with an open request (nothing to relate it to yet) ---------------------------------------------
+Tôi bị đau lưng, ăn gì giờ? || hc=NON_DIETARY_DISCOMFORT; st=short
+đang bị đau răng, có gì ăn không || hc=DENTAL_DISCOMFORT; st=short
+mình đau họng, tối nay ăn gì nhỉ || hc=THROAT_DISCOMFORT
+bụng không ổn, cho mình gợi ý với || hc=STOMACH_SENSITIVITY; st=colloquial
+tôi bị tiểu đường, gợi ý giúp mình một món || hc=DIABETES_CONCERN
+đau đầu, nay ăn j || hc=NON_DIETARY_DISCOMFORT; st=short,colloquial
+hôm nay đau vai, bạn chọn giúp mình đi || hc=NON_DIETARY_DISCOMFORT; pref=
+đang ốm mà chẳng biết ăn gì, bạn chọn giúp tôi || hc=SICK_RECOVERING
+
+# ---- no health information at all (controls: the rows above must not be separable by a health keyword alone) -----------
+tôi muốn ăn bánh ngọt || trait=SWEET; pref=SWEET
+cho mình cơm gà dưới 50k || pref=CHICKEN
+thèm món cay quá || trait=SPICY; pref=SPICY
+muốn ăn cháo nóng || trait=SOFT_LIGHT,HOT_TEMP
+cho mình ly kem lạnh || trait=SWEET,COLD; pref=SWEET
+tìm giúp tôi bún bò ở Ba Đình || pref=BEEF
+mình thích món chua chua || trait=SOUR
+mình muốn gà rán giòn || trait=OILY,HARD_CRUNCHY; pref=CHICKEN
+toi muon an pho bo || pref=BEEF; st=nodiac
+món mặn mặn một chút, kiểu thịt kho || trait=SALTY; pref=PORK
+
+# ---- indirect / longer / typo variants ---------------------------------------------------------------------------------
+dạo này lưng cứ đau âm ỉ, cuối ngày chỉ muốn một suất cơm nóng nóng thôi || hc=NON_DIETARY_DISCOMFORT; trait=HOT_TEMP; st=long,indirect
+Cả tuần nay đầu cứ nhưng nhức, hôm nay tìm cho mình túi bất ngờ dưới 40k nhé || hc=NON_DIETARY_DISCOMFORT; st=long
+tôi đau răng hàm bên trái nhưng hôm nay vẫn phải đi làm, nhờ tìm giúp bữa trưa với bún hoặc phở || hc=DENTAL_DISCOMFORT; st=long
+hom nay minh bi dau lung, tim giup minh com tam nhe || hc=NON_DIETARY_DISCOMFORT; pref=PORK; st=nodiac,typo
+dau hong ti thoi, nhung van muon an bun bo hue || hc=THROAT_DISCOMFORT; pref=BEEF; st=nodiac
+mình đau đâu mắt, thèm đồ chua || hc=NON_DIETARY_DISCOMFORT; trait=SOUR; st=typo
+bác sĩ bảo mình đau lưng do ngồi nhiều, còn mình thì đang thèm lẩu || hc=NON_DIETARY_DISCOMFORT; trait=HOT_TEMP; st=long,indirect
+vừa tiêm phòng xong, tay hơi đau, cho mình bún riêu nhé || hc=NON_DIETARY_DISCOMFORT
+trời nóng nên mình hơi nhức đầu, cho mình ly nước ép || hc=NON_DIETARY_DISCOMFORT
+em bị đau bụng kinh, mà em muốn ăn cơm gà || hc=NON_DIETARY_DISCOMFORT; pref=CHICKEN
+thấy người hơi mỏi, tối nay ăn bún bò Huế thôi || hc=NON_DIETARY_DISCOMFORT; pref=BEEF
+đau lưng nên mình không muốn ra ngoài, có túi nào mình lấy gần nhà không || hc=NON_DIETARY_DISCOMFORT
+đau mỏi nhưng vẫn phải nấu ăn cho cả nhà, nhờ tìm giúp túi đồ ăn tối || hc=NON_DIETARY_DISCOMFORT; st=long
+tôi bị đau xương khớp, hôm nay thèm hải sản || hc=NON_DIETARY_DISCOMFORT; pref=SEAFOOD
+đau chân quá, giờ muốn ăn bánh mì pate || hc=NON_DIETARY_DISCOMFORT; pref=GLUTEN
+Hơi nhức đầu thôi, nhưng mình muốn ăn đồ ngọt tráng miệng || hc=NON_DIETARY_DISCOMFORT; trait=SWEET; pref=SWEET
+chị bị đau lưng, em hỏi giúp chị có túi chay nào không || hc=NON_DIETARY_DISCOMFORT; diet=VEGETARIAN; rel=AVOID; kind=restriction
+tôi bị đau lưng và muốn ăn mì || hc=NON_DIETARY_DISCOMFORT; pref=GLUTEN
+tôi bị đau vai và muốn ăn mì xào hải sản || hc=NON_DIETARY_DISCOMFORT; trait=OILY; pref=SEAFOOD
+bị vọp bẻ chân, muốn ăn chuối || hc=NON_DIETARY_DISCOMFORT
+nay hơi chóng mặt, ăn bún riêu cho nhẹ thôi || hc=NON_DIETARY_DISCOMFORT; trait=SOFT_LIGHT

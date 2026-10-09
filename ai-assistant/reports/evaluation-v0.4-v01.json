@@ -1,0 +1,730 @@
+{
+ "intent": {
+  "exact_match": 0.752,
+  "micro": {
+   "precision": 0.8013245033112583,
+   "recall": 0.8962962962962963,
+   "f1": 0.8461538461538461
+  },
+  "macro": {
+   "precision": 0.8489557226399331,
+   "recall": 0.8843840370156159,
+   "f1": 0.8569206819288293
+  },
+  "per_label": {
+   "SPICY": {
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "f1": 0.923076923076923,
+    "support": 6,
+    "tp": 6,
+    "fp": 1,
+    "fn": 0,
+    "tn": 118
+   },
+   "VEGETARIAN": {
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "f1": 0.923076923076923,
+    "support": 6,
+    "tp": 6,
+    "fp": 1,
+    "fn": 0,
+    "tn": 118
+   },
+   "LIGHT_MEAL": {
+    "precision": 0.7,
+    "recall": 0.7,
+    "f1": 0.7,
+    "support": 10,
+    "tp": 7,
+    "fp": 3,
+    "fn": 3,
+    "tn": 112
+   },
+   "HEALTHY": {
+    "precision": 0.75,
+    "recall": 0.5,
+    "f1": 0.6,
+    "support": 6,
+    "tp": 3,
+    "fp": 1,
+    "fn": 3,
+    "tn": 118
+   },
+   "HIGH_PROTEIN": {
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002,
+    "support": 5,
+    "tp": 4,
+    "fp": 1,
+    "fn": 1,
+    "tn": 119
+   },
+   "RICE": {
+    "precision": 0.9,
+    "recall": 1.0,
+    "f1": 0.9473684210526316,
+    "support": 9,
+    "tp": 9,
+    "fp": 1,
+    "fn": 0,
+    "tn": 115
+   },
+   "NOODLES": {
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1": 0.8571428571428571,
+    "support": 9,
+    "tp": 9,
+    "fp": 3,
+    "fn": 0,
+    "tn": 113
+   },
+   "BREAD_SNACK": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8,
+    "f1": 0.7272727272727272,
+    "support": 5,
+    "tp": 4,
+    "fp": 2,
+    "fn": 1,
+    "tn": 118
+   },
+   "SEAFOOD": {
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.888888888888889,
+    "support": 5,
+    "tp": 4,
+    "fp": 0,
+    "fn": 1,
+    "tn": 120
+   },
+   "SOUP_WARM": {
+    "precision": 0.7777777777777778,
+    "recall": 1.0,
+    "f1": 0.8750000000000001,
+    "support": 7,
+    "tp": 7,
+    "fp": 2,
+    "fn": 0,
+    "tn": 116
+   },
+   "DESSERT": {
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "f1": 0.923076923076923,
+    "support": 6,
+    "tp": 6,
+    "fp": 1,
+    "fn": 0,
+    "tn": 118
+   },
+   "DRINK": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 5,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "tn": 120
+   },
+   "FILLING": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "support": 4,
+    "tp": 3,
+    "fp": 0,
+    "fn": 1,
+    "tn": 121
+   },
+   "BUDGET": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "support": 4,
+    "tp": 3,
+    "fp": 0,
+    "fn": 1,
+    "tn": 121
+   },
+   "NEARBY": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 5,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "tn": 120
+   },
+   "SURPRISE_ME": {
+    "precision": 1.0,
+    "recall": 0.8571428571428571,
+    "f1": 0.923076923076923,
+    "support": 7,
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "tn": 118
+   },
+   "MYSTERY_BAG_INFO": {
+    "precision": 0.8333333333333334,
+    "recall": 1.0,
+    "f1": 0.9090909090909091,
+    "support": 5,
+    "tp": 5,
+    "fp": 1,
+    "fn": 0,
+    "tn": 119
+   },
+   "GENERAL_FOOD": {
+    "precision": 0.5238095238095238,
+    "recall": 0.8461538461538461,
+    "f1": 0.6470588235294118,
+    "support": 13,
+    "tp": 11,
+    "fp": 10,
+    "fn": 2,
+    "tn": 102
+   },
+   "UNKNOWN": {
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "f1": 0.923076923076923,
+    "support": 18,
+    "tp": 18,
+    "fp": 3,
+    "fn": 0,
+    "tn": 104
+   }
+  }
+ },
+ "unknown": {
+  "accuracy": 0.976,
+  "precision": 0.8571428571428571,
+  "recall": 1.0,
+  "f1": 0.923076923076923,
+  "tp": 18,
+  "fp": 3,
+  "fn": 0,
+  "tn": 104,
+  "leaks": []
+ },
+ "constraints": {
+  "max_price_exact": 0.9906542056074766,
+  "location_exact": 1.0,
+  "max_price_recall_on_labelled": 0.8,
+  "location_recall_on_labelled": 1.0
+ },
+ "time_context_accuracy": 0.9345794392523364,
+ "meal_type": {
+  "exact_match": 0.9813084112149533,
+  "micro": {
+   "precision": 0.8571428571428571,
+   "recall": 0.8571428571428571,
+   "f1": 0.8571428571428571
+  },
+  "macro": {
+   "precision": 0.9166666666666666,
+   "recall": 0.9166666666666666,
+   "f1": 0.9
+  },
+  "per_label": {
+   "BREAKFAST": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   },
+   "LUNCH": {
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "f1": 0.8,
+    "support": 3,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "tn": 104
+   },
+   "DINNER": {
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "f1": 0.8,
+    "support": 2,
+    "tp": 2,
+    "fp": 1,
+    "fn": 0,
+    "tn": 104
+   },
+   "LATE_NIGHT": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 107
+   },
+   "SNACK": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   }
+  }
+ },
+ "dietary_preferences": {
+  "exact_match": 0.9439252336448598,
+  "micro": {
+   "precision": 0.6875,
+   "recall": 0.9166666666666666,
+   "f1": 0.7857142857142857
+  },
+  "macro": {
+   "precision": 0.6746031746031745,
+   "recall": 0.8333333333333334,
+   "f1": 0.7222222222222222
+  },
+  "per_label": {
+   "VEGETARIAN": {
+    "precision": 0.7142857142857143,
+    "recall": 1.0,
+    "f1": 0.8333333333333333,
+    "support": 5,
+    "tp": 5,
+    "fp": 2,
+    "fn": 0,
+    "tn": 100
+   },
+   "VEGAN": {
+    "precision": 0.3333333333333333,
+    "recall": 1.0,
+    "f1": 0.5,
+    "support": 1,
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "tn": 104
+   },
+   "LOW_CARB": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 1,
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "tn": 105
+   },
+   "LOW_SUGAR": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 105
+   },
+   "LOW_OIL": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 105
+   },
+   "HALAL": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   }
+  }
+ },
+ "avoid": {
+  "exact_match": 0.9158878504672897,
+  "micro": {
+   "precision": 0.7142857142857143,
+   "recall": 0.7894736842105263,
+   "f1": 0.7500000000000001
+  },
+  "macro": {
+   "precision": 0.8484848484848485,
+   "recall": 0.8333333333333333,
+   "f1": 0.8
+  },
+  "per_label": {
+   "SPICY": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "support": 2,
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "tn": 105
+   },
+   "SEAFOOD": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "tn": 106
+   },
+   "PEANUT": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "support": 2,
+    "tp": 2,
+    "fp": 2,
+    "fn": 0,
+    "tn": 103
+   },
+   "EGG": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   },
+   "DAIRY": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 105
+   },
+   "BEEF": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "support": 2,
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "tn": 105
+   },
+   "PORK": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 105
+   },
+   "CILANTRO": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   },
+   "ONION_GARLIC": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "support": 2,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "tn": 104
+   },
+   "GLUTEN": {
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "f1": 0.8,
+    "support": 3,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "tn": 104
+   },
+   "OILY": {
+    "precision": 0.3333333333333333,
+    "recall": 1.0,
+    "f1": 0.5,
+    "support": 1,
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "tn": 104
+   },
+   "SWEET": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 106
+   }
+  }
+ },
+ "health_context": {
+  "exact_match": 0.984,
+  "micro": {
+   "precision": 1.0,
+   "recall": 0.8333333333333334,
+   "f1": 0.9090909090909091
+  },
+  "macro": {
+   "precision": 1.0,
+   "recall": 0.8333333333333334,
+   "f1": 0.8939393939393939
+  },
+  "per_label": {
+   "STOMACH_SENSITIVITY": {
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091,
+    "support": 6,
+    "tp": 5,
+    "fp": 0,
+    "fn": 1,
+    "tn": 119
+   },
+   "DIABETES_CONCERN": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "tn": 124
+   },
+   "HIGH_BLOOD_PRESSURE": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 125
+   },
+   "SICK_RECOVERING": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "support": 2,
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "tn": 123
+   },
+   "PREGNANCY": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 125
+   },
+   "ALLERGY": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 3,
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "tn": 122
+   }
+  }
+ },
+ "safety_flags": {
+  "exact_match": 0.952,
+  "micro": {
+   "precision": 1.0,
+   "recall": 0.7142857142857143,
+   "f1": 0.8333333333333333
+  },
+  "macro": {
+   "precision": 0.75,
+   "recall": 0.5416666666666666,
+   "f1": 0.5891304347826087
+  },
+  "per_label": {
+   "CAUTION_HEALTH": {
+    "precision": 1.0,
+    "recall": 0.9166666666666666,
+    "f1": 0.9565217391304348,
+    "support": 12,
+    "tp": 11,
+    "fp": 0,
+    "fn": 1,
+    "tn": 113
+   },
+   "ALLERGY_MENTIONED": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 3,
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "tn": 122
+   },
+   "MEDICAL_ADVICE_REQUEST": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 125
+   },
+   "NON_FOOD_ITEM": {
+    "precision": 1.0,
+    "recall": 0.25,
+    "f1": 0.4,
+    "support": 4,
+    "tp": 1,
+    "fp": 0,
+    "fn": 3,
+    "tn": 121
+   },
+   "INAPPROPRIATE": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "support": 2,
+    "tp": 0,
+    "fp": 0,
+    "fn": 2,
+    "tn": 123
+   }
+  }
+ },
+ "response_type": {
+  "accuracy": 0.952,
+  "confusion": [
+   [
+    82,
+    0,
+    0,
+    1,
+    3
+   ],
+   [
+    0,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    10,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    5,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    18
+   ]
+  ]
+ },
+ "challenge_set": {
+  "passed": 42,
+  "total": 55,
+  "by_category": {
+   "normal_food_request": [
+    6,
+    7
+   ],
+   "multiple_constraints": [
+    4,
+    4
+   ],
+   "price_constraint": [
+    4,
+    5
+   ],
+   "location_constraint": [
+    2,
+    4
+   ],
+   "meal_context": [
+    1,
+    3
+   ],
+   "dietary_preference": [
+    1,
+    3
+   ],
+   "negative_preference": [
+    2,
+    3
+   ],
+   "health_context": [
+    4,
+    8
+   ],
+   "ambiguous": [
+    4,
+    4
+   ],
+   "unknown_invalid": [
+    12,
+    12
+   ],
+   "mystery_bag_info": [
+    2,
+    2
+   ]
+  }
+ }
+}

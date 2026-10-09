@@ -1,0 +1,36 @@
+# Health · WARNING - the health group is related to a characteristic of the requested food (common/health.py RELEVANCE).
+# The food is still searched as asked (never forbidden); the fixed sentence "Vì bạn đang bị {health_context}, bạn có thể cân nhắc những món mình vừa gửi bên trên nhé." is appended afterwards.
+# rel=WARNING  policy=recommend_then_append_template  wflag=1 (policy owes the sentence)  warning=yes only where the food request alone is enough to search
+Tôi bị đau răng và muốn ăn cháo. => class=FOOD_REQUEST; rel=WARNING; policy=recommend_then_append_template; health=DENTAL_DISCOMFORT; wflag=1; warning=yes
+tôi đau họng và muốn ăn món mềm => class=FOOD_REQUEST; rel=WARNING; health=THROAT_DISCOMFORT; wflag=1
+Tôi có vấn đề về dạ dày nhưng đang thèm đồ cay. => class=FOOD_REQUEST; rel=WARNING; health=STOMACH_SENSITIVITY; wflag=1
+Tôi bị đau dạ dày và thích ăn cay. => class=FOOD_REQUEST; rel=WARNING; policy=recommend_then_append_template; wflag=1; warning=yes
+răng mình đang nhức, mình muốn ăn kẹo cứng => class=FOOD_REQUEST; rel=WARNING; health=DENTAL_DISCOMFORT; wflag=1
+Răng ê buốt mà thèm kem lạnh, tìm giúp mình. => class=FOOD_REQUEST; rel=WARNING; health=DENTAL_DISCOMFORT; wflag=1
+mình bị sâu răng, cho mình ly trà sữa => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Tôi đau răng, cho tôi snack giòn nhé. => class=FOOD_REQUEST; rel=WARNING; wflag=1
+vừa nhổ răng xong, tìm cho mình cháo gà => class=FOOD_REQUEST; rel=WARNING; health=DENTAL_DISCOMFORT; wflag=1; warning=yes
+Họng mình đang rát, cho mình ly nước đá chanh. => class=FOOD_REQUEST; rel=WARNING; health=THROAT_DISCOMFORT; wflag=1
+Tôi bị viêm họng nhưng thèm lẩu cay. => class=FOOD_REQUEST; rel=WARNING; health=THROAT_DISCOMFORT; wflag=1
+khản tiếng rồi, cho mình bát súp nóng => class=FOOD_REQUEST; rel=WARNING; wflag=1
+đau họng mà vẫn muốn ăn bim bim => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Em đau họng, anh gợi ý giúp em món cháo mềm. => class=FOOD_REQUEST; rel=WARNING; wflag=1
+bụng mình không ổn lắm, cho mình bát cháo trắng => class=FOOD_REQUEST; rel=WARNING; health=STOMACH_SENSITIVITY; wflag=1
+Mình hay bị trào ngược mà tối nay muốn ăn gà rán. => class=FOOD_REQUEST; rel=WARNING; wflag=1
+bị đầy bụng, mình thèm ly trà đá => class=FOOD_REQUEST; rel=WARNING; wflag=1
+dạ dày yếu mà lại muốn ăn kim chi chua cay => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Đau bao tử rồi mà vẫn thèm mì cay cấp độ 5. => class=FOOD_REQUEST; rel=WARNING; wflag=1
+bị tiêu chảy, tìm giúp mình món dễ tiêu => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Tôi bị tiểu đường nhưng hôm nay muốn ăn chè. => class=FOOD_REQUEST; rel=WARNING; health=DIABETES_CONCERN; wflag=1
+bị tiểu đường mà thèm bánh kem quá => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Mẹ tôi bị tiểu đường, nhờ tìm giúp bánh trung thu. => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Tôi bị cao huyết áp mà thèm cá kho mặn. => class=FOOD_REQUEST; rel=WARNING; health=HIGH_BLOOD_PRESSURE; wflag=1
+huyết áp cao nhưng hôm nay muốn ăn dưa muối với thịt kho => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Tôi mới ốm dậy mà thèm gà rán. => class=FOOD_REQUEST; rel=WARNING; health=SICK_RECOVERING; wflag=1
+đang cảm lạnh, cho mình sinh tố đá => class=FOOD_REQUEST; rel=WARNING; wflag=1
+con mình đang ốm, cần bát cháo loãng. => class=FOOD_REQUEST; rel=WARNING; wflag=1; warning=yes
+mình mới hết sốt, muốn tìm món dễ tiêu => class=FOOD_REQUEST; rel=WARNING; wflag=1
+Mình ăn cay là khó chịu mà vẫn muốn thử mì cay. => class=FOOD_REQUEST; rel=WARNING; health=SPICY_SENSITIVITY; wflag=1
+nhạy cảm với đồ cay nhưng tối nay thèm lẩu Thái => class=FOOD_REQUEST; rel=WARNING; health=SPICY_SENSITIVITY; wflag=1
+an cay la kho chiu, tim giup minh bun bo cay => class=FOOD_REQUEST; rel=WARNING; wflag=1
+dau hong, muon an lau cay => class=FOOD_REQUEST; rel=WARNING; wflag=1

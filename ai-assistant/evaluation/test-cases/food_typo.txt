@@ -1,0 +1,31 @@
+# Food · Typo - a misspelt food name is NEVER silently turned into a food: the assistant asks "Bạn muốn tìm món {food} phải không?" (CASE A, understanding not certain).
+# Spacing and 3+ repeated letters are exact variants ("su shi", "sushiii"); a listed typo, a one-edit slip of a long name or doubled letters need a yes.
+shushi => class=FOOD_REQUEST; sub=FOOD_NAME_UNCERTAIN; resp=CLARIFICATION; key=FOOD_NAME_CONFIRM; act=ASK_CLARIFICATION; st.food=
+susi => sub=FOOD_NAME_UNCERTAIN; resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+cho tôi shushi => sub=FOOD_NAME_UNCERTAIN; resp=CLARIFICATION; key=FOOD_NAME_CONFIRM; not=NO_MATCH
+thèm shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+tôi muốn ăn shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+shushi ở Cầu Giấy => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+shusi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+hamburgur => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+comm tấm => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+su shi => class=FOOD_REQUEST; resp=NO_MATCH; notice=FOOD_NAME_NORMALIZED; st.food=sushi
+thèm su shi => resp=NO_MATCH; st.food=sushi
+sushiii => resp=NO_MATCH; st.food=sushi
+pizzza => resp=NO_MATCH; st.food=pizza
+phooo => resp=FOOD_MATCH; intent=NOODLES
+=== ft-01 | typo, then the user confirms: understanding succeeded, the catalog has no sushi (CASE A -> CASE B)
+cho tôi shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM; st.food=
+Đúng rồi => resp=NO_MATCH; act=NO_MATCH; st.food=sushi; notice=FOOD_NAME_CONFIRMED
+=== ft-02 | typo, the user says no: ask for the name, change nothing
+tôi muốn ăn shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+Không phải => resp=CLARIFICATION; key=FOOD_NAME_RETRY; st.food=
+=== ft-03 | typo, the user types something else: the guess is dropped
+shushi => key=FOOD_NAME_CONFIRM
+Tôi muốn ăn phở dưới 40k => resp=FOOD_MATCH; intent=NOODLES; st.price=40000; st.food=
+=== ft-04 | a confirmed typo keeps its constraints
+shushi dưới 50k ở Cầu Giấy => key=FOOD_NAME_CONFIRM
+ừ => st.food=sushi; st.price=50000; st.loc=Cầu Giấy; resp=NO_MATCH
+=== ft-05 | a typo asked, an unrelated message in between does not confirm it
+comm tấm => key=FOOD_NAME_CONFIRM
+Thời tiết hôm nay thế nào? => resp=OUT_OF_SCOPE; st.food=

@@ -21,8 +21,8 @@ from baseline import KeywordBaseline  # noqa: E402
 from common.dialogue_state import new_state  # noqa: E402
 from pipeline import CONTEXT_OPERATIONS, RESPONSE_TYPES, Pipeline, Session, run_stateless  # noqa: E402
 
-OUTPUT_KEYS = {"contract_version", "message", "request_class", "subtype", "intent", "confidence", "constraints", "context_operation", "context_ops", "reference", "response_type", "response_key",
-               "response_text", "clarification", "safety_flags", "notices", "needs_backend", "search_query", "state", "state_spec", "trace", "turn"}
+OUTPUT_KEYS = {"health", "warning_text", "response_action", "contract_version", "message", "request_class", "subtype", "intent", "confidence", "constraints", "context_operation", "context_ops", "reference", "response_type", "response_key",
+               "response_text", "clarification", "safety_flags", "notices", "needs_backend", "search_query", "state", "state_spec", "trace", "turn", "audit_events", "product_query"}
 
 
 def pipe(rules=True):
@@ -198,9 +198,14 @@ class PipelineBehaviour(unittest.TestCase):
         self.assertEqual(o["response_text"].count("?"), 1)
 
     def test_contradiction_is_never_resolved_silently(self):
-        for t in ("Tôi muốn ăn chay nhưng muốn có thịt.", "Tôi muốn ăn cay nhưng không được cay."):
+        # health policy (reports/health-context-audit.md): the constraint is KEPT in the state, the blocked item is not searched, one clarification
+        for t, key in (("Tôi muốn ăn chay nhưng muốn có thịt.", "diet"), ("Tôi muốn ăn cay nhưng không được cay.", "avoid")):
             o = pipe().process(t, Session())
-            self.assertEqual((o["response_type"], o["context_operation"], o["state"]["intent"]), ("CLARIFICATION", "UNCLEAR", []), t)
+            self.assertEqual((o["response_type"], o["context_operation"], o["health"]["relation"]), ("CLARIFICATION", "UNCLEAR", "CONFLICT"), t)
+            self.assertTrue(o["state"][key], f"{t}: the {key} constraint must stay in the state")
+            self.assertFalse(o["needs_backend"])
+        o = pipe().process("Tôi muốn ăn món dưới 30k nhưng món phải thật sang.", Session())
+        self.assertEqual((o["response_type"], o["state"]["intent"]), ("CLARIFICATION", []))      # the non-health contradiction still leaves the state untouched
 
     def test_delivery_request_gets_the_pickup_notice(self):
         o = pipe().process("Cho tôi cơm gà và giao về nhà luôn.", Session())
@@ -241,7 +246,7 @@ class PipelineBehaviour(unittest.TestCase):
 
 class CaseFiles(unittest.TestCase):
     def test_every_case_file_parses_and_uses_known_keys(self):
-        known = {"resp", "not", "key", "class", "sub", "op", "intent", "avoid", "diet", "health", "meal", "price", "minprice", "loc", "time", "slots", "notice", "flag", "catalog"}
+        known = {"resp", "not", "key", "class", "sub", "op", "intent", "avoid", "diet", "health", "meal", "price", "minprice", "loc", "time", "slots", "notice", "flag", "catalog", "rel", "policy", "wflag", "warning", "trait", "hg", "act"}
         data = CS.load_all()
         self.assertGreaterEqual(len(data), 14)
         ids = set()

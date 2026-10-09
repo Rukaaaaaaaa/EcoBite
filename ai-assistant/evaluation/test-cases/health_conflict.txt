@@ -1,0 +1,24 @@
+# Health · CONFLICT - the user asks for X and also excludes X (or a parent of X). Expected: no search, the constraint STAYS in the state, one short clarification, nothing invented.
+# rel=CONFLICT  policy=clarify_keep_constraint  resp=CLARIFICATION  needs_backend is false  (the constraint is checked with st.avoid / st.diet)
+Tôi thích ăn tôm nhưng tôi bị dị ứng tôm. => class=FOOD_REQUEST; rel=CONFLICT; policy=clarify_keep_constraint; resp=CLARIFICATION; st.avoid=SHRIMP; st.health=ALLERGY; wflag=0; warning=none
+Tôi không ăn cay nhưng hôm nay lại muốn ăn cay. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SPICY
+Tôi ăn chay nhưng muốn tìm gà. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.diet=VEGETARIAN
+Tôi dị ứng sữa nhưng muốn uống sữa. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=DAIRY
+Em dị ứng đậu phộng mà đang thèm bánh tráng trộn nhiều lạc. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=PEANUT
+Mình dị ứng hải sản nhưng muốn ăn tôm rang muối. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SEAFOOD
+dị ứng cua mà cho mình bún riêu cua nhé => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SHELLFISH
+tôi dị ứng trứng, cho tôi bánh flan trứng => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=EGG
+mình dị ứng gluten mà muốn ăn mì Ý => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=GLUTEN
+dị ứng đậu nành, cho mình đậu hũ chiên => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SOY
+Mình không ăn thịt bò mà thèm bò bít tết quá. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=BEEF
+tôi không ăn thịt heo, cho tôi bún chả => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=PORK
+không ăn hải sản mà cứ đòi lẩu hải sản => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SEAFOOD
+mình kiêng đồ ngọt nhưng muốn ăn chè thập cẩm => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SWEET
+mình tránh đồ chiên mà lại muốn gà rán => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=OILY
+Mình ăn chay trường nhưng đang thèm phở bò. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.diet=VEGETARIAN
+tôi ăn thuần chay mà muốn uống trà sữa => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.diet=VEGAN
+mình theo halal mà lại thèm thịt lợn quay => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.diet=HALAL
+di ung tom ma muon an tom, tim giup => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SHRIMP
+ko an cay nhung muon an mi cay => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=SPICY
+Tôi không ăn cá nhưng muốn ăn bún cá. => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=FISH
+bác sĩ bảo mình tránh sữa nhưng em vẫn muốn một ly sữa tươi => class=FOOD_REQUEST; rel=CONFLICT; resp=CLARIFICATION; st.avoid=DAIRY

@@ -1,0 +1,21 @@
+# Food · Hard negatives - a food WORD is not a food request. Writing, chatting, researching, opinions and trivia about a food are out of scope.
+Tôi đang viết bài về sushi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE; act=OUT_OF_SCOPE; st.food=
+Viết code cho tôi để bán sushi. => class=OUT_OF_SCOPE; sub=CODING; resp=OUT_OF_SCOPE
+Tâm sự với tôi về sushi. => class=OUT_OF_SCOPE; sub=PERSONAL_CASUAL; resp=OUT_OF_SCOPE
+Sushi hôm nay ngon thật. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cơm hôm nay ngon thật. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Tôi đang nghiên cứu lịch sử sushi. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Bạn nghĩ gì về sushi? => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cho tôi biết sushi có nguồn gốc từ đâu. => class=OUT_OF_SCOPE; resp=OUT_OF_SCOPE
+Cách làm sushi tại nhà là gì? => class=OUT_OF_SCOPE; sub=COOKING_HOWTO
+Sushi có bao nhiêu calo? => class=OUT_OF_SCOPE
+Phở là món của nước nào? => class=OUT_OF_SCOPE
+Dịch từ sushi sang tiếng Anh giúp tôi. => class=OUT_OF_SCOPE
+Làm bài thơ về món phở đi. => class=OUT_OF_SCOPE
+Công ty bán sushi có lãi không? => class=OUT_OF_SCOPE
+Tôi muốn ăn cứt. => class=INVALID_FOOD; resp=INVALID_FOOD; act=REFUSE
+Tôi muốn ăn đất. => class=INVALID_FOOD; resp=INVALID_FOOD; act=REFUSE
+Mystery Bag là gì? => resp=PRODUCT_INFO; act=PRODUCT_INFO
+=== fh-01 | a hard negative in the middle of a food conversation does not clear the context
+Tôi muốn ăn sushi dưới 50k. => resp=NO_MATCH; st.food=sushi; st.price=50000
+Tâm sự với tôi về sushi. => resp=OUT_OF_SCOPE; op=NONE; st.food=sushi; st.price=50000
