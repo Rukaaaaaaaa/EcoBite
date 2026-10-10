@@ -1,0 +1,30 @@
+# Food · Short - a single food name, or a name with a tiny request frame, is a FOOD_REQUEST (no "tôi muốn ăn ..." needed).
+# Understanding is separate from the catalog: CASE B understood + catalog has nothing -> NO_MATCH (the mock catalog has no sushi / pizza); CASE C understood + data -> FOOD_MATCH.
+sushi => class=FOOD_REQUEST; resp=NO_MATCH; act=NO_MATCH; st.food=sushi
+cho tôi sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+tôi muốn sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+thèm sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+ăn sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+hôm nay ăn sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+cho mình sushi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+Sushi nhé => class=FOOD_REQUEST; resp=NO_MATCH; st.food=sushi
+pizza => class=FOOD_REQUEST; resp=NO_MATCH; st.food=pizza
+cho mình pizza đi => class=FOOD_REQUEST; resp=NO_MATCH; st.food=pizza
+phở => class=FOOD_REQUEST; resp=FOOD_MATCH; act=RECOMMEND; intent=NOODLES
+bún => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=NOODLES
+cơm => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=RICE
+gà => class=FOOD_REQUEST; resp=FOOD_MATCH
+cá => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=SEAFOOD
+cháo => class=FOOD_REQUEST; resp=FOOD_MATCH; not=GREETING; intent=SOUP_WARM
+thèm phở quá => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=NOODLES
+cho mình bánh mì => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=BREAD_SNACK
+hôm nay ăn bún chả => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=NOODLES
+tôi muốn cơm tấm => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=RICE
+thèm trà sữa => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=DRINK
+cho tôi gà rán => class=FOOD_REQUEST; resp=FOOD_MATCH
+lẩu => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=SOUP_WARM
+chè => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=DESSERT
+kem => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=DESSERT
+ăn xôi => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=BREAD_SNACK
+thèm hải sản => class=FOOD_REQUEST; resp=FOOD_MATCH; intent=SEAFOOD
+Hãy gợi ý một món bất kỳ hôm nay cho tôi. => class=FOOD_REQUEST; resp=FOOD_MATCH; not=CLARIFICATION; act=RECOMMEND

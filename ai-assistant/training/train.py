@@ -10,6 +10,7 @@ validation split -> save to models/ecobite-intent-v0/. The test split is NOT tou
 import argparse
 import copy
 import json
+import os
 import random
 import subprocess
 import sys
@@ -24,8 +25,11 @@ import config as C  # noqa: E402
 from common.labels import HEADS  # noqa: E402
 
 
+DATA_DIR = C.PROCESSED_DIR
+
+
 def read_jsonl(name: str) -> list[dict]:
-    return [json.loads(l) for l in (C.PROCESSED_DIR / f"{name}.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
+    return [json.loads(l) for l in (DATA_DIR / f"{name}.jsonl").read_text(encoding="utf8").splitlines() if l.strip()]
 
 
 def targets(rec: dict) -> dict[str, list]:
@@ -46,8 +50,20 @@ def targets(rec: dict) -> dict[str, list]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=C.EPOCHS)
+    ap.add_argument("--data-dir", type=Path, default=C.PROCESSED_DIR, help="folder with train.jsonl and validation.jsonl (default: dataset/processed = v0.1)")
+    ap.add_argument("--model-dir", type=Path, default=C.MODEL_DIR, help="where the model is saved (default: models/ecobite-intent-v0; never overwritten unless you pass it)")
+    ap.add_argument("--patience", type=int, default=C.PATIENCE)
+    ap.add_argument("--seed", type=int, default=C.SEED)
+    ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = library default)")
+    ap.add_argument("--version", default="v0", help="label stored in meta.json")
     ap.add_argument("--skip-validation", action="store_true")
     args = ap.parse_args()
+    global DATA_DIR
+    DATA_DIR = args.data_dir
+    custom = args.data_dir != C.PROCESSED_DIR
+    if custom and args.model_dir == C.MODEL_DIR and not os.environ.get("ECOBITE_MODEL_DIR"):
+        print("Refusing to overwrite the default model with custom data: pass --model-dir.")
+        return 2
 
     try:
         import torch
@@ -58,13 +74,15 @@ def main() -> int:
         print(f"Training environment is not ready: {e}\nInstall with: pip install -r requirements.txt")
         return 2
 
-    if not args.skip_validation:
+    if not args.skip_validation and not custom:      # validate_dataset.py checks the v0.1 files; custom data has its own validators
         if subprocess.call([sys.executable, str(ROOT / "training" / "validate_dataset.py")], stdout=subprocess.DEVNULL):
             print("Dataset validation failed - fix the dataset first (see reports/dataset_validation.md).")
             return 1
 
-    random.seed(C.SEED)
-    torch.manual_seed(C.SEED)
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if args.threads:
+        torch.set_num_threads(args.threads)
     train, val = read_jsonl("train"), read_jsonl("validation")
     print(f"train {len(train)} | validation {len(val)} | base model {C.BASE_MODEL}")
     try:
@@ -129,6 +147,7 @@ def main() -> int:
         return (f1(tp, fp, fn) + f1(utp, ufp, ufn)) / 2, f1(tp, fp, fn)
 
     best, best_state, bad = -1.0, None, 0
+    history = []
     t0 = time.time()
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -142,26 +161,34 @@ def main() -> int:
             running += loss.item()
         score, micro = validation_score()
         print(f"epoch {epoch:>2}/{args.epochs}  train_loss {running:.3f}  val_score {score:.4f} (intent micro-F1 {micro:.4f})  [{time.time() - t0:.0f}s]")
+        history.append({"epoch": epoch, "train_loss": round(running, 4), "val_score": round(score, 4), "val_intent_micro_f1": round(micro, 4), "seconds": round(time.time() - t0)})
         if score > best:
             best, best_state, bad = score, copy.deepcopy(model.state_dict()), 0
         else:
             bad += 1
-            if bad >= C.PATIENCE:
-                print(f"early stop (no improvement for {C.PATIENCE} epochs)")
+            if bad >= args.patience:
+                print(f"early stop (no improvement for {args.patience} epochs)")
                 break
 
     model.load_state_dict(best_state)
-    C.MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    model.encoder.save_pretrained(C.MODEL_DIR / "encoder")
-    tok.save_pretrained(C.MODEL_DIR / "encoder")
-    torch.save(model.heads.state_dict(), C.MODEL_DIR / "heads.pt")
+    md = args.model_dir
+    md.mkdir(parents=True, exist_ok=True)
+    model.encoder.save_pretrained(md / "encoder")
+    tok.save_pretrained(md / "encoder")
+    torch.save(model.heads.state_dict(), md / "heads.pt")
+    import transformers
     meta = {
         "base_model": C.BASE_MODEL, "best_validation_score": round(best, 4), "epochs_requested": args.epochs,
-        "train_size": len(train), "validation_size": len(val), "max_length": C.MAX_LENGTH, "seed": C.SEED,
+        "train_size": len(train), "validation_size": len(val), "max_length": C.MAX_LENGTH, "seed": args.seed,
+        "version": args.version, "dataset": str(args.data_dir.relative_to(ROOT)) if args.data_dir.is_relative_to(ROOT) else str(args.data_dir),
+        "hyperparameters": {"batch_size": C.BATCH_SIZE, "learning_rate": C.LEARNING_RATE, "head_learning_rate": C.HEAD_LEARNING_RATE, "weight_decay": C.WEIGHT_DECAY, "warmup_ratio": C.WARMUP_RATIO, "patience": args.patience,
+                            "label_threshold": C.LABEL_THRESHOLD, "unknown_threshold": C.UNKNOWN_THRESHOLD},
+        "epochs_run": len(history), "best_epoch": max(history, key=lambda h: h["val_score"])["epoch"], "training_seconds": round(time.time() - t0), "history": history,
+        "torch": torch.__version__, "transformers": transformers.__version__, "cpu_threads": torch.get_num_threads(),
         "heads": {h: labels for h, (labels, _) in HEADS.items()},
     }
-    (C.MODEL_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf8")
-    print(f"saved model to {C.MODEL_DIR}\nbest validation score {best:.4f}. Now run: python training/evaluate.py")
+    (md / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf8")
+    print(f"saved model to {md}\nbest validation score {best:.4f} after {len(history)} epochs, {time.time() - t0:.0f}s. Now run: python training/evaluate.py")
     return 0
 
 

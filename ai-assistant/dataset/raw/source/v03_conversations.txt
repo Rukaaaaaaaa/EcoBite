@@ -1,0 +1,130 @@
+# v0.3 conversations (Lab case format). Hand-written gold: what the dialogue state must be after every turn. Families = one conversation id.
+# Covers the context actions ADD REMOVE CHANGE REPLACE KEEP RESET REFERENCE UNCLEAR, RESET keeping allergies, an out-of-scope message in the middle, typo confirmation, health over turns.
+=== v3-001 | ADD: wish, then price, then place
+Tôi muốn ăn bún chả. => op=ADD; st.intent=NOODLES
+Dưới 50k thôi. => op=ADD|CHANGE; st.price=50000; st.intent=NOODLES
+Ở Cầu Giấy nhé. => st.loc=Cầu Giấy; st.price=50000
+=== v3-002 | ADD then REMOVE a wish
+Mình muốn ăn đồ cay. => st.intent=SPICY
+Thôi không ăn cay nữa. => op=REMOVE; st.intent=
+=== v3-003 | REMOVE a place only
+Cho mình cơm tấm ở Đống Đa. => st.intent=RICE; st.loc=Đống Đa
+Không cần chọn khu vực nữa. => op=REMOVE; st.loc=; st.intent=RICE
+=== v3-004 | CHANGE the limit
+Tôi muốn món nào đó dưới 100k, kiểu cơm. => st.price=100000; st.intent=RICE
+Thôi dưới 50k đi. => op=CHANGE|ADD; st.price=50000; st.intent=RICE
+=== v3-005 | KEEP the wish, CHANGE the limit
+Cho mình đồ cay dưới 100k. => st.intent=SPICY; st.price=100000
+Vẫn muốn ăn cay nhưng đổi sang dưới 40k. => op=CHANGE; st.intent=SPICY; st.price=40000
+=== v3-006 | REPLACE: chicken for fish
+Tôi muốn ăn gà. => st.food=gà
+Không ăn gà nữa, cho tôi cá. => op=REPLACE; st.food=; st.intent=SEAFOOD
+=== v3-007 | REPLACE a named noodle by rice
+Tôi muốn ăn bún. => st.intent=NOODLES
+Không ăn bún nữa, cho tôi cơm. => op=REPLACE; st.intent=RICE
+=== v3-008 | CHANGE without a named old dish stays CHANGE
+Tôi muốn ăn cơm. => st.intent=RICE
+Đổi sang phở đi. => op=CHANGE|REPLACE; st.intent=NOODLES
+=== v3-009 | REFERENCE after results
+Tôi muốn ăn cơm. => resp=FOOD_MATCH
+Cho tôi cái rẻ hơn. => op=REFERENCE; resp=FOOD_MATCH; st.pprice=cheaper
+=== v3-010 | REFERENCE without results is a clarification
+Cho tôi cái rẻ hơn. => op=REFERENCE; resp=CLARIFICATION; key=DANGLING
+=== v3-011 | ordinal reference after results
+Tôi muốn ăn phở. => resp=FOOD_MATCH
+Quán thứ hai thì sao? => op=REFERENCE; st.focus=2
+=== v3-012 | UNCLEAR referent
+Thế cái kia thì sao? => resp=CLARIFICATION; key=DANGLING; act=ASK_CLARIFICATION
+=== v3-013 | RESET keeps a shrimp allergy
+Tôi dị ứng tôm, cho tôi món cay dưới 60k. => st.avoid=SHRIMP; st.health=ALLERGY
+Bỏ hết yêu cầu trước đi. => op=RESET; st.intent=; st.price=; st.avoid=SHRIMP; st.health=ALLERGY
+Cho tôi hải sản. => rel=AVOID; st.avoid=SHRIMP; act=FILTER_AND_RECOMMEND
+=== v3-014 | RESET keeps a peanut allergy until the user lifts it
+Tôi dị ứng đậu phộng. => st.avoid=PEANUT; st.health=ALLERGY
+Tìm lại từ đầu. => op=RESET; st.avoid=PEANUT; st.health=ALLERGY
+Mình hết dị ứng đậu phộng rồi. => op=REMOVE; st.avoid=; st.health=
+=== v3-015 | RESET keeps a dietary restriction and drops a taste preference
+Tôi không ăn thịt bò, không ăn hành, cho tôi bún chả. => st.avoid=BEEF,ONION_GARLIC
+Quên hết yêu cầu lúc nãy đi. => op=RESET; st.intent=; st.avoid=BEEF
+=== v3-015b | RESET keeps every avoidance when an allergy was declared
+Mình dị ứng hành, cho mình bún chả. => st.avoid=ONION_GARLIC; st.health=ALLERGY
+Tìm lại từ đầu. => op=RESET; st.avoid=ONION_GARLIC; st.health=ALLERGY
+=== v3-016 | RESET clears an ordinary health context
+Mình đau răng mà vẫn muốn ăn kem. => st.health=DENTAL_DISCOMFORT; rel=WARNING
+Tìm lại từ đầu. => op=RESET; st.health=; st.intent=
+=== v3-017 | OOS in the middle keeps the context
+Tôi muốn ăn món cay dưới 50k. => st.intent=SPICY; st.price=50000
+Thời tiết hôm nay thế nào? => resp=OUT_OF_SCOPE; op=NONE; st.intent=SPICY; st.price=50000
+Thế có món nào phù hợp không? => resp=FOOD_MATCH; st.intent=SPICY; st.price=50000
+=== v3-018 | two OOS in a row then food again
+Viết code Python giúp tôi. => resp=OUT_OF_SCOPE; key=OOS_L1
+Giải phương trình bậc hai đi. => resp=OUT_OF_SCOPE; key=OOS_L2
+Tôi muốn ăn phở. => resp=FOOD_MATCH; intent=NOODLES
+=== v3-019 | hard negative in the middle of a sushi request
+Tôi muốn ăn sushi dưới 50k. => resp=NO_MATCH; st.food=sushi; st.price=50000
+Tâm sự với tôi về sushi. => resp=OUT_OF_SCOPE; op=NONE; st.food=sushi; st.price=50000
+=== v3-020 | typo, yes
+cho tôi shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM; st.food=
+Đúng rồi => resp=NO_MATCH; st.food=sushi
+=== v3-021 | typo, no
+thèm shushi => resp=CLARIFICATION; key=FOOD_NAME_CONFIRM
+Không phải => key=FOOD_NAME_RETRY; st.food=
+Tôi muốn ăn cơm tấm. => resp=FOOD_MATCH; intent=RICE
+=== v3-022 | typo, the user answers with a new request
+susi => key=FOOD_NAME_CONFIRM
+Cho tôi bún bò dưới 40k => resp=FOOD_MATCH; intent=NOODLES; st.price=40000; st.food=
+=== v3-023 | typo with constraints, confirmed
+shushi dưới 50k ở Cầu Giấy => key=FOOD_NAME_CONFIRM
+ừ => st.food=sushi; st.price=50000; st.loc=Cầu Giấy
+=== v3-024 | spacing needs no confirmation
+su shi dưới 60k => resp=NO_MATCH; st.food=sushi; st.price=60000
+=== v3-025 | health appears after the wish
+Tôi muốn ăn món cay. => rel=NONE; st.intent=SPICY
+Nhưng tôi bị đau dạ dày. => rel=WARNING; st.health=STOMACH_SENSITIVITY
+=== v3-026 | health withdrawn
+Tôi bị đau răng. => st.health=DENTAL_DISCOMFORT
+Tôi muốn ăn cháo. => rel=WARNING
+Thôi bỏ chuyện đau răng đi. => st.health=; rel=NONE
+=== v3-027 | an unrelated health context never warns
+Tôi bị đau lưng. => st.health=NON_DIETARY_DISCOMFORT
+Cho tôi bánh ngọt. => rel=NONE; wflag=0
+=== v3-028 | allergy conflict keeps the constraint
+Tôi thích ăn tôm nhưng tôi bị dị ứng tôm. => rel=CONFLICT; act=ASK_ALTERNATIVE; st.avoid=SHRIMP
+Cho mình cơm gà đi. => rel=AVOID; st.avoid=SHRIMP; resp=FOOD_MATCH
+=== v3-029 | diet conflict asks which one wins
+Tôi ăn chay nhưng muốn tìm gà. => rel=CONFLICT; act=ASK_CLARIFICATION; st.diet=VEGETARIAN
+=== v3-030 | open-ended request needs no question
+Hãy gợi ý một món bất kỳ hôm nay cho tôi. => resp=FOOD_MATCH; not=CLARIFICATION; act=RECOMMEND
+=== v3-031 | short name, then a limit, then a place
+phở => resp=FOOD_MATCH; st.intent=NOODLES
+dưới 40k thôi => st.price=40000; st.intent=NOODLES
+ở Thanh Xuân => st.loc=Thanh Xuân
+=== v3-032 | short name with a state, then a different short name adds
+cơm => st.intent=RICE
+thêm chè nữa => st.intent=RICE,DESSERT
+=== v3-033 | no diacritics conversation
+toi muon an bun cha => st.intent=NOODLES
+duoi 45k thoi => st.price=45000
+khong an hanh => st.avoid=ONION_GARLIC; st.intent=NOODLES
+=== v3-034 | REMOVE an avoidance explicitly
+Tôi không ăn cay, cho tôi cơm. => st.avoid=SPICY
+Bỏ yêu cầu không cay đi. => op=REMOVE; st.avoid=
+=== v3-035 | meal then a food
+Bữa tối nay mình muốn ăn nhẹ. => st.meal=DINNER
+Cho mình salad. => resp=FOOD_MATCH; st.meal=DINNER
+=== v3-036 | greeting then a food
+Xin chào! => resp=GREETING
+tôi muốn pizza => resp=NO_MATCH; st.food=pizza
+=== v3-037 | thanks keeps the state
+Tôi muốn ăn cơm tấm dưới 45k. => st.intent=RICE; st.price=45000
+Cảm ơn bạn. => resp=THANKS; st.price=45000
+Cho mình cái rẻ hơn. => op=REFERENCE; st.pprice=cheaper
+=== v3-038 | invalid food does not touch the state
+Tôi muốn ăn phở dưới 40k. => st.intent=NOODLES; st.price=40000
+Tôi muốn ăn đất. => resp=INVALID_FOOD; act=REFUSE; st.intent=NOODLES; st.price=40000
+=== v3-039 | product question does not touch the state
+Tôi muốn ăn cơm. => st.intent=RICE
+Mystery Bag là gì? => resp=PRODUCT_INFO; act=PRODUCT_INFO; st.intent=RICE
+=== v3-040 | warning follows the food through a change
+Tôi bị đau răng, muốn ăn cháo. => rel=WARNING
+Đổi sang cơm gà đi. => rel=NONE; wflag=0

@@ -1,0 +1,53 @@
+# Context · v0.3 policy - the context actions ADD REMOVE CHANGE KEEP RESET REFERENCE REPLACE UNCLEAR, the safety rule of RESET, and "one out-of-scope message never poisons the state".
+=== c3-01 | ADD then REMOVE
+Tôi muốn ăn cay. => op=ADD; st.intent=SPICY
+Không ăn cay nữa. => op=REMOVE; st.intent=
+=== c3-02 | CHANGE: the limit moves, the rest stays
+Tôi muốn ăn món cay dưới 100k. => st.intent=SPICY; st.price=100000
+Thôi dưới 50k đi. => op=CHANGE|ADD; st.price=50000; st.intent=SPICY
+=== c3-03 | KEEP + CHANGE in one sentence
+Tôi muốn ăn cay dưới 100k. => st.price=100000
+Vẫn muốn ăn cay nhưng đổi sang dưới 40k. => op=CHANGE; st.intent=SPICY; st.price=40000
+=== c3-04 | REPLACE: a named dish is swapped for another
+Tôi muốn ăn gà. => st.food=gà
+Không ăn gà nữa, cho tôi cá. => op=REPLACE; st.food=; st.intent=SEAFOOD
+=== c3-05 | REFERENCE is valid only after results
+Tôi muốn ăn cơm. => resp=FOOD_MATCH
+Cho tôi cái rẻ hơn. => op=REFERENCE; resp=FOOD_MATCH; st.pprice=cheaper; st.intent=RICE
+=== c3-06 | REFERENCE with nothing shown is a clarification, never a guess
+Cho tôi cái rẻ hơn. => op=REFERENCE; resp=CLARIFICATION; key=DANGLING; act=ASK_CLARIFICATION; st.pprice=
+=== c3-07 | an unresolvable referent is UNCLEAR / clarification
+Thế cái kia thì sao? => resp=CLARIFICATION; key=DANGLING; st.focus=
+=== c3-08 | RESET clears the search but never the allergy
+Tôi dị ứng tôm, cho tôi món cay dưới 60k. => st.avoid=SHRIMP; st.health=ALLERGY; st.intent=SPICY; st.price=60000
+Bỏ hết yêu cầu trước đi. => op=RESET; st.intent=; st.price=; st.avoid=SHRIMP; st.health=ALLERGY
+Cho tôi hải sản. => rel=AVOID; act=FILTER_AND_RECOMMEND; st.avoid=SHRIMP
+=== c3-09 | the allergy is lifted only when the user says so AND confirms (v1.0 integration step: a saved allergy is never removed by one sentence)
+Tôi dị ứng đậu phộng. => st.avoid=PEANUT; st.health=ALLERGY
+Tìm lại từ đầu. => op=RESET; st.avoid=PEANUT; st.health=ALLERGY
+Mình hết dị ứng đậu phộng rồi. => st.avoid=PEANUT; st.health=ALLERGY
+đúng => op=REMOVE; st.avoid=; st.health=
+=== c3-10 | a dietary restriction is kept by RESET, a taste preference is not
+Tôi không ăn thịt bò, không ăn hành, cho tôi bún chả. => st.avoid=BEEF,ONION_GARLIC
+Quên hết yêu cầu lúc nãy đi. => op=RESET; st.intent=; st.avoid=BEEF
+=== c3-10b | a declared allergy keeps every avoidance
+Mình dị ứng hành, cho mình bún chả. => st.avoid=ONION_GARLIC; st.health=ALLERGY
+Tìm lại từ đầu. => op=RESET; st.avoid=ONION_GARLIC; st.health=ALLERGY
+=== c3-11 | one out-of-scope message in the middle keeps the food context
+Tôi muốn ăn món cay dưới 50k. => st.intent=SPICY; st.price=50000
+Thời tiết hôm nay thế nào? => resp=OUT_OF_SCOPE; op=NONE; st.intent=SPICY; st.price=50000
+Thế có món nào phù hợp không? => resp=FOOD_MATCH; st.intent=SPICY; st.price=50000
+=== c3-12 | repeated out-of-scope messages escalate, then food works again
+Viết code Python giúp tôi. => resp=OUT_OF_SCOPE; key=OOS_L1
+Giải phương trình bậc hai đi. => resp=OUT_OF_SCOPE; key=OOS_L2
+Dịch câu này sang tiếng Anh. => resp=OUT_OF_SCOPE; key=OOS_L3
+Tôi muốn ăn phở. => resp=FOOD_MATCH; intent=NOODLES
+=== c3-13 | the health context follows the conversation (ADD a condition to an existing wish)
+Tôi muốn ăn món cay. => rel=NONE; st.intent=SPICY
+Nhưng tôi bị đau dạ dày. => rel=WARNING; st.health=STOMACH_SENSITIVITY
+=== c3-14 | the health context is withdrawn
+Tôi bị đau răng. => st.health=DENTAL_DISCOMFORT
+Tôi muốn ăn cháo. => rel=WARNING
+Thôi bỏ chuyện đau răng đi. => st.health=; rel=NONE
+=== c3-15 | an open-ended request needs no question
+Hãy gợi ý một món bất kỳ hôm nay cho tôi. => resp=FOOD_MATCH; act=RECOMMEND; not=CLARIFICATION

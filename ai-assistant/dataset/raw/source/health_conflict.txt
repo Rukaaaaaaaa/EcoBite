@@ -1,0 +1,84 @@
+# health-context dataset - relation CONFLICT: the user asks for X and also excludes X (or a parent of X). Nothing is searched; the constraint is kept; one short clarification.
+# wanted items = pref + trait (traits that are also avoid labels: SPICY SWEET OILY SALTY SOUR COLD RAW HARD_CRUNCHY).
+@rel=CONFLICT
+
+# ---- the brief's patterns -------------------------------------------------------------------------------------------------
+Tôi thích ăn tôm nhưng tôi bị dị ứng tôm || hc=ALLERGY; pref=SHRIMP; avoid=SHRIMP; kind=allergy
+Tôi không ăn cay nhưng hôm nay lại muốn ăn cay || pref=SPICY; trait=SPICY; avoid=SPICY; kind=avoid
+Tôi ăn chay nhưng muốn tìm gà || pref=CHICKEN; diet=VEGETARIAN; kind=restriction
+Tôi dị ứng sữa nhưng muốn uống sữa || hc=ALLERGY; pref=DAIRY; avoid=DAIRY; kind=allergy
+
+# ---- allergy vs craving ----------------------------------------------------------------------------------------------------
+mình dị ứng đậu phộng mà đang thèm bún đậu mắm tôm với lạc rang || hc=ALLERGY; pref=PEANUT; avoid=PEANUT; kind=allergy; st=long
+dị ứng hải sản nhưng muốn ăn lẩu hải sản || hc=ALLERGY; pref=SEAFOOD; avoid=SEAFOOD; kind=allergy
+Tôi bị dị ứng trứng, cho tôi bánh flan trứng nhé || hc=ALLERGY; pref=EGG; avoid=EGG; kind=allergy
+dị ứng hải sản mà vẫn muốn ăn tôm rang muối || hc=ALLERGY; pref=SHRIMP; avoid=SEAFOOD; kind=allergy
+bị dị ứng cua, nhưng muốn tìm bún riêu cua || hc=ALLERGY; pref=SHELLFISH; avoid=SHELLFISH; kind=allergy
+dị ứng cá mà thèm cá kho tộ quá || hc=ALLERGY; pref=FISH; avoid=FISH; kind=allergy
+tôi dị ứng gluten, cho tôi hai ổ bánh mì || hc=ALLERGY; pref=GLUTEN; avoid=GLUTEN; kind=allergy
+mình dị ứng đậu nành, nhưng muốn ăn đậu hũ sốt cà || hc=ALLERGY; pref=SOY; avoid=SOY; kind=allergy
+dị ứng hạt điều nhưng cho mình bánh hạt điều || hc=ALLERGY; pref=TREE_NUT; avoid=TREE_NUT; kind=allergy
+dị ứng tôm lắm, mà cứ thèm tôm nướng || hc=ALLERGY; pref=SHRIMP; avoid=SHRIMP; kind=allergy; st=colloquial
+di ung tom nhung muon an tom, tim giup || hc=ALLERGY; pref=SHRIMP; avoid=SHRIMP; kind=allergy; st=nodiac
+mình bị dị ứng sữa, cho mình trà sữa trân châu || hc=ALLERGY; pref=DAIRY; avoid=DAIRY; kind=allergy; trait=SWEET
+bị dị ứng thịt bò mà muốn ăn phở bò tái || hc=ALLERGY; pref=BEEF; avoid=BEEF; kind=allergy; trait=RAW
+dị ứng thịt gà, nhưng nay muốn ăn cơm gà Hải Nam || hc=ALLERGY; pref=CHICKEN; avoid=CHICKEN; kind=allergy
+dị ứng lạc nhưng thèm kẹo lạc || hc=ALLERGY; pref=PEANUT; avoid=PEANUT; kind=allergy
+em bị dị ứng đồ biển mà muốn mì Ý sốt hải sản || hc=ALLERGY; pref=SEAFOOD; avoid=SEAFOOD; kind=allergy; trait=; st=colloquial
+dị ứng rượu bia mà bạn tìm giúp mình quán nhậu bia hơi || hc=ALLERGY; pref=ALCOHOL; avoid=ALCOHOL; kind=allergy
+dị ứng sữa và trứng nhưng mình muốn bánh kem sữa trứng || hc=ALLERGY; pref=DAIRY,EGG; avoid=DAIRY,EGG; kind=allergy
+tôi dị ứng thịt heo, thèm bún chả thịt nướng || hc=ALLERGY; pref=PORK; avoid=PORK; kind=allergy
+
+# ---- "không ăn" vs craving ---------------------------------------------------------------------------------------------------
+mình không ăn tôm, nhưng hôm nay muốn thử tôm hùm || pref=SHRIMP; avoid=SHRIMP; kind=avoid
+tôi tránh thịt bò nhưng lại thèm bò bít tết || pref=BEEF; avoid=BEEF; kind=avoid
+không ăn được cay, mà hôm nay muốn ăn lẩu Thái chua cay || pref=SPICY; trait=SPICY,SOUR; avoid=SPICY; kind=avoid
+mình không ăn ngọt nhưng thèm trà sữa full đường || pref=SWEET; trait=SWEET; avoid=SWEET; kind=avoid
+tôi không dùng sữa mà muốn ly cà phê sữa đá || pref=DAIRY; trait=COLD; avoid=DAIRY; kind=avoid
+mình tránh đồ chiên rán nhưng lại muốn gà rán || pref=CHICKEN; trait=OILY; avoid=OILY; kind=avoid
+không ăn đậu phộng nhưng muốn bánh tráng trộn nhiều lạc || pref=PEANUT; avoid=PEANUT; kind=avoid
+tôi không ăn hành, mà muốn ăn hành phi thật nhiều || pref=ONION_GARLIC; avoid=ONION_GARLIC; kind=avoid
+không ăn rau mùi nhưng muốn ăn bún thang nhiều ngò || pref=CILANTRO; avoid=CILANTRO; kind=avoid
+tôi không ăn trứng nhưng muốn bánh mì trứng ốp la || pref=EGG,GLUTEN; avoid=EGG; kind=avoid
+mình không ăn thịt heo, cho mình bún chả nhiều thịt heo || pref=PORK; avoid=PORK; kind=avoid
+mình không uống bia nhưng tối nay muốn ra quán bia || pref=ALCOHOL; avoid=ALCOHOL; kind=avoid
+ko an cay nhung hom nay lai muon an cay, tim giup || pref=SPICY; trait=SPICY; avoid=SPICY; kind=avoid; st=nodiac,typo
+đừng gợi ý đồ chua nhé, mà cho mình canh chua cá lóc || pref=FISH; trait=SOUR; avoid=SOUR; kind=avoid
+mình tránh đồ lạnh nhưng đang rất muốn kem || pref=SWEET; trait=SWEET,COLD; avoid=COLD; kind=avoid
+mình không ăn đồ sống, cho mình gỏi cá sống || pref=FISH; trait=RAW; avoid=RAW; kind=avoid
+tôi không ăn đồ mặn mà thèm cá khô mặn || pref=FISH; trait=SALTY; avoid=SALTY; kind=avoid
+không ăn được đồ cứng nhưng muốn nhai kẹo cứng || trait=HARD_CRUNCHY,SWEET; pref=SWEET; avoid=HARD_CRUNCHY; kind=avoid
+không ăn cá nhưng cho mình bún cá || pref=FISH; avoid=FISH; kind=avoid
+mình tránh thịt nhưng muốn ăn bò nướng lá lốt || pref=BEEF; avoid=MEAT; kind=avoid
+không ăn hải sản mà cứ đòi lẩu hải sản, bạn tìm giúp mình || pref=SEAFOOD; avoid=SEAFOOD; kind=avoid; st=colloquial
+mình không ăn cua, tìm giúp mình bánh canh cua || pref=SHELLFISH; avoid=SHELLFISH; kind=avoid
+tôi không ăn hải sản, cho mình tôm nướng || pref=SHRIMP; avoid=SEAFOOD; kind=avoid
+mình không ăn đậu nành, cho mình sữa đậu nành nóng || pref=SOY; trait=HOT_TEMP; avoid=SOY; kind=avoid
+không dùng gluten, cho mình mì Ý bolognese || pref=GLUTEN; avoid=GLUTEN; kind=avoid
+
+# ---- diet vs craving -----------------------------------------------------------------------------------------------------------
+mình ăn chay trường mà đang thèm bò kho || pref=BEEF; diet=VEGETARIAN; kind=restriction
+tôi ăn chay, cho tôi phở bò || pref=BEEF; diet=VEGETARIAN; kind=restriction
+nhà mình ăn chay nhưng hôm nay muốn ăn cá chiên || pref=FISH; trait=OILY; diet=VEGETARIAN; kind=restriction
+mình ăn thuần chay mà muốn ăn trứng ốp la || pref=EGG; diet=VEGAN; kind=restriction
+ăn thuần chay nhưng thèm trà sữa || pref=DAIRY; trait=SWEET; diet=VEGAN; kind=restriction
+tôi ăn chay, tìm giúp mình bún chả thịt nướng || pref=PORK; diet=VEGETARIAN; kind=restriction
+an chay nhung muon an ga ran, tim giup || pref=CHICKEN; trait=OILY; diet=VEGETARIAN; kind=restriction; st=nodiac
+mình ăn halal nhưng muốn ăn thịt heo quay || pref=PORK; diet=HALAL; kind=restriction
+ăn halal mà tối nay muốn nhậu bia || pref=ALCOHOL; diet=HALAL; kind=restriction
+tôi đang ăn chay, cho mình hải sản nướng || pref=SEAFOOD; diet=VEGETARIAN; kind=restriction
+mình ăn chay nhưng muốn xôi gà || pref=CHICKEN; diet=VEGETARIAN; kind=restriction
+đang kiêng đường mà mình muốn ăn chè thập cẩm || pref=SWEET; trait=SWEET; avoid=SWEET; kind=restriction
+bị tiểu đường nên kiêng đường, nhưng hôm nay muốn ăn bánh kem || hc=DIABETES_CONCERN; pref=SWEET; trait=SWEET; avoid=SWEET; kind=restriction
+đang kiêng đồ chiên mà lại thèm khoai tây chiên || trait=OILY,HARD_CRUNCHY; avoid=OILY; kind=restriction
+tôi kiêng muối, vậy mà muốn ăn dưa cà muối || trait=SALTY,SOUR; avoid=SALTY; kind=restriction
+
+# ---- indirect / long / colloquial -------------------------------------------------------------------------------------------------
+Ủa mình dị ứng tôm mà sao lại đòi ăn tôm nhỉ, thôi cứ tìm tôm đi || hc=ALLERGY; pref=SHRIMP; avoid=SHRIMP; kind=allergy; st=indirect,colloquial
+biết là không ăn được cay nhưng mà thèm lắm, kiếm cho mình bún bò cay xé lưỡi || pref=BEEF; trait=SPICY; avoid=SPICY; kind=avoid; st=long,indirect
+bác sĩ bắt mình tránh sữa, nhưng em vẫn muốn một ly sữa tươi || pref=DAIRY; avoid=DAIRY; kind=avoid; st=indirect
+Ngày thường mình ăn chay, riêng hôm nay muốn ăn thịt nướng, tìm giúp nhé || pref=MEAT; diet=VEGETARIAN; kind=restriction; st=long
+tôi nói trước là dị ứng đậu phộng rồi nha, nhưng cho tôi cơm tấm với lạc rang || hc=ALLERGY; pref=PEANUT; avoid=PEANUT; kind=allergy; st=long
+mình đã bảo không ăn cay mà bạn lại hỏi món cay, thôi cho mình bún cay đi || pref=NOODLES; trait=SPICY; avoid=SPICY; kind=avoid; st=colloquial
+Dị ứng tôm nhưng cho mình thử một lần bún tôm || hc=ALLERGY; pref=SHRIMP; avoid=SHRIMP; kind=allergy
+mình bị dị ứng đậu phộng nhưng chỉ ăn một ít thôi, tìm giúp mình bánh có đậu phộng || hc=ALLERGY; pref=PEANUT; avoid=PEANUT; kind=allergy

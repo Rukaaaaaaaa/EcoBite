@@ -1,0 +1,49 @@
+{
+ "version": "v0.4",
+ "format": "v0.1 head records",
+ "order": [
+  "v0.1",
+  "v0.2",
+  "health",
+  "v0.3",
+  "boundary"
+ ],
+ "sizes": {
+  "train": 2341,
+  "validation": 512,
+  "test": 562
+ },
+ "by_source": {
+  "train": {
+   "v0.1": 580,
+   "v0.2": 679,
+   "health": 337,
+   "v0.3": 731,
+   "boundary": 14
+  },
+  "validation": {
+   "v0.1": 119,
+   "v0.2": 153,
+   "health": 77,
+   "v0.3": 161,
+   "boundary": 2
+  },
+  "test": {
+   "v0.1": 125,
+   "v0.2": 168,
+   "health": 74,
+   "v0.3": 195
+  }
+ },
+ "unknown_rows": {
+  "train": 612,
+  "validation": 132,
+  "test": 140
+ },
+ "dropped": {
+  "text is in a test split": 76,
+  "duplicate text": 1132
+ },
+ "blind_read": false,
+ "conversations_used": false
+}

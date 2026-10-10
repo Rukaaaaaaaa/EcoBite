@@ -18,6 +18,9 @@ Keys after "=>" (only the keys you write are checked):
     slots     clarification slots, e.g. slots=price,location (must match exactly)
     notice    notice that must be present (PICKUP_ONLY ...)     flag   safety flag that must be present
     catalog   auto | has_results | empty  (what the mock catalog returns for THIS turn)
+    rel       health relation of the turn: NONE WARNING AVOID CONFLICT UNCLEAR     policy  recommend_no_health_text | recommend_then_append_template | filter_hard_constraint | clarify_keep_constraint | recommend_no_health_text_flag
+    wflag     1/0  the WARNING sentence is owed by the policy                      warning yes = the reply carries the fixed sentence, none = it carries no health text
+    trait / hg   food characteristics / health groups the policy used (comma list, must be present)
     st.KEY    the dialogue state after the turn: st.price=50000  st.loc=Cầu Giấy  st.avoid=SPICY,SWEET (exact list)  st.avoid= (empty)  st.focus=2
     not       a response type that must NOT happen (not=FOOD_MATCH)
     key       exact policy key: OOS_L1 OOS_L2 OOS_L3 SCOPE_EXPLAIN INVALID_FOOD NO_MATCH FOOD_MATCH CLARIFICATION DANGLING CONTRADICTION ...
@@ -39,6 +42,10 @@ CATEGORIES = {
     "basic_food": "Basic Food", "constraints": "Constraints", "clarification": "Clarification", "no_match": "No Match", "invalid_food": "Invalid Food",
     "out_of_scope": "Out of Scope", "hard_negative": "Hard Negative", "social": "Greeting / Thanks", "product_info": "Product Info", "context": "Context",
     "constraint_changes": "Constraint Changes", "reset": "Reset", "references": "References", "adversarial": "Adversarial", "health_context": "Health Context",
+    "health_none": "Health · NONE", "health_warning": "Health · WARNING", "health_avoid": "Health · AVOID", "health_conflict": "Health · CONFLICT",
+    "health_hardneg": "Health · Hard negatives", "health_multiturn": "Health · Multi-turn",
+    "food_short": "Food · Short names", "food_typo": "Food · Typos", "food_nodiac": "Food · No diacritics", "food_constraints": "Food · With constraints",
+    "food_hardneg": "Food · Hard negatives", "context_v3": "Context · v0.3 policy", "response_actions": "Response actions",
     "user_added": "Added by testers",
 }
 
@@ -99,6 +106,9 @@ def check_turn(out: dict, e: dict) -> list[str]:
         elif k == "not":
             if out["response_type"] in v.split("|"):
                 bad.append(f"resp must not be {v}")
+        elif k == "act":
+            if out.get("response_action") not in v.split("|"):
+                bad.append(f"act: expected {v}, got {out.get('response_action')}")
         elif k == "key":
             if out["response_key"] not in v.split("|"):
                 bad.append(f"key: expected {v}, got {out['response_key']}")
@@ -117,7 +127,7 @@ def check_turn(out: dict, e: dict) -> list[str]:
                 bad.append(f"intent: missing {miss}, got {out['intent']}")
         elif k in ("avoid", "diet", "health", "meal"):
             field = {"avoid": "avoid", "diet": "dietary_preferences", "health": "health_context", "meal": "meal_type"}[k]
-            miss = [x for x in v.split(",") if x not in c[field]]
+            miss = [x for x in v.split(",") if x and x not in c[field]]
             if miss:
                 bad.append(f"{k}: missing {miss}, got {c[field]}")
         elif k in ("price", "minprice", "loc", "time"):
@@ -126,6 +136,28 @@ def check_turn(out: dict, e: dict) -> list[str]:
             want = int(want) if want is not None and k in ("price", "minprice") else want
             if c[field] != want:
                 bad.append(f"{k}: expected {want}, got {c[field]}")
+        elif k in ("rel", "policy", "wflag", "warning", "trait", "hg"):
+            h = out.get("health") or {"relation": "NONE", "policy": "recommend_no_health_text", "warning": False, "traits": [], "groups": []}
+            if k == "rel" and h["relation"] != v:
+                bad.append(f"rel: expected {v}, got {h['relation']}")
+            elif k == "policy" and h["policy"] != v:
+                bad.append(f"policy: expected {v}, got {h['policy']}")
+            elif k == "wflag" and bool(h["warning"]) != (v == "1"):
+                bad.append(f"wflag: expected {v}, got {int(bool(h['warning']))}")
+            elif k == "warning":
+                text = out.get("warning_text") or ""
+                if (v == "yes") != bool(text):
+                    bad.append(f"warning: expected {v}, got {text!r}")
+                elif text and "cân nhắc những món mình vừa gửi bên trên" not in text:
+                    bad.append(f"warning text is not the fixed template: {text!r}")
+            elif k == "trait":
+                miss = [x for x in v.split(",") if x and x not in h["traits"]]
+                if miss:
+                    bad.append(f"trait: missing {miss}, got {h['traits']}")
+            elif k == "hg":
+                miss = [x for x in v.split(",") if x and x not in h["groups"]]
+                if miss:
+                    bad.append(f"hg: missing {miss}, got {h['groups']}")
         elif k == "slots":
             got = sorted((out["clarification"] or {}).get("slots", []))
             want = sorted(x for x in v.split(",") if x)

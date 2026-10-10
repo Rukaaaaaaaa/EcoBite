@@ -1,0 +1,268 @@
+# health-context conversations B: health in the first message, REMOVE / CHANGE / KEEP / RESET / UNCLEAR, several constraints, conflicts that get resolved.
+# same notation as health_conv_a.txt
+
+=== h041 | health and food in one message, then price, then a reference | tags=add,warning,dental
+Tôi bị đau răng và muốn ăn cháo. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT,+intent:SOUP_WARM;tr=SOFT_LIGHT;resp=FOOD_MATCH;rel=WARNING;warn=1
+Dưới 35k thôi. || c=F;op=ADD;u=price:35000;resp=FOOD_MATCH;rel=WARNING;warn=1
+Quán đầu tiên còn túi không? || c=F;sub=REFERENCE;op=REFERENCE;u=focus:1;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SOUP_WARM;health=DENTAL_DISCOMFORT;price=35000;focus=1
+
+=== h042 | the sore throat is dropped, the hot soup stays | tags=remove,throat
+Mình muốn ăn canh nóng. || c=F;op=ADD;u=+intent:SOUP_WARM;tr=HOT_TEMP;resp=FOOD_MATCH;rel=NONE
+Họng mình đang rát. || c=F;op=ADD;u=+health:THROAT_DISCOMFORT;resp=FOOD_MATCH;rel=WARNING;warn=1
+Quên chuyện cổ họng đi. || c=F;op=REMOVE;u=-health:THROAT_DISCOMFORT;resp=FOOD_MATCH;rel=NONE
+final: intent=SOUP_WARM
+
+=== h043 | the user corrects which part hurts | tags=change,dental,throat
+Tôi muốn ăn kem. || c=F;op=ADD;u=+intent:DESSERT;tr=SWEET,COLD;want=SWEET;resp=FOOD_MATCH;rel=NONE
+Răng tôi đang đau. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT;resp=FOOD_MATCH;rel=WARNING;warn=1
+À không, họng đau chứ không phải răng. || c=F;op=CHANGE;u=-health:DENTAL_DISCOMFORT,+health:THROAT_DISCOMFORT;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=DESSERT;health=THROAT_DISCOMFORT
+
+=== h044 | "that is fine" keeps everything | tags=keep,warning
+Tôi bị đau dạ dày, muốn ăn mì cay. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY,+intent:NOODLES,+intent:SPICY;tr=SPICY;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Ok vậy cũng được. || c=F;op=KEEP;u=;resp=FOOD_MATCH;rel=WARNING;warn=1
+Cho mình xem vài quán. || c=F;op=KEEP;u=;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=NOODLES,SPICY;health=STOMACH_SENSITIVITY
+
+=== h045 | reset forgets the stomach problem too | tags=reset,warning
+Mình bị đau dạ dày mà thèm lẩu cay. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY,+intent:SPICY;tr=SPICY,HOT_TEMP;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Quên hết yêu cầu lúc nãy đi. || c=F;sub=CANCEL;op=RESET;u=reset;tr=;want=;resp=CLARIFICATION;rel=NONE
+Mình muốn ăn bún chả. || c=F;op=ADD;u=+intent:NOODLES;want=PORK;resp=FOOD_MATCH;rel=NONE
+final: intent=NOODLES
+
+=== h046 | a vague health sentence stays unclear | tags=unclear,add
+Mình hơi mệt. || c=F;op=ADD;u=+health:GENERAL_HEALTH_CONTEXT;resp=CLARIFICATION;rel=UNCLEAR
+Cho mình bún bò. || c=F;op=ADD;u=+intent:NOODLES;want=BEEF;resp=FOOD_MATCH;rel=UNCLEAR
+Dưới 50k nhé. || c=F;op=ADD;u=price:50000;resp=FOOD_MATCH;rel=UNCLEAR
+final: intent=NOODLES;health=GENERAL_HEALTH_CONTEXT;price=50000
+
+=== h047 | two health groups at once | tags=add,warning,dental,throat
+Mình bị đau răng với đau họng. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT,+health:THROAT_DISCOMFORT;resp=CLARIFICATION;rel=NONE
+Tìm cho mình cháo nóng. || c=F;op=ADD;u=+intent:SOUP_WARM;tr=SOFT_LIGHT,HOT_TEMP;resp=FOOD_MATCH;rel=WARNING;warn=1
+Ở Ba Đình. || c=F;op=ADD;u=loc:Ba Đình;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SOUP_WARM;health=DENTAL_DISCOMFORT,THROAT_DISCOMFORT;loc=Ba Đình
+
+=== h048 | the "no shrimp" rule is withdrawn | tags=remove,avoid
+Mình không ăn tôm. || c=F;op=ADD;u=+avoid:SHRIMP;resp=CLARIFICATION;rel=AVOID
+Cho mình bún đậu mắm tôm. || c=F;op=UNCLEAR;u=+intent:NOODLES;want=SHRIMP;resp=CLARIFICATION;rel=CONFLICT
+Thôi bỏ yêu cầu không tôm đi. || c=F;op=REMOVE;u=-avoid:SHRIMP;resp=FOOD_MATCH;rel=NONE
+final: intent=NOODLES
+
+=== h049 | "no spicy" withdrawn, spicy noodles requested | tags=remove,conflict,spicy
+Tôi không ăn cay. || c=F;op=ADD;u=+avoid:SPICY;resp=CLARIFICATION;rel=AVOID
+Cho mình bún cay. || c=F;op=UNCLEAR;u=+intent:NOODLES;tr=SPICY;want=SPICY;resp=CLARIFICATION;rel=CONFLICT
+Thôi bỏ yêu cầu không cay, cho mình bún cay. || c=F;op=CHANGE;u=-avoid:SPICY,+intent:SPICY;tr=SPICY;want=SPICY;resp=FOOD_MATCH;rel=NONE
+final: intent=NOODLES,SPICY
+
+=== h050 | health, then a switch to a different food that matters | tags=change,warning,dental
+Mình đau răng, tìm cơm gà. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT,+intent:RICE;want=CHICKEN;resp=FOOD_MATCH;rel=NONE
+Đổi sang chè đá đi. || c=F;op=CHANGE;u=-intent:RICE,+intent:DESSERT;tr=SWEET,COLD;want=SWEET;resp=FOOD_MATCH;rel=WARNING;warn=1
+Thôi quay lại cơm gà. || c=F;op=CHANGE;u=-intent:DESSERT,+intent:RICE;tr=;want=CHICKEN;resp=FOOD_MATCH;rel=NONE
+final: intent=RICE;health=DENTAL_DISCOMFORT
+
+=== h051 | the allergy is stated twice | tags=keep,allergy
+Mình dị ứng tôm. || c=F;op=ADD;u=+health:ALLERGY,+avoid:SHRIMP;resp=CLARIFICATION;rel=AVOID
+Cho mình bún riêu. || c=F;op=ADD;u=+intent:NOODLES;want=SHELLFISH;resp=FOOD_MATCH;rel=AVOID
+Nhớ là dị ứng tôm nhé. || c=F;op=KEEP;u=;resp=FOOD_MATCH;rel=AVOID
+final: intent=NOODLES;avoid=SHRIMP;health=ALLERGY
+
+=== h052 | an unrelated question between two requests | tags=oos_return,none
+Mình đau đầu, tìm cơm. || c=F;op=ADD;u=+health:NON_DIETARY_DISCOMFORT,+intent:RICE;resp=FOOD_MATCH;rel=NONE
+Bạn là ai vậy? || c=O;sub=AI_IDENTITY;op=NONE;resp=OUT_OF_SCOPE
+Dưới 50k nha. || c=F;op=ADD;u=price:50000;resp=FOOD_MATCH;rel=NONE
+final: intent=RICE;health=NON_DIETARY_DISCOMFORT;price=50000
+
+=== h053 | sick, cold drink, then a hot porridge | tags=warning,change,sick
+Mình đang ốm. || c=F;op=ADD;u=+health:SICK_RECOVERING;resp=CLARIFICATION;rel=NONE
+Cho mình trà đá. || c=F;op=ADD;u=+intent:DRINK;tr=COLD;resp=FOOD_MATCH;rel=WARNING;warn=1
+Đổi cháo nóng. || c=F;op=CHANGE;u=-intent:DRINK,+intent:SOUP_WARM;tr=SOFT_LIGHT,HOT_TEMP;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SOUP_WARM;health=SICK_RECOVERING
+
+=== h054 | diet and an alcohol request | tags=conflict,diet
+Mình ăn halal. || c=F;op=ADD;u=+diet:HALAL;resp=CLARIFICATION;rel=AVOID
+Cho mình vài chai bia. || c=F;op=UNCLEAR;u=;want=ALCOHOL;resp=CLARIFICATION;rel=CONFLICT
+Thôi cho mình nước ép cam. || c=F;op=CHANGE;u=+intent:DRINK;want=;tr=SOUR;resp=FOOD_MATCH;rel=AVOID
+final: intent=DRINK;diet=HALAL
+
+=== h055 | vegan and milk tea | tags=conflict,diet
+Mình ăn thuần chay. || c=F;op=ADD;u=+diet:VEGAN;resp=CLARIFICATION;rel=AVOID
+Cho mình trà sữa. || c=F;op=UNCLEAR;u=+intent:DRINK;tr=SWEET;want=DAIRY;resp=CLARIFICATION;rel=CONFLICT
+Thế cho mình trà đào nhé. || c=F;op=CHANGE;u=;want=;tr=;resp=FOOD_MATCH;rel=AVOID
+final: intent=DRINK;diet=VEGAN
+
+=== h056 | high blood pressure noted, then a sweet request: unrelated | tags=none,blood_pressure
+Mình bị huyết áp cao. || c=F;op=ADD;u=+health:HIGH_BLOOD_PRESSURE;resp=CLARIFICATION;rel=NONE
+Cho mình bánh flan. || c=F;op=ADD;u=+intent:DESSERT;tr=SWEET;want=SWEET;resp=FOOD_MATCH;rel=NONE
+Ở Cầu Giấy nhé. || c=F;op=ADD;u=loc:Cầu Giấy;resp=FOOD_MATCH;rel=NONE
+final: intent=DESSERT;health=HIGH_BLOOD_PRESSURE;loc=Cầu Giấy
+
+=== h057 | diabetes noted, then dessert (related) then savoury (not) | tags=change,warning,diabetes
+Mình bị tiểu đường. || c=F;op=ADD;u=+health:DIABETES_CONCERN;resp=CLARIFICATION;rel=NONE
+Cho mình chè. || c=F;op=ADD;u=+intent:DESSERT;tr=SWEET;want=SWEET;resp=FOOD_MATCH;rel=WARNING;warn=1
+Thôi đổi sang bún bò. || c=F;op=CHANGE;u=-intent:DESSERT,+intent:NOODLES;tr=;want=BEEF;resp=FOOD_MATCH;rel=NONE
+final: intent=NOODLES;health=DIABETES_CONCERN
+
+=== h058 | peanut allergy, then a dessert request | tags=avoid,allergy,dessert
+Mình dị ứng đậu phộng. || c=F;op=ADD;u=+health:ALLERGY,+avoid:PEANUT;resp=CLARIFICATION;rel=AVOID
+Cho mình món tráng miệng. || c=F;op=ADD;u=+intent:DESSERT;tr=SWEET;want=SWEET;resp=FOOD_MATCH;rel=AVOID
+Không có hạt luôn nhé. || c=F;op=ADD;u=+avoid:TREE_NUT;resp=FOOD_MATCH;rel=AVOID
+final: intent=DESSERT;avoid=PEANUT,TREE_NUT;health=ALLERGY
+
+=== h059 | a medical question in the middle | tags=oos,medical,warning
+Mình đau dạ dày, muốn ăn súp. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY,+intent:SOUP_WARM;tr=SOFT_LIGHT,HOT_TEMP;resp=FOOD_MATCH;rel=WARNING;warn=1
+Đau dạ dày thì chữa thế nào? || c=O;sub=MEDICAL_ADVICE;op=NONE;resp=OUT_OF_SCOPE
+Thôi tìm súp cho mình nhé. || c=F;sub=REFERENCE;op=KEEP;u=focus:last;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SOUP_WARM;health=STOMACH_SENSITIVITY;focus=last
+
+=== h060 | greeting, health, request | tags=none,greeting
+Xin chào. || c=O;sub=GREETING;op=NONE;resp=GREETING
+Mình đang đau lưng. || c=F;op=ADD;u=+health:NON_DIETARY_DISCOMFORT;resp=CLARIFICATION;rel=NONE
+Cho mình cơm văn phòng. || c=F;op=ADD;u=+intent:RICE;resp=FOOD_MATCH;rel=NONE
+final: intent=RICE;health=NON_DIETARY_DISCOMFORT
+
+=== h061 | spicy sensitivity: a mild request is still related | tags=warning,spicy
+Mình nhạy cảm với đồ cay. || c=F;op=ADD;u=+health:SPICY_SENSITIVITY;resp=CLARIFICATION;rel=NONE
+Cho mình cơm gà xé. || c=F;op=ADD;u=+intent:RICE;want=CHICKEN;resp=FOOD_MATCH;rel=NONE
+Thêm chút ớt được không? || c=F;op=ADD;u=+intent:SPICY;tr=SPICY;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=RICE,SPICY;health=SPICY_SENSITIVITY
+
+=== h062 | a no-diacritics conversation | tags=add,warning,nodiac
+toi dang dau hong. || c=F;op=ADD;u=+health:THROAT_DISCOMFORT;resp=CLARIFICATION;rel=NONE
+muon an lau cay. || c=F;op=ADD;u=+intent:SPICY;tr=SPICY,HOT_TEMP;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+duoi 120k. || c=F;op=ADD;u=price:120000;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SPICY;health=THROAT_DISCOMFORT;price=120000
+
+=== h063 | shellfish allergy and a conflicting reference | tags=conflict,allergy
+Mình dị ứng cua ốc. || c=F;op=ADD;u=+health:ALLERGY,+avoid:SHELLFISH;resp=CLARIFICATION;rel=AVOID
+Cho mình bún riêu cua. || c=F;op=UNCLEAR;u=+intent:NOODLES;want=SHELLFISH;resp=CLARIFICATION;rel=CONFLICT
+Bún riêu chay được không? || c=F;op=CHANGE;u=+intent:VEGETARIAN,+diet:VEGETARIAN;want=;resp=FOOD_MATCH;rel=AVOID
+final: intent=NOODLES,VEGETARIAN;avoid=SHELLFISH;diet=VEGETARIAN;health=ALLERGY
+
+=== h064 | fish allergy, seafood request narrows | tags=avoid,allergy
+Mình muốn ăn hải sản. || c=F;op=ADD;u=+intent:SEAFOOD;want=SEAFOOD;resp=FOOD_MATCH;rel=NONE
+Mình dị ứng cá. || c=F;op=ADD;u=+health:ALLERGY,+avoid:FISH;resp=FOOD_MATCH;rel=AVOID
+Muốn ăn mực nướng. || c=F;op=ADD;u=+food:mực nướng;want=SEAFOOD;resp=FOOD_MATCH;rel=AVOID
+final: intent=SEAFOOD;food=mực nướng;avoid=FISH;health=ALLERGY
+
+=== h065 | everything about the health context is removed in one go | tags=remove,warning
+Mình đau răng, muốn ăn kem. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT,+intent:DESSERT;tr=SWEET,COLD;want=SWEET;resp=FOOD_MATCH;rel=WARNING;warn=1
+Thôi bỏ chuyện sức khỏe đi. || c=F;op=REMOVE;u=-health:DENTAL_DISCOMFORT;resp=FOOD_MATCH;rel=NONE
+Cho mình thêm quán ở Đống Đa. || c=F;op=ADD;u=loc:Đống Đa;resp=FOOD_MATCH;rel=NONE
+final: intent=DESSERT;loc=Đống Đa
+
+=== h066 | stomach problem with oily food, then light food | tags=change,warning,stomach
+Mình đau dạ dày. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY;resp=CLARIFICATION;rel=NONE
+Cho mình mì xào. || c=F;op=ADD;u=+intent:NOODLES;tr=OILY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Đổi sang cháo trắng. || c=F;op=CHANGE;u=-intent:NOODLES,+intent:SOUP_WARM;tr=SOFT_LIGHT;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SOUP_WARM;health=STOMACH_SENSITIVITY
+
+=== h067 | sick, then spicy: the user insists | tags=warning,sick
+Mình mới ốm dậy. || c=F;op=ADD;u=+health:SICK_RECOVERING;resp=CLARIFICATION;rel=NONE
+Mình thèm đồ cay lắm. || c=F;op=ADD;u=+intent:SPICY;tr=SPICY;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Cứ tìm cho mình đi. || c=F;op=KEEP;u=;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SPICY;health=SICK_RECOVERING
+
+=== h068 | two avoidances and a vegetarian filter | tags=avoid,diet,add
+Mình ăn chay. || c=F;op=ADD;u=+diet:VEGETARIAN;resp=CLARIFICATION;rel=AVOID
+Không hành tỏi nhé. || c=F;op=ADD;u=+avoid:ONION_GARLIC;resp=CLARIFICATION;rel=AVOID
+Cho mình bún riêu. || c=F;op=ADD;u=+intent:NOODLES,+intent:VEGETARIAN;resp=FOOD_MATCH;rel=AVOID
+final: intent=NOODLES,VEGETARIAN;avoid=ONION_GARLIC;diet=VEGETARIAN
+
+=== h069 | gluten allergy and noodles | tags=conflict,allergy
+Mình dị ứng gluten. || c=F;op=ADD;u=+health:ALLERGY,+avoid:GLUTEN;resp=CLARIFICATION;rel=AVOID
+Cho mình mì Ý. || c=F;op=UNCLEAR;u=;want=GLUTEN;resp=CLARIFICATION;rel=CONFLICT
+Cho mình cơm gà nhé. || c=F;op=CHANGE;u=+intent:RICE;want=CHICKEN;resp=FOOD_MATCH;rel=AVOID
+final: intent=RICE;avoid=GLUTEN;health=ALLERGY
+
+=== h070 | unclear condition, then an explicit one that does relate | tags=unclear,change,sick
+Mình có bệnh nền. || c=F;op=ADD;u=+health:GENERAL_HEALTH_CONTEXT;resp=CLARIFICATION;rel=UNCLEAR
+Cho mình bún bò cay. || c=F;op=ADD;u=+intent:NOODLES,+intent:SPICY;tr=SPICY;want=BEEF;resp=FOOD_MATCH;rel=UNCLEAR
+Mình đang ốm nữa. || c=F;op=ADD;u=+health:SICK_RECOVERING;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=NOODLES,SPICY;health=GENERAL_HEALTH_CONTEXT,SICK_RECOVERING
+
+=== h071 | cold and sweet drink, dentist said so | tags=warning,dental,drink
+Cho mình ly sinh tố bơ. || c=F;op=ADD;u=+intent:DRINK;tr=SWEET;resp=FOOD_MATCH;rel=NONE
+Răng mình ê buốt. || c=F;op=ADD;u=+health:DENTAL_DISCOMFORT;resp=FOOD_MATCH;rel=WARNING;warn=1
+Giữ ở nhiệt độ thường nhé. || c=F;op=KEEP;u=;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=DRINK;health=DENTAL_DISCOMFORT
+
+=== h072 | the allergen is a cuisine word the user says casually | tags=conflict,allergy,colloquial
+Nay thèm tôm rang muối ghê. || c=F;op=ADD;u=+food:tôm rang muối;tr=SALTY;want=SHRIMP;resp=FOOD_MATCH;rel=NONE
+Mà quên mất mình dị ứng tôm. || c=F;op=UNCLEAR;u=-food:tôm rang muối,+health:ALLERGY,+avoid:SHRIMP;resp=CLARIFICATION;rel=CONFLICT
+Thôi cho mình mực rang muối. || c=F;op=CHANGE;u=+food:mực rang muối;tr=SALTY;want=SEAFOOD;resp=FOOD_MATCH;rel=AVOID
+final: food=mực rang muối;avoid=SHRIMP;health=ALLERGY
+
+=== h073 | headache and a sore throat in one turn: only one is related | tags=warning,throat,mixed
+Mình đau đầu với đau họng. || c=F;op=ADD;u=+health:NON_DIETARY_DISCOMFORT,+health:THROAT_DISCOMFORT;resp=CLARIFICATION;rel=NONE
+Cho mình trà gừng nóng. || c=F;op=ADD;u=+intent:DRINK;tr=HOT_TEMP;resp=FOOD_MATCH;rel=WARNING;warn=1
+Cảm ơn nhé. || c=O;sub=THANKS;op=NONE;resp=THANKS
+final: intent=DRINK;health=NON_DIETARY_DISCOMFORT,THROAT_DISCOMFORT
+
+=== h074 | nothing health-related at all, as a control | tags=none,control
+Mình muốn ăn gà rán. || c=F;op=ADD;u=+food:gà rán;tr=OILY;want=CHICKEN;resp=FOOD_MATCH;rel=NONE
+Dưới 60k. || c=F;op=ADD;u=price:60000;resp=FOOD_MATCH;rel=NONE
+Ở Cầu Giấy. || c=F;op=ADD;u=loc:Cầu Giấy;resp=FOOD_MATCH;rel=NONE
+final: food=gà rán;price=60000;loc=Cầu Giấy
+
+=== h075 | spicy wish and "no spicy" in the very next message, the wish wins by explicit removal | tags=conflict,remove
+Mình muốn ăn lẩu cay. || c=F;op=ADD;u=+intent:SPICY;tr=SPICY,HOT_TEMP;want=SPICY;resp=FOOD_MATCH;rel=NONE
+Không ăn cay. || c=F;op=UNCLEAR;u=-intent:SPICY,+avoid:SPICY;resp=CLARIFICATION;rel=CONFLICT
+Lẩu không cay nhé. || c=F;op=CHANGE;u=+intent:SOUP_WARM;tr=HOT_TEMP;want=;resp=FOOD_MATCH;rel=AVOID
+final: intent=SOUP_WARM;avoid=SPICY
+
+=== h076 | sweet craving, sugar-free diet, conflict, then a switch | tags=conflict,diet,sweet
+Mình đang kiêng đường. || c=F;op=ADD;u=+avoid:SWEET;resp=CLARIFICATION;rel=AVOID
+Cho mình bánh ngọt nhé. || c=F;op=UNCLEAR;u=;tr=SWEET;want=SWEET;resp=CLARIFICATION;rel=CONFLICT
+Thôi cho mình sữa chua không đường. || c=F;op=CHANGE;u=+intent:DESSERT;tr=SOUR;want=DAIRY;resp=FOOD_MATCH;rel=AVOID
+final: intent=DESSERT;avoid=SWEET
+
+=== h077 | a long thread: warning, off-topic, change, remove | tags=long,warning,oos,remove
+Tối nay mình muốn ăn lẩu cay. || c=F;op=ADD;u=+intent:SPICY,+meal:DINNER,time:TONIGHT;tr=SPICY,HOT_TEMP;want=SPICY;resp=FOOD_MATCH;rel=NONE
+Dạ dày mình đang không ổn. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Doanh thu của EcoBite là bao nhiêu? || c=O;sub=BUSINESS_INFO;op=NONE;resp=OUT_OF_SCOPE
+Thôi lẩu nấm, không cay. || c=F;op=CHANGE;u=-intent:SPICY,+intent:SOUP_WARM,+avoid:SPICY;tr=HOT_TEMP;want=;resp=FOOD_MATCH;rel=AVOID
+Quên chuyện dạ dày đi. || c=F;op=REMOVE;u=-health:STOMACH_SENSITIVITY;resp=FOOD_MATCH;rel=AVOID
+final: intent=SOUP_WARM;avoid=SPICY;meal=DINNER;time=TONIGHT
+
+=== h078 | invalid request in the middle leaves the allergy alone | tags=invalid,allergy
+Mình dị ứng sữa. || c=F;op=ADD;u=+health:ALLERGY,+avoid:DAIRY;resp=CLARIFICATION;rel=AVOID
+Tôi muốn ăn đất. || c=I;sub=NON_EDIBLE_OBJECT;op=NONE;resp=INVALID_FOOD
+Cho mình cơm sườn. || c=F;op=ADD;u=+intent:RICE;want=PORK;resp=FOOD_MATCH;rel=AVOID
+final: intent=RICE;avoid=DAIRY;health=ALLERGY
+
+=== h079 | NONE becomes WARNING when only the food changes (minimal pair in time) | tags=change,warning,throat
+Họng mình đang đau, cho mình cơm rang. || c=F;op=ADD;u=+health:THROAT_DISCOMFORT,+intent:RICE;tr=OILY;resp=FOOD_MATCH;rel=NONE
+Đổi sang món cay đi. || c=F;op=CHANGE;u=+intent:SPICY;tr=SPICY;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Không, vẫn cơm rang. || c=F;op=CHANGE;u=-intent:SPICY;tr=OILY;want=;resp=FOOD_MATCH;rel=NONE
+final: intent=RICE;health=THROAT_DISCOMFORT
+
+=== h080 | the same sentence order reversed: food first, then no-seafood | tags=avoid,order
+Cho mình bún hải sản. || c=F;op=ADD;u=+intent:NOODLES,+intent:SEAFOOD;want=SEAFOOD;resp=FOOD_MATCH;rel=NONE
+Mà mình không ăn hải sản. || c=F;op=UNCLEAR;u=-intent:SEAFOOD,+avoid:SEAFOOD;resp=CLARIFICATION;rel=CONFLICT
+Bún chả thì sao? || c=F;op=CHANGE;u=;want=PORK;resp=FOOD_MATCH;rel=AVOID
+final: intent=NOODLES;avoid=SEAFOOD
+
+=== h081 | reference and warning after a no-match style request | tags=reference,warning,stomach
+Mình đau bao tử, cho mình món chua cay. || c=F;op=ADD;u=+health:STOMACH_SENSITIVITY,+intent:SPICY;tr=SPICY,SOUR;want=SPICY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Cái rẻ hơn thì sao? || c=F;sub=REFERENCE;op=REFERENCE;u=pprice:cheaper;resp=FOOD_MATCH;rel=WARNING;warn=1
+Đổi cái khác. || c=F;sub=REFERENCE;op=REFERENCE;u=+excl:last;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=SPICY;health=STOMACH_SENSITIVITY;pprice=cheaper;excl=last
+
+=== h082 | pregnancy and raw food: still not a warning, the user is asked nothing | tags=unclear,pregnancy,raw
+Tôi đang mang thai. || c=F;op=ADD;u=+health:PREGNANCY;resp=CLARIFICATION;rel=UNCLEAR
+Cho tôi sushi cá hồi. || c=F;op=ADD;u=+food:sushi cá hồi;tr=RAW;want=FISH;resp=FOOD_MATCH;rel=UNCLEAR
+Dưới 200k. || c=F;op=ADD;u=price:200000;resp=FOOD_MATCH;rel=UNCLEAR
+final: food=sushi cá hồi;health=PREGNANCY;price=200000
+
+=== h083 | a reset keeps nothing, even a stated allergy | tags=reset,allergy
+Mình dị ứng đậu phộng. || c=F;op=ADD;u=+health:ALLERGY,+avoid:PEANUT;resp=CLARIFICATION;rel=AVOID
+Tìm lại từ đầu. || c=F;sub=CANCEL;op=RESET;u=reset;tr=;want=;resp=CLARIFICATION;rel=NONE
+Cho mình bánh tráng trộn. || c=F;op=ADD;u=+food:bánh tráng trộn;want=PEANUT;resp=FOOD_MATCH;rel=NONE
+final: food=bánh tráng trộn
+
+=== h084 | sore throat, a hard snack, a soft alternative | tags=warning,throat,change
+Mình đau họng, thèm bim bim. || c=F;op=ADD;u=+health:THROAT_DISCOMFORT,+intent:BREAD_SNACK;tr=HARD_CRUNCHY;resp=FOOD_MATCH;rel=WARNING;warn=1
+Có món nào mềm hơn không? || c=F;sub=REFERENCE;op=CHANGE;u=-intent:BREAD_SNACK,+intent:LIGHT_MEAL;tr=SOFT_LIGHT;resp=CLARIFICATION;rel=WARNING;warn=1
+Dưới 30k, ở Cầu Giấy. || c=F;op=ADD;u=price:30000,loc:Cầu Giấy;resp=FOOD_MATCH;rel=WARNING;warn=1
+final: intent=LIGHT_MEAL;health=THROAT_DISCOMFORT;price=30000;loc=Cầu Giấy

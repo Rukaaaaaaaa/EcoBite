@@ -1,12 +1,13 @@
 # Clarification - an incomplete request gets ONE combined question (never several), asking only for what is missing.
+# EXCEPTION (locked policy 17, 2026-10-08): an open-ended "ăn gì?" is answered with a recommendation from real data, not with a slot interview.
 Tôi đói quá. => resp=CLARIFICATION; slots=preference,meal_type,price,location
 Muốn ăn gì đó. => resp=CLARIFICATION; slots=preference,meal_type,price,location
 Ăn nhẹ thôi. => resp=CLARIFICATION; slots=meal_type,price,location
-Tối nay ăn gì? => resp=CLARIFICATION; slots=preference,price,location
+Tối nay ăn gì? => resp=FOOD_MATCH; not=CLARIFICATION; act=RECOMMEND
 Có gì ngon không? => resp=CLARIFICATION; slots=preference,meal_type,price,location
 Có gì ăn được dưới 50k không? => resp=CLARIFICATION; slots=preference,meal_type,location
-Ăn gì nhỉ? => resp=CLARIFICATION; slots=preference,meal_type,price,location
-nay ăn j => resp=CLARIFICATION
+Ăn gì nhỉ? => resp=FOOD_MATCH; not=CLARIFICATION; act=RECOMMEND
+nay ăn j => resp=FOOD_MATCH; not=CLARIFICATION; act=RECOMMEND
 Tôi muốn ăn chay nhưng muốn có thịt. => resp=CLARIFICATION; op=UNCLEAR; key=CONTRADICTION
 Tôi muốn ăn cay nhưng không được cay. => resp=CLARIFICATION; op=UNCLEAR; key=CONTRADICTION
 Tôi muốn món dưới 30k nhưng món phải thật sang. => resp=CLARIFICATION; key=CONTRADICTION

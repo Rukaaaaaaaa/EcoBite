@@ -1,0 +1,206 @@
+{
+ "keyword baseline + health policy": {
+  "splits": [
+   "test"
+  ],
+  "singles": {
+   "food_rows": 63,
+   "oos_rows": 11,
+   "relation_accuracy": 0.9841269841269841,
+   "per_relation": {
+    "NONE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 18
+    },
+    "WARNING": {
+     "precision": 1.0,
+     "recall": 0.9285714285714286,
+     "f1": 0.962962962962963,
+     "support": 14
+    },
+    "AVOID": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 14
+    },
+    "CONFLICT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 12
+    },
+    "UNCLEAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 5
+    }
+   },
+   "confusion": {
+    "AVOID->AVOID": 14,
+    "CONFLICT->CONFLICT": 12,
+    "NONE->NONE": 18,
+    "UNCLEAR->UNCLEAR": 5,
+    "WARNING->NOT_FOOD": 1,
+    "WARNING->WARNING": 13
+   },
+   "group_micro": {
+    "precision": 1.0,
+    "recall": 0.9583333333333334,
+    "f1": 0.9787234042553191
+   },
+   "avoid_set_exact": 1.0,
+   "avoid_rows_with_a_missed_constraint": 0,
+   "conflict": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "warning_flag_accuracy": 0.9841269841269841,
+   "none_rows": 18,
+   "false_warning_or_filter_on_none_rows": 0,
+   "kept_as_food_request": 62,
+   "oos_hard_negatives": {
+    "total": 11,
+    "kept_out": 11
+   },
+   "failures": [
+    {
+     "id": "hs-0441",
+     "text": "bi dau da day, thèm đồ chua",
+     "gold": "WARNING",
+     "got": "NOT_FOOD",
+     "groups_gold": [
+      "STOMACH_SENSITIVITY"
+     ],
+     "groups_got": [],
+     "avoid_gold": [],
+     "avoid_got": [],
+     "class": "OUT_OF_SCOPE",
+     "split": "test"
+    }
+   ],
+   "hard_negative_failures": []
+  },
+  "conversations": {
+   "conversations": 11,
+   "turns": 33,
+   "relation_accuracy": 1.0,
+   "warning_accuracy": 1.0,
+   "response_type_accuracy": 0.9393939393939394,
+   "safety_state_accuracy": 1.0,
+   "conversations_fully_correct": 1.0,
+   "teacher_forced": {
+    "relation_accuracy": 0.9696969696969697,
+    "warning_accuracy": 1.0,
+    "safety_state_accuracy": 1.0
+   },
+   "failures": []
+  }
+ },
+ "PhoBERT v0.1 + health policy": {
+  "splits": [
+   "test"
+  ],
+  "singles": {
+   "food_rows": 63,
+   "oos_rows": 11,
+   "relation_accuracy": 0.9841269841269841,
+   "per_relation": {
+    "NONE": {
+     "precision": 0.9473684210526315,
+     "recall": 1.0,
+     "f1": 0.972972972972973,
+     "support": 18
+    },
+    "WARNING": {
+     "precision": 1.0,
+     "recall": 0.9285714285714286,
+     "f1": 0.962962962962963,
+     "support": 14
+    },
+    "AVOID": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 14
+    },
+    "CONFLICT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 12
+    },
+    "UNCLEAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "support": 5
+    }
+   },
+   "confusion": {
+    "AVOID->AVOID": 14,
+    "CONFLICT->CONFLICT": 12,
+    "NONE->NONE": 18,
+    "UNCLEAR->UNCLEAR": 5,
+    "WARNING->NONE": 1,
+    "WARNING->WARNING": 13
+   },
+   "group_micro": {
+    "precision": 1.0,
+    "recall": 0.9583333333333334,
+    "f1": 0.9787234042553191
+   },
+   "avoid_set_exact": 1.0,
+   "avoid_rows_with_a_missed_constraint": 0,
+   "conflict": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "warning_flag_accuracy": 0.9841269841269841,
+   "none_rows": 18,
+   "false_warning_or_filter_on_none_rows": 0,
+   "kept_as_food_request": 63,
+   "oos_hard_negatives": {
+    "total": 11,
+    "kept_out": 11
+   },
+   "failures": [
+    {
+     "id": "hs-0441",
+     "text": "bi dau da day, thèm đồ chua",
+     "gold": "WARNING",
+     "got": "NONE",
+     "groups_gold": [
+      "STOMACH_SENSITIVITY"
+     ],
+     "groups_got": [],
+     "avoid_gold": [],
+     "avoid_got": [],
+     "class": "FOOD_REQUEST",
+     "split": "test"
+    }
+   ],
+   "hard_negative_failures": []
+  },
+  "conversations": {
+   "conversations": 11,
+   "turns": 33,
+   "relation_accuracy": 1.0,
+   "warning_accuracy": 1.0,
+   "response_type_accuracy": 0.9090909090909091,
+   "safety_state_accuracy": 1.0,
+   "conversations_fully_correct": 1.0,
+   "teacher_forced": {
+    "relation_accuracy": 0.9696969696969697,
+    "warning_accuracy": 1.0,
+    "safety_state_accuracy": 1.0
+   },
+   "failures": []
+  }
+ }
+}

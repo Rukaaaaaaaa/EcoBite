@@ -1,0 +1,13 @@
+# Food · Constraints - a food name together with price / place / meal / diet / avoid / health. One request, several slots, no extra questions when the name is clear.
+sushi dưới 50k => resp=NO_MATCH; st.food=sushi; st.price=50000
+tôi muốn ăn sushi dưới 50k ở Cầu Giấy => resp=NO_MATCH; st.food=sushi; st.price=50000; st.loc=Cầu Giấy
+phở dưới 40k => resp=FOOD_MATCH; intent=NOODLES; price=40000
+cho mình bún chả ở Đống Đa => resp=FOOD_MATCH; intent=NOODLES; st.loc=Đống Đa
+bữa trưa cơm tấm dưới 45k => resp=FOOD_MATCH; intent=RICE; st.price=45000; meal=LUNCH
+tối nay muốn ăn cháo => resp=FOOD_MATCH; intent=SOUP_WARM; time=TONIGHT
+tôi muốn phở, không cay => resp=FOOD_MATCH; intent=NOODLES; st.avoid=SPICY
+tôi muốn ăn cơm, không hành => resp=FOOD_MATCH; intent=RICE; st.avoid=ONION_GARLIC
+tôi dị ứng tôm, cho tôi cơm => resp=FOOD_MATCH; act=FILTER_AND_RECOMMEND; rel=AVOID; st.avoid=SHRIMP
+tôi bị đau dạ dày, muốn ăn cháo => resp=FOOD_MATCH; rel=WARNING; act=RECOMMEND_WITH_WARNING
+tôi bị đau lưng và muốn ăn bánh ngọt => resp=FOOD_MATCH; rel=NONE; act=RECOMMEND; wflag=0
+tôi ăn chay, cho tôi cơm => resp=FOOD_MATCH; act=FILTER_AND_RECOMMEND; st.diet=VEGETARIAN

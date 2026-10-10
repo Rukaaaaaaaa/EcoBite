@@ -4,7 +4,11 @@ v0.1 lists feed the head sizes of the saved v0.1 model, so they must not change.
 from . import labels as L
 
 # --- extended vocabularies -----------------------------------------------------------------------
-AVOID_V02 = L.AVOID + ["MEAT"]                      # "không lấy món có thịt" had no v0.1 label
+# health-context additions (reports/health-context-audit.md): finer allergens / trait avoidances and five coarse health groups. Additive: v0.1 lists are untouched.
+AVOID_NEW = ["SHRIMP", "SHELLFISH", "FISH", "CHICKEN", "SOY", "TREE_NUT", "ALCOHOL", "SALTY", "SOUR", "COLD", "RAW", "HARD_CRUNCHY"]
+HEALTH_NEW = ["DENTAL_DISCOMFORT", "THROAT_DISCOMFORT", "SPICY_SENSITIVITY", "GENERAL_HEALTH_CONTEXT", "NON_DIETARY_DISCOMFORT"]
+HEALTH_V02 = L.HEALTH_CONTEXT + HEALTH_NEW
+AVOID_V02 = L.AVOID + ["MEAT"] + AVOID_NEW                      # "không lấy món có thịt" had no v0.1 label
 PRICE_PREFERENCES = ["cheap", "cheaper"]            # cheap = rẻ / giá sinh viên; cheaper = rẻ hơn món vừa gợi ý (needs context)
 DISTANCE_PREFERENCES = ["closer"]                   # "có cái nào gần hơn không?"
 LOCATION_MODES = ["DIRECT", "SELF", "NEARBY", "FLEXIBLE", "NEAR_PLACE", "NONE"]
