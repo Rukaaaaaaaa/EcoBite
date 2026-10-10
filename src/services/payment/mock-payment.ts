@@ -8,7 +8,7 @@ import type { MockPaymentScenario, PaymentService } from './types';
 
 const MINUTE = 60 * 1000;
 
-let scenario: MockPaymentScenario = { outcome: 'success', resolveAfterMs: 4000 };
+let scenario: MockPaymentScenario = { outcome: 'success', resolveAfterMs: 60_000 };
 
 /** Test/dev hook: choose how the next sessions resolve (success/failed/expired). */
 export const setMockPaymentScenario = (next: MockPaymentScenario): void => {
