@@ -55,7 +55,7 @@ export function OtpInput({ value, onChangeText, length = 4, error, disabled = fa
         onChangeText={(text) => onChangeText(text.replace(/\D/g, '').slice(0, length))}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
-        autoComplete="sms-otp"
+        autoComplete="one-time-code"
         maxLength={length}
         editable={!disabled}
         autoFocus={autoFocus}

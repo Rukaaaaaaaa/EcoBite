@@ -14,14 +14,17 @@ export const PAYMENT_HOLD_MINUTES = 10;
 /** After a failed payment the order/bags are kept this long for a retry. */
 export const PAYMENT_RETRY_MINUTES = 5;
 
-/** Seconds before an OTP can be sent again. */
-export const OTP_RESEND_SECONDS = 60;
+/** Email verification code: 4 digits from `crypto.randomInt`, stored hashed. */
+export const EMAIL_CODE_LENGTH = 4;
 
-/** An OTP is valid this long. */
-export const OTP_TTL_MINUTES = 5;
+/** A code is valid this long. */
+export const EMAIL_CODE_TTL_MINUTES = 10;
 
-/** Wrong codes allowed before the OTP is burned. */
-export const OTP_MAX_ATTEMPTS = 5;
+/** Wrong guesses allowed per code; then a new code must be requested. */
+export const EMAIL_CODE_MAX_ATTEMPTS = 5;
+
+/** Seconds before another code can be sent. */
+export const EMAIL_CODE_RESEND_SECONDS = 60;
 
 /** Pickup times: every 30 minutes from 16:30 to 21:30, 5 places each. */
 export const PICKUP_SLOT_STEP_MINUTES = 30;

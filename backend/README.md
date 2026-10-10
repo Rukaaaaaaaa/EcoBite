@@ -17,8 +17,9 @@ npm run start:dev         # http://localhost:3000/api   ·   Swagger: /api/docs
 
 Without `MONGODB_URI` the server starts a throwaway **in-memory MongoDB**
 (downloaded on first run) and loads the demo data, so nothing else needs to be
-installed. For a persistent database set `MONGODB_URI` (local MongoDB or Atlas)
-and run `npm run seed` once.
+installed. With `MONGODB_URI` (the team's Atlas database) the server **only
+uses the data that is there**: it never seeds, resets or wipes it
+(`POST /api/dev/seed/reset` answers `403 seed_not_allowed`).
 
 ### Shared Atlas database
 
@@ -33,14 +34,43 @@ The team database is `user` on `cluster0.p8awf9a` (put the URI with `/user` in
   password hash simply fails login;
 - no indexes are built on `users` (`autoIndex: false`), so there is no unique
   email/phone index: registration checks for an existing account instead;
-- `npm run seed` and `POST /api/dev/seed/reset` wipe **only this backend's
-  collections** (restaurants, orders, payments, …), never `users`; the demo
-  account is added only when missing.
+- the demo data (in-memory database only) never touches documents in `users`
+  that exist; the demo account is added only when missing.
+
+### Team data: read as stored
+
+The catalog (`restaurants`, `foodbags`, …) is maintained by the team, also from
+the AI assistant's side (`health_profiles`, `assistant_conversations` are
+theirs). The backend reads it as stored and writes only what the app does
+(accounts, orders, payments, stock, email codes):
+
+- a food bag without `pickupWindow` / `summary` / `art` is served with defaults
+  (whole pickup day 16:30 – 21:30, the contents, art from `categoryTags`);
+  nothing is written back (`catalog/food-bag-format.ts`);
+- a bag whose restaurant does not exist is not listed (404 on its own URL).
 
 Demo account: `duong.nguyen@email.com` / `0912 345 678`, password `EcoBite123`.
-Registration is verified by **email OTP only** (no SMS). Set `SMTP_USER` / `SMTP_PASS`
-(a Gmail address + Google App Password, see `.env.example`) to send real emails;
-without them the OTP is `1234` (`OTP_DEV_CODE`) and is only printed in the server log.
+### Email verification (4-digit code)
+
+Register creates the account with `emailVerified: false`; the email is then
+verified with a 4-digit code (`crypto.randomInt`, stored as an HMAC, valid 10
+minutes, 5 tries, a new code at most every 60 s). Changing the email
+(`PATCH /api/me { email }`) resets `emailVerified`. Checkout needs a verified
+email. There is no SMS.
+
+Codes go out over SMTP configured in `backend/.env`. Development with Mailtrap
+(Email Testing → your inbox → SMTP credentials):
+
+```
+SMTP_HOST=sandbox.smtp.mailtrap.io
+SMTP_PORT=2525
+SMTP_USER=<mailtrap username>
+SMTP_PASS=<mailtrap password>
+MAIL_FROM=EcoBite <no-reply@ecobite.vn>
+```
+
+Without `SMTP_USER` / `SMTP_PASS` (development only) nothing is sent and the
+code is printed in the server log (`Verification code for …`).
 
 ```bash
 npm test            # domain unit tests
@@ -55,23 +85,23 @@ npm run build
 src/
   domain/      pure rules, copied from the app (see domain/README.md), no Nest/Mongoose
   database/    Mongoose schemas (string _id = the app's ids) + connection
-  auth/        register → email OTP (Gmail SMTP) → account, login, JWT, /me
+  auth/        register, login, JWT, /me, email verification (4-digit code over SMTP)
   catalog/     areas, categories, restaurants, food bags, pickup slots, promos (public)
   orders/      checkout, order reads, cancel, pickup QR, lifecycle, stock, expiry
   payments/    payment sessions (simulated bank), retry, expiry
   dev/         /api/dev/*: restaurant, staff scan, bank stand-ins (never in production)
-  seed/        demo data exported from the app's src/data/mock
+  seed/        demo data for the in-memory database only (tests, offline dev)
 ```
 
 ## Endpoints (prefix `/api`, Bearer token unless marked public)
 
 | Endpoint | App equivalent |
 | --- | --- |
-| `POST auth/register` (public): emails the OTP | `authService.register` + `sendOtp` |
-| `POST auth/otp/send { email }` (public) | `authService.sendOtp(email)` |
-| `POST auth/otp/verify { email, code }` (public) → `{ accessToken, account }` | `authService.verifyOtp(email, code)` |
+| `POST auth/register` (public) → `{ accessToken, account }` (email not verified) | `authService.register` |
+| `POST auth/email/send` → `{ email, resendAfterSeconds, expiresInSeconds }`; `429 email_code_too_soon` + `retryAfterSeconds` | `authService.sendEmailCode` |
+| `POST auth/email/verify { code }` → account; `400 email_code_invalid` + `attemptsLeft`, `429 email_code_locked`, `410 email_code_expired`, `400 email_code_missing` | `authService.verifyEmailCode` |
 | `POST auth/login` (public) → `{ accessToken, account }` | `authService.login` |
-| `GET me`, `PATCH me { name?, areaId? }` | `updateName`, `saveArea`, Edit Profile |
+| `GET me`, `PATCH me { name?, areaId?, email? }` (a new email resets `emailVerified`; `409 email_taken`) | `updateName`, `saveArea`, `updateEmail` |
 | `GET areas`, `categories`, `restaurants?q=`, `restaurants/:id`, `food-bags?restaurantId=`, `food-bags/:id`, `pickup-locations/:id`, `promos` (public) | `api.list*` / `api.get*` |
 | `GET restaurants/:id/pickup-slots` (public) | `api.listPickupSlots` (today, real capacity) |
 | `POST checkout { cart }` → `{ checkoutId, orders }` | `api.checkout` |
@@ -83,16 +113,39 @@ src/
 | `POST orders/:id/payments { method? }` | `paymentService.createPayment` (returns the open session if any) |
 | `GET payments/:id` | `paymentService.getPaymentStatus` |
 | `POST payments/:id/retry` | `paymentService.retryPayment` |
+| `POST dev/orders/:id/mark-paid` | `api.markOrderPaid` (DevMenu: the bank confirms now) |
+| `POST dev/orders/:id/expire` | `api.expireOrder` (DevMenu: the hold ends now) |
 | `POST dev/orders/:id/advance` | `api.simulateRestaurantProgress` (DevMenu) |
 | `POST dev/orders/:id/staff-scan { token? }` | `api.verifyPickupQr` (DevMenu) |
 | `POST dev/payments/:id/resolve { outcome }`, `PUT dev/payment-scenario` | `setMockPaymentScenario` |
-| `POST dev/seed/reset` | reset to demo data |
+| `POST dev/seed/reset` | reset to demo data (in-memory database only; 403 on Atlas) |
 
-`api.markOrderPaid` and `api.expireOrder` are not endpoints: the server does
-them itself when a payment succeeds or a hold runs out.
+In normal use the server marks orders paid / expired itself when a payment
+succeeds or a hold runs out; the two dev routes only force it.
+
+## Using it from the app
+
+Set `EXPO_PUBLIC_API_URL` in the app's `.env.local` (see the app's
+`.env.example`), e.g. `http://192.168.1.8:3000/api`, start this server, then
+fully reload the app. The app's `services/*/http-*.ts` adapters implement the
+same interfaces as the mocks, so no screen changes. A phone needs the PC's LAN
+IP (not `localhost`) and Windows Firewall must allow port 3000.
 
 Errors: `{ statusCode, code, message }`; switch on `code` (`bag_unavailable`,
 `pickup_slot_invalid`, `pickup_qr_invalid`, `order_not_payable`, …).
+
+## Timestamps: Vietnam time
+
+Every timestamp this backend writes (orders, status history, pickup QR,
+payments, users, email-code `resendAt` / `expiresAt`, `holdUntil`) is a string in
+Vietnam time with a fixed format: `2026-10-08T14:54:44.650+07:00`
+(`toBusinessIso` in `domain/time.ts`). One format and one offset means these
+strings sort and compare in time order, which the expiry queries rely on.
+
+The only BSON `Date` left is `emailverifications.purgeAt`: MongoDB's TTL index only
+works on a real Date, so Atlas shows that one in UTC (same moment as
+`expiresAt`). Documents written by the other backend keep their own (UTC)
+format.
 
 ## What the server guarantees
 
@@ -112,5 +165,3 @@ Errors: `{ statusCode, code, message }`; switch on `code` (`bag_unavailable`,
   (`PaymentsService.applyOutcome` is the entry point), refunds.
 - Restaurant / staff accounts: their actions only exist as `/api/dev/*`.
 - Refresh tokens, rate limiting.
-- The app still uses its mocks; an HTTP client implementing the same service
-  interfaces is the next step.

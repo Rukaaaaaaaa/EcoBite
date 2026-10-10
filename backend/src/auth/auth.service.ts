@@ -1,32 +1,26 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { compare, hash, hashSync } from 'bcryptjs';
 import type { Model } from 'mongoose';
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 
-import { appConfig, type AppConfig } from '../config/app.config.js';
 import {
   type AreaDoc,
   Models,
-  type OtpChallengeDoc,
   type UserDoc,
   userIdFilter,
 } from '../database/schemas.js';
 import {
-  addMinutes,
   DomainError,
   isValidEmail,
   isValidPassword,
   isValidPhone,
   normalizeEmail,
   normalizePhone,
-  OTP_MAX_ATTEMPTS,
-  OTP_RESEND_SECONDS,
-  OTP_TTL_MINUTES,
   toBusinessDate,
+  toBusinessIso,
 } from '../domain/index.js';
-import { OtpSender } from './otp-sender.js';
+import { EmailVerificationService } from './email-verification.service.js';
 
 /** What the app keeps in its auth session (same shape as the app's `AuthAccount`). */
 export interface AuthAccount {
@@ -36,6 +30,8 @@ export interface AuthAccount {
   name: string;
   areaId: string | null;
   memberSince: string;
+  /** False until the current email was verified with a 4-digit code. */
+  emailVerified: boolean;
 }
 
 export interface AuthResult {
@@ -55,6 +51,7 @@ const toAccount = (user: UserDoc): AuthAccount => ({
   email: user.email,
   name: user.fullName ?? '',
   areaId: user.selectedAreaId ?? null,
+  emailVerified: user.emailVerified === true,
   // Month in Vietnam time (`createdAt` is stored in UTC).
   memberSince: user.createdAt
     ? toBusinessDate(new Date(user.createdAt)).slice(0, 7)
@@ -77,20 +74,21 @@ const passwordMatches = async (
 export class AuthService {
   constructor(
     @InjectModel(Models.User) private readonly users: Model<UserDoc>,
-    @InjectModel(Models.OtpChallenge)
-    private readonly challenges: Model<OtpChallengeDoc>,
     @InjectModel(Models.Area) private readonly areas: Model<AreaDoc>,
-    @Inject(appConfig.KEY) private readonly config: AppConfig,
     private readonly jwt: JwtService,
-    private readonly otpSender: OtpSender,
+    private readonly emailVerification: EmailVerificationService,
   ) {}
 
-  /** Checks the credentials, keeps them until the email OTP is verified and sends the OTP. */
+  /**
+   * Register (1.7): creates the account right away with `emailVerified: false`
+   * and signs it in. The app then asks for a code (`POST /auth/email/send`);
+   * the account can do nothing else until the email is verified.
+   */
   async register(input: {
     phone: string;
     email: string;
     password: string;
-  }): Promise<{ resendAfterSeconds: number }> {
+  }): Promise<AuthResult> {
     if (!isValidPhone(input.phone))
       throw new DomainError('invalid_phone', 'Invalid phone number', 400);
     if (!isValidEmail(input.email))
@@ -100,102 +98,50 @@ export class AuthService {
 
     const phone = normalizePhone(input.phone);
     const email = normalizeEmail(input.email);
+    // The shared collection has no unique index (see UserSchema): check before creating.
     if (await this.users.exists({ phone }))
       throw new DomainError('phone_taken', 'Phone already registered');
     if (await this.users.exists({ email }))
       throw new DomainError('email_taken', 'Email already registered');
 
-    const passwordHash = await hash(input.password, BCRYPT_ROUNDS);
-    await this.challenges.updateOne(
-      { _id: email },
-      {
-        $set: { phone, passwordHash },
-        $setOnInsert: { attempts: 0, resendAt: new Date(0) },
-      },
-      { upsert: true },
-    );
-    return this.sendOtp(email);
-  }
-
-  /** (Re)sends the OTP of a pending registration by email, at most once per `OTP_RESEND_SECONDS`. */
-  async sendOtp(rawEmail: string): Promise<{ resendAfterSeconds: number }> {
-    const email = normalizeEmail(rawEmail);
-    const challenge = await this.challenges.findById(email).lean();
-    if (!challenge)
-      throw new DomainError('registration_not_found', 'Register first', 404);
-
-    const now = new Date();
-    if (challenge.resendAt > now) {
-      const wait = Math.ceil(
-        (challenge.resendAt.getTime() - now.getTime()) / 1000,
-      );
-      throw new DomainError(
-        'otp_too_soon',
-        `Wait ${wait}s before asking again`,
-        409,
-      );
-    }
-
-    const code =
-      this.config.otpDevCode || String(randomInt(0, 10_000)).padStart(4, '0');
-    await this.challenges.updateOne(
-      { _id: email },
-      {
-        $set: {
-          codeHash: this.hashOtp(email, code),
-          attempts: 0,
-          resendAt: new Date(now.getTime() + OTP_RESEND_SECONDS * 1000),
-          expiresAt: addMinutes(now, OTP_TTL_MINUTES),
-        },
-      },
-    );
-    await this.otpSender.send(email, code);
-    return { resendAfterSeconds: OTP_RESEND_SECONDS };
-  }
-
-  /** Correct email OTP: the account is created and signed in. */
-  async verifyOtp(rawEmail: string, code: string): Promise<AuthResult> {
-    const email = normalizeEmail(rawEmail);
-    const challenge = await this.challenges
-      .findOneAndUpdate(
-        {
-          _id: email,
-          expiresAt: { $gt: new Date() },
-          attempts: { $lt: OTP_MAX_ATTEMPTS },
-        },
-        { $inc: { attempts: 1 } },
-        { new: true },
-      )
-      .lean();
-    if (!challenge || !this.otpMatches(challenge.codeHash, email, code)) {
-      throw new DomainError('otp_invalid', 'Wrong or expired code', 400);
-    }
-
-    // The shared collection has no unique index (see UserSchema): check again right before creating.
-    if (
-      await this.users.exists({ $or: [{ email }, { phone: challenge.phone }] })
-    ) {
-      throw new DomainError('account_exists', 'Account already exists');
-    }
-    const now = new Date().toISOString();
+    const now = toBusinessIso();
     const user = (
       await this.users.create({
-        phone: challenge.phone,
+        phone,
         email,
-        passwordHash: challenge.passwordHash,
+        passwordHash: await hash(input.password, BCRYPT_ROUNDS),
         fullName: '',
         avatar: null,
         role: 'customer',
         phoneVerified: false,
-        emailVerified: true,
+        emailVerified: false,
         locationPermission: false,
         selectedAreaId: null,
         createdAt: now,
         updatedAt: now,
       })
     ).toObject();
-    await this.challenges.deleteOne({ _id: email });
     return this.signIn(user);
+  }
+
+  /** Checks a 4-digit email code; the verified account is returned. */
+  async verifyEmail(userId: string, code: string): Promise<AuthAccount> {
+    return toAccount(await this.emailVerification.verifyCode(userId, code));
+  }
+
+  /** Ordering needs a verified email (the app also keeps unverified accounts on the code screen). */
+  async assertEmailVerified(userId: string): Promise<void> {
+    const user = await this.users
+      .findOne(userIdFilter(userId), { emailVerified: 1 })
+      .lean();
+    if (!user)
+      throw new DomainError('account_not_found', 'Account not found', 404);
+    if (!user.emailVerified)
+      throw new DomainError(
+        'email_not_verified',
+        'Verify your email before ordering',
+        403,
+      );
   }
 
   /** Email or phone + password. */
@@ -227,12 +173,32 @@ export class AuthService {
     return toAccount(user);
   }
 
-  /** Create Profile / Edit Profile / Select Location. Phone and email are read-only. */
+  /**
+   * Create Profile / Edit Profile / Select Location. Changing the email resets
+   * `emailVerified` (and drops a pending code); the phone is read-only.
+   */
   async updateProfile(
     userId: string,
-    input: { name?: string; areaId?: string },
+    input: { name?: string; areaId?: string; email?: string },
   ): Promise<AuthAccount> {
-    const $set: Partial<UserDoc> = { updatedAt: new Date().toISOString() };
+    const $set: Partial<UserDoc> = { updatedAt: toBusinessIso() };
+    let emailChanged = false;
+    if (input.email !== undefined) {
+      if (!isValidEmail(input.email))
+        throw new DomainError('invalid_email', 'Invalid email', 400);
+      const email = normalizeEmail(input.email);
+      const current = await this.users
+        .findOne(userIdFilter(userId), { email: 1 })
+        .lean();
+      if (current && current.email !== email) {
+        if (await this.users.exists({ email, $nor: [userIdFilter(userId)] }))
+          throw new DomainError('email_taken', 'Email already registered');
+        // A new address must be verified again.
+        $set.email = email;
+        $set.emailVerified = false;
+        emailChanged = true;
+      }
+    }
     if (input.name !== undefined) {
       const name = input.name.trim();
       if (name.length < 2)
@@ -255,29 +221,12 @@ export class AuthService {
       .lean();
     if (!user)
       throw new DomainError('account_not_found', 'Account not found', 404);
+    if (emailChanged) await this.emailVerification.forget(userId);
     return toAccount(user);
   }
 
   private async signIn(user: UserDoc): Promise<AuthResult> {
     const accessToken = await this.jwt.signAsync({ sub: String(user._id) });
     return { accessToken, account: toAccount(user) };
-  }
-
-  private hashOtp(email: string, code: string): string {
-    return createHmac('sha256', this.config.jwtSecret)
-      .update(`${email}:${code}`)
-      .digest('hex');
-  }
-
-  private otpMatches(
-    expectedHash: string,
-    email: string,
-    code: string,
-  ): boolean {
-    const actual = Buffer.from(this.hashOtp(email, code), 'hex');
-    const expected = Buffer.from(expectedHash, 'hex');
-    return (
-      actual.length === expected.length && timingSafeEqual(actual, expected)
-    );
   }
 }

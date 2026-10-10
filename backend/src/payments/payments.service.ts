@@ -16,6 +16,7 @@ import {
   type PaymentMethodId,
   type PaymentSession,
   type PaymentStatus,
+  toBusinessIso,
 } from '../domain/index.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PAYMENT_METHODS } from './payment-methods.js';
@@ -93,12 +94,12 @@ export class PaymentsService {
         payload: `MOCK-PAYMENT|${id}|${amount}|${note}`,
         amount,
         reference: note,
-        expiresAt: holdExpiresAt.toISOString(),
+        expiresAt: toBusinessIso(holdExpiresAt),
       },
       bank: { ...this.config.bank, transferNote: note },
-      holdExpiresAt: holdExpiresAt.toISOString(),
+      holdExpiresAt: toBusinessIso(holdExpiresAt),
       retryUntil: null,
-      createdAt: now.toISOString(),
+      createdAt: toBusinessIso(now),
     };
     const { resolveAfterMs, outcome } = this.scenario;
     const { id: _id, ...fields } = session;
@@ -106,10 +107,10 @@ export class PaymentsService {
       _id,
       ...fields,
       userId,
-      simulatedResolveAt: resolveAfterMs > 0 ? new Date(now.getTime() + resolveAfterMs) : null,
+      simulatedResolveAt: resolveAfterMs > 0 ? toBusinessIso(new Date(now.getTime() + resolveAfterMs)) : null,
       simulatedOutcome: resolveAfterMs > 0 ? outcome : null,
     });
-    await this.orders.holdForPayment(orderId, holdExpiresAt);
+    await this.orders.holdForPayment(orderId, toBusinessIso(holdExpiresAt));
     return session;
   }
 
@@ -139,7 +140,7 @@ export class PaymentsService {
     const doc = await this.payments
       .findOneAndUpdate(
         { _id: paymentId, status: 'pending' },
-        { $set: { status: outcome, retryUntil: retryUntil?.toISOString() ?? null } },
+        { $set: { status: outcome, retryUntil: retryUntil ? toBusinessIso(retryUntil) : null } },
         { new: true },
       )
       .lean();
@@ -151,7 +152,7 @@ export class PaymentsService {
 
     try {
       if (outcome === 'success') await this.orders.markPaid(doc.orderId, at);
-      else if (outcome === 'failed') await this.orders.markPaymentFailed(doc.orderId, retryUntil!);
+      else if (outcome === 'failed') await this.orders.markPaymentFailed(doc.orderId, toBusinessIso(retryUntil!));
       else await this.orders.expire(doc.orderId, at);
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
@@ -159,6 +160,12 @@ export class PaymentsService {
       this.logger.error(`Payment ${paymentId} is ${outcome} but order ${doc.orderId} could not follow: ${error.message}`);
     }
     return toSession(doc);
+  }
+
+  /** The order's pending session, if any (dev side: no ownership check). */
+  async findOpenSession(orderId: string): Promise<PaymentSession | null> {
+    const doc = await this.payments.findOne({ orderId, status: 'pending' }).sort({ createdAt: -1 }).lean();
+    return doc ? toSession(doc) : null;
   }
 
   getScenario(): SimulatorScenario {
@@ -175,11 +182,11 @@ export class PaymentsService {
   @Interval(5_000)
   async sweep(): Promise<void> {
     try {
-      const now = new Date();
+      const now = toBusinessIso();
       const due = await this.payments
         .find({
           status: 'pending',
-          $or: [{ simulatedResolveAt: { $lte: now } }, { holdExpiresAt: { $lte: now.toISOString() } }],
+          $or: [{ simulatedResolveAt: { $lte: now } }, { holdExpiresAt: { $lte: now } }],
         })
         .lean();
       for (const doc of due) await this.resolve(doc);
@@ -191,8 +198,8 @@ export class PaymentsService {
   private async resolve(doc: PaymentDoc): Promise<PaymentSession> {
     if (doc.status !== 'pending') return toSession(doc);
     const now = Date.now();
-    if (doc.simulatedResolveAt && doc.simulatedOutcome && doc.simulatedResolveAt.getTime() <= now) {
-      return this.applyOutcome(doc._id, doc.simulatedOutcome, doc.simulatedResolveAt);
+    if (doc.simulatedResolveAt && doc.simulatedOutcome && Date.parse(doc.simulatedResolveAt) <= now) {
+      return this.applyOutcome(doc._id, doc.simulatedOutcome, new Date(doc.simulatedResolveAt));
     }
     if (Date.parse(doc.holdExpiresAt) <= now) {
       return this.applyOutcome(doc._id, 'expired');

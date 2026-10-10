@@ -1,7 +1,24 @@
-import { View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { View } from "react-native";
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  G,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+  Text as SvgText,
+} from "react-native-svg";
 
-import { AiArt, FontFamily, ImpactArt, OnboardingCircle, ValueArt, type OnboardingArtKey } from '@/constants';
+import {
+  AiArt,
+  FontFamily,
+  ImpactArt,
+  OnboardingCircle,
+  ValueArt,
+  type OnboardingArtKey,
+} from "@/constants";
 
 /**
  * 250 px illustration circle of the onboarding slides (reference 1.2, 1.3,
@@ -16,10 +33,17 @@ export function OnboardingIllustration({ art }: { art: OnboardingArtKey }) {
         height: 250,
         borderRadius: 125,
         backgroundColor: OnboardingCircle[art],
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      {art === 'value' ? <ValueSvg /> : art === 'impact' ? <ImpactSvg /> : <AiSvg />}
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {art === "value" ? (
+        <ValueSvg />
+      ) : art === "impact" ? (
+        <ImpactSvg />
+      ) : (
+        <AiSvg />
+      )}
     </View>
   );
 }
@@ -40,7 +64,14 @@ function ValueSvg() {
       <Ellipse cx={91} cy={44} rx={7} ry={6} fill={a.yolk} />
       <G transform="translate(120,14)">
         <Circle cx={20} cy={20} r={20} fill={a.badge} />
-        <SvgText x={20} y={26} fontFamily={FontFamily.extraBold} fontSize={14} fill={a.badgeText} textAnchor="middle">
+        <SvgText
+          x={20}
+          y={26}
+          fontFamily={FontFamily.extraBold}
+          fontSize={14}
+          fill={a.badgeText}
+          textAnchor="middle"
+        >
           -50%
         </SvgText>
       </G>
@@ -54,7 +85,14 @@ function ImpactSvg() {
     <Svg width={176} height={150} viewBox="0 0 176 150">
       <Ellipse cx={88} cy={134} rx={52} ry={8} fill={a.shadow} opacity={0.38} />
       <Circle cx={88} cy={66} r={48} fill={a.globe} />
-      <Circle cx={88} cy={66} r={48} fill="none" stroke={a.ring} strokeWidth={2} />
+      <Circle
+        cx={88}
+        cy={66}
+        r={48}
+        fill="none"
+        stroke={a.ring}
+        strokeWidth={2}
+      />
       <Path d="M50 44c12-6 24-6 34 0-8 7-22 8-34 0z" fill={a.leaves[0]} />
       <Path d="M104 52c10-2 18 1 22 7-8 4-17 2-22-7z" fill={a.leaves[1]} />
       <Path d="M52 82c10-5 22-4 30 3-10 5-22 4-30-3z" fill={a.leaves[2]} />
@@ -72,7 +110,14 @@ function ImpactSvg() {
       </G>
       <G transform="translate(20,86)">
         <Circle cx={20} cy={20} r={20} fill={a.bubble} />
-        <Path d="M13 20.6 18 25.6 28 14.6" stroke={a.check} strokeWidth={3.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Path
+          d="M13 20.6 18 25.6 28 14.6"
+          stroke={a.check}
+          strokeWidth={3.4}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </G>
     </Svg>
   );
@@ -90,9 +135,31 @@ function AiSvg() {
         </LinearGradient>
       </Defs>
       <Circle cx={88} cy={70} r={46} fill="url(#onbOrb)" />
-      <Ellipse cx={72} cy={52} rx={16} ry={10} fill={a.highlight} opacity={0.9} />
-      <Ellipse cx={108} cy={90} rx={9} ry={5} fill={a.highlight} opacity={0.7} />
-      <Circle cx={88} cy={70} r={46} fill="none" stroke={a.highlight} strokeWidth={2} opacity={0.7} />
+      <Ellipse
+        cx={72}
+        cy={52}
+        rx={16}
+        ry={10}
+        fill={a.highlight}
+        opacity={0.9}
+      />
+      <Ellipse
+        cx={108}
+        cy={90}
+        rx={9}
+        ry={5}
+        fill={a.highlight}
+        opacity={0.7}
+      />
+      <Circle
+        cx={88}
+        cy={70}
+        r={46}
+        fill="none"
+        stroke={a.highlight}
+        strokeWidth={2}
+        opacity={0.7}
+      />
       <G transform="translate(74,56)">
         <Path
           transform="scale(1.1667)"
@@ -102,12 +169,24 @@ function AiSvg() {
         />
       </G>
       <Rect x={18} y={122} width={78} height={26} rx={13} fill={a.chip} />
-      <SvgText x={36} y={139} fontFamily={FontFamily.bold} fontSize={12} fill={a.chipText}>
-        Hôm nay ăn gì?
+      <SvgText
+        x={36}
+        y={139}
+        fontFamily={FontFamily.bold}
+        fontSize={12}
+        fill={a.chipText}
+      >
+        Hôm nay ăn gì
       </SvgText>
       <Circle cx={28} cy={135} r={4.4} fill={a.dotViolet} />
       <Rect x={104} y={96} width={60} height={24} rx={12} fill={a.chip} />
-      <SvgText x={120} y={112} fontFamily={FontFamily.bold} fontSize={11} fill={a.chipText}>
+      <SvgText
+        x={120}
+        y={112}
+        fontFamily={FontFamily.bold}
+        fontSize={11}
+        fill={a.chipText}
+      >
         Món cay?
       </SvgText>
       <Circle cx={113} cy={108} r={4} fill={a.dotAmber} />

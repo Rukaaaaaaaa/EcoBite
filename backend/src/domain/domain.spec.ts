@@ -5,6 +5,7 @@ import {
   formatOrderCode,
   getPickupWindow,
   isSlotWithinWindow,
+  toBusinessIso,
   transitionOrder,
   type Order,
 } from './index.js';
@@ -24,6 +25,14 @@ describe('domain', () => {
     expect(() => transitionOrder(order, 'ready')).toThrow('Illegal order transition');
     expect(canCancel({ status: 'paid' })).toBe(true);
     expect(canCancel({ status: 'preparing' })).toBe(false);
+  });
+
+  it('timestamps are Vietnam time and compare in time order as strings', () => {
+    expect(toBusinessIso(new Date('2026-10-07T17:35:12.345Z'))).toBe('2026-10-08T00:35:12.345+07:00');
+    const earlier = toBusinessIso(new Date('2026-10-07T16:59:59.999Z'));
+    const later = toBusinessIso(new Date('2026-10-07T17:00:00.000Z'));
+    expect(earlier < later).toBe(true);
+    expect(Date.parse(later)).toBe(Date.parse('2026-10-07T17:00:00.000Z'));
   });
 
   it('order codes use the Vietnam month', () => {

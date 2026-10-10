@@ -34,6 +34,7 @@ import {
   type PickupQr,
   type PickupSlot,
   toBusinessDate,
+  toBusinessIso,
   transitionOrder,
 } from '../domain/index.js';
 
@@ -113,8 +114,8 @@ export class OrdersService {
 
     try {
       const checkoutId = createId('chk');
-      const iso = now.toISOString();
-      const holdUntil = addMinutes(now, PAYMENT_HOLD_MINUTES);
+      const iso = toBusinessIso(now);
+      const holdUntil = toBusinessIso(addMinutes(now, PAYMENT_HOLD_MINUTES));
       const created: Order[] = [];
       for (const { draft, restaurant, slot } of prepared) {
         const order: Order = {
@@ -201,8 +202,8 @@ export class OrdersService {
 
   // ------------------------------------------------------------------ payment side (called by PaymentsService)
 
-  /** A new payment session started: the bags stay held until its hold ends. */
-  async holdForPayment(orderId: string, holdUntil: Date): Promise<void> {
+  /** A new payment session started: the bags stay held until its hold ends (Vietnam time). */
+  async holdForPayment(orderId: string, holdUntil: string): Promise<void> {
     await this.orders.updateOne(
       { _id: orderId, status: 'placed' },
       { $set: { holdUntil, paymentStatus: 'pending' } },
@@ -226,7 +227,7 @@ export class OrdersService {
           orderCode: before.orderCode,
           // Opaque and unguessable: not the order id, not the order code.
           token: createSecretToken('pk'),
-          issuedAt: at.toISOString(),
+          issuedAt: toBusinessIso(at),
           verifiedAt: null,
         },
       },
@@ -235,7 +236,7 @@ export class OrdersService {
   }
 
   /** Payment failed: the order stays `placed` until the retry window ends. */
-  async markPaymentFailed(orderId: string, retryUntil: Date): Promise<void> {
+  async markPaymentFailed(orderId: string, retryUntil: string): Promise<void> {
     await this.orders.updateOne(
       { _id: orderId, status: 'placed' },
       { $set: { paymentStatus: 'failed', holdUntil: retryUntil } },
@@ -281,7 +282,7 @@ export class OrdersService {
       throw new DomainError('order_not_ready', `Order is not ready for pickup (${before.status})`);
     }
     const verified = transitionOrder(toOrder(before), 'qr_verified');
-    return this.commit(before, { ...verified, pickupQr: { ...before.pickupQr, verifiedAt: new Date().toISOString() } });
+    return this.commit(before, { ...verified, pickupQr: { ...before.pickupQr, verifiedAt: toBusinessIso() } });
   }
 
   // ------------------------------------------------------------------ expiry
@@ -299,7 +300,7 @@ export class OrdersService {
   private async expireOverdue(filter: { userId?: string }): Promise<void> {
     const now = new Date();
     const overdue = await this.orders
-      .find({ ...filter, status: 'placed', holdUntil: { $lte: now } }, { _id: 1 })
+      .find({ ...filter, status: 'placed', holdUntil: { $lte: toBusinessIso(now) } }, { _id: 1 })
       .lean();
     for (const { _id } of overdue) {
       try {
@@ -321,7 +322,7 @@ export class OrdersService {
   /** Loads the order, expiring it first if its hold already ran out. */
   private async requireOrder(orderId: string): Promise<OrderDoc> {
     const doc = await this.load(orderId);
-    if (doc.status === 'placed' && doc.holdUntil && doc.holdUntil <= new Date()) {
+    if (doc.status === 'placed' && doc.holdUntil && doc.holdUntil <= toBusinessIso()) {
       await this.expire(orderId);
       return this.load(orderId);
     }
@@ -338,7 +339,7 @@ export class OrdersService {
    * Writes `after` only if the order is still in the state it was read in.
    * `holdUntil` is left alone unless given.
    */
-  private async commit(before: OrderDoc, after: Order, holdUntil?: Date | null): Promise<Order> {
+  private async commit(before: OrderDoc, after: Order, holdUntil?: string | null): Promise<Order> {
     const { id, ...fields } = after;
     const doc = await this.orders
       .findOneAndUpdate(

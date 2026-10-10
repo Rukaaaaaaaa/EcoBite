@@ -6,7 +6,12 @@ import { JwtAuthGuard } from '../common/auth.js';
 import { appConfig, type AppConfig } from '../config/app.config.js';
 import { AuthController, MeController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { ConsoleOtpSender, MailOtpSender, OtpSender } from './otp-sender.js';
+import {
+  ConsoleEmailCodeSender,
+  EmailCodeSender,
+  MailEmailCodeSender,
+} from './email-code-sender.js';
+import { EmailVerificationService } from './email-verification.service.js';
 
 @Module({
   imports: [
@@ -22,13 +27,18 @@ import { ConsoleOtpSender, MailOtpSender, OtpSender } from './otp-sender.js';
   controllers: [AuthController, MeController],
   providers: [
     AuthService,
+    EmailVerificationService,
     {
-      provide: OtpSender,
+      provide: EmailCodeSender,
       inject: [appConfig.KEY],
-      useFactory: (config: AppConfig) => (config.mail.configured ? new MailOtpSender(config) : new ConsoleOtpSender()),
+      useFactory: (config: AppConfig) =>
+        config.mail.configured
+          ? new MailEmailCodeSender(config)
+          : new ConsoleEmailCodeSender(),
     },
     // Every route needs a token unless marked @Public().
     { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],
+  exports: [AuthService],
 })
 export class AuthModule {}

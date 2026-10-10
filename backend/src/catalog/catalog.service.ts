@@ -26,6 +26,7 @@ import {
   type Restaurant,
   toBusinessDate,
 } from '../domain/index.js';
+import { toFoodBag } from './food-bag-format.js';
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -65,18 +66,29 @@ export class CatalogService {
     return doc ? toEntity<Restaurant>(doc) : null;
   }
 
+  /**
+   * Bags as stored by the team (`toFoodBag` fills display defaults). A bag whose
+   * restaurant does not exist is left out: the app could not show or order it.
+   */
   async listFoodBags(restaurantId?: string): Promise<FoodBag[]> {
     const filter = restaurantId ? { restaurantId } : {};
-    return (await this.bags.find(filter).sort({ _id: 1 }).lean()).map((d) => toEntity<FoodBag>(d));
+    const [docs, restaurantIds] = await Promise.all([
+      this.bags.find(filter).sort({ _id: 1 }).lean(),
+      this.restaurants.distinct('_id'),
+    ]);
+    const known = new Set(restaurantIds.map(String));
+    return docs.filter((d) => known.has(d.restaurantId)).map(toFoodBag);
   }
 
   async getFoodBag(id: string): Promise<FoodBag | null> {
     const doc = await this.bags.findById(id).lean();
-    return doc ? toEntity<FoodBag>(doc) : null;
+    if (!doc || !(await this.restaurants.exists({ _id: doc.restaurantId }))) return null;
+    return toFoodBag(doc);
   }
 
+  /** For checkout: the bags as they are (the order's restaurant is checked there). */
   async findFoodBags(ids: string[]): Promise<FoodBag[]> {
-    return (await this.bags.find({ _id: { $in: ids } }).lean()).map((d) => toEntity<FoodBag>(d));
+    return (await this.bags.find({ _id: { $in: ids } }).lean()).map(toFoodBag);
   }
 
   async getPickupLocation(id: string): Promise<PickupLocation | null> {

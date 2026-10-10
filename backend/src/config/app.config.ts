@@ -19,7 +19,7 @@ const bool = (value: string | undefined, fallback: boolean): boolean =>
     : ['1', 'true', 'yes'].includes(value.toLowerCase());
 
 export const appConfig = registerAs('app', () => {
-  /** Gmail: smtp.gmail.com:465, SMTP_USER = the Gmail address, SMTP_PASS = a Google "App password". */
+  /** SMTP from `.env` (Mailtrap in development, see `.env.example`); unset host/port default to Gmail (465). */
   const mail = {
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT || 465),
@@ -31,7 +31,7 @@ export const appConfig = registerAs('app', () => {
   };
   const mailConfigured = Boolean(mail.user && mail.pass);
   if (isProduction && !mailConfigured)
-    throw new Error('Set SMTP_USER and SMTP_PASS: OTP emails cannot be sent');
+    throw new Error('Set SMTP_USER and SMTP_PASS: verification emails cannot be sent');
 
   return {
     isProduction,
@@ -42,14 +42,14 @@ export const appConfig = registerAs('app', () => {
       : (process.env.MONGODB_URI || ''),
     jwtSecret: required('JWT_SECRET', 'dev-only-secret-change-me'),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-    /** Where OTP emails go out. Not configured (development) = the code is only written to the server log. */
+    /** Where verification emails go out (Mailtrap in development). Not configured = the code is only written to the server log. */
     mail: { ...mail, configured: mailConfigured },
-    /** Fixed OTP for development while no mail account is configured. Empty = random code. */
-    otpDevCode:
-      process.env.OTP_DEV_CODE ||
-      (isProduction || mailConfigured ? '' : '1234'),
-    /** Fills an empty database with the app's demo data on startup. */
-    seedIfEmpty: bool(process.env.SEED_IF_EMPTY, !isProduction),
+    /**
+     * Demo data may only ever be written to the throwaway in-memory database
+     * (tests, offline development). A real database (Atlas) is the team's data:
+     * this backend reads and updates it, it never seeds or wipes it.
+     */
+    seedAllowed: !isProduction && !process.env.MONGODB_URI,
     /** Mounts `/api/dev/*` (stand-ins for the restaurant/staff side and the bank). Never in production. */
     devRoutes: !isProduction && bool(process.env.DEV_ROUTES, true),
     /**
