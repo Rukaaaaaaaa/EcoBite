@@ -2,6 +2,15 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-26 — The backend's payment QR is a real VietQR; confirmation stays simulated
+
+**Context.** The payment QR held a `MOCK-PAYMENT|…` string that no banking app could read. The team asked for a dynamic payment QR (one per session, amount and transfer note pre-filled).
+
+**Decision.**
+- When `BANK_BIN` and `BANK_ACCOUNT_NUMBER` are set in `backend/.env`, `PaymentsService.createPayment` puts a VietQR (NAPAS 247, EMVCo, dynamic `010212`) in `PaymentQr.payload`: bank BIN, account number, `money.total` in VND and the order's transfer note (`orderCodeToTransferNote`). Built by the pure `backend/src/payments/vietqr.ts`. Unset = the mock string, as before; the app's own mock (`services/payment`) is unchanged.
+- **Only the QR is real.** No provider is called and no money is checked: sessions are still resolved by the simulator, `/api/dev/*` or the DevMenu. Step 2 (a bank webhook such as SePay calling `applyOutcome`, matched by transfer note and amount) is not built.
+- The app does not change: `PaymentQrCard` already renders `qr.payload`. A payment QR still never verifies as a pickup QR.
+
 ## D-25 — Email verification after Register: the account exists first, then a 4-digit emailed code
 
 **Context.** Registration used a 4-digit code sent before the account existed, so every account started verified and the email could never change. The product now needs email verification for signed-in accounts (also after an email change), with a stronger code.

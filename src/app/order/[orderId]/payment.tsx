@@ -134,25 +134,12 @@ function PaymentBody({ order, session, progress, onRetry, retryError, onSettled 
         ) : null}
 
         {phase === 'waiting' ? (
-          <>
-            <View style={{ alignItems: 'center', gap: Spacing.s14, paddingVertical: Spacing.s18 }}>
-              <ActivityIndicator size="large" color={Colors.primary} />
-              <AppText variant="section" style={{ textAlign: 'center' }}>
-                Đang chờ ngân hàng báo có
-              </AppText>
-              <AppText variant="muted" style={{ textAlign: 'center' }}>
-                Bạn không cần bấm gì. Khi tiền về, màn hình sẽ tự chuyển sang bước tiếp theo.
-              </AppText>
-            </View>
-            <Card style={{ gap: Spacing.s10 }}>
-              <ChecklistRow text={`Đã tạo đơn ${order.orderCode}`} done />
-              <ChecklistRow text={`Đã giữ túi tới ${formatTimeVN(current.holdExpiresAt)}`} done />
-              <ChecklistRow text="Đang đối soát giao dịch…" />
-            </Card>
-          </>
-        ) : (
-          <PaymentQrCard qr={current.qr} />
-        )}
+          // The QR and the bank details stay on screen while waiting: the customer may still be paying.
+          <Card>
+            <ChecklistRow text="Đang chờ ngân hàng báo có…" />
+          </Card>
+        ) : null}
+        <PaymentQrCard qr={current.qr} demo={current.bank.isDemo} />
 
         <Card style={{ gap: 2 }}>
           <PriceRow label="Ngân hàng" value={current.bank.bank} />

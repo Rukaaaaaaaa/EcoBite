@@ -59,7 +59,7 @@ export const appConfig = registerAs('app', () => {
     paymentSimulator: {
       resolveAfterMs: Number(
         process.env.PAYMENT_SIMULATOR_RESOLVE_AFTER_MS ||
-          (isProduction ? 0 : 4000),
+          (isProduction ? 0 : 60_000),
       ),
       outcome: (process.env.PAYMENT_SIMULATOR_OUTCOME || 'success') as Exclude<
         PaymentStatus,
@@ -72,6 +72,12 @@ export const appConfig = registerAs('app', () => {
       accountNumber: process.env.BANK_ACCOUNT_NUMBER || '0000 1234 5678',
       isDemo: !process.env.BANK_ACCOUNT_NUMBER,
     },
+    /**
+     * NAPAS BIN of the receiving bank (970422 = MB Bank). Set together with
+     * BANK_ACCOUNT_NUMBER to put a real, scannable VietQR on the payment screen;
+     * otherwise the QR holds a mock string. The bank's answer is still simulated.
+     */
+    bankBin: process.env.BANK_ACCOUNT_NUMBER ? process.env.BANK_BIN?.trim() || '' : '',
   };
 });
 
