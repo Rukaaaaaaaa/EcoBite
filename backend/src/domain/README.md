@@ -13,5 +13,9 @@ the app so the server enforces exactly what the UI shows:
 | `phone.ts`                     | `src/utils/auth-validation.ts`              |
 | `policy.ts`                    | `src/constants/policy.ts`, `order-status.ts`|
 
+Deliberate differences: `order-lifecycle.ts` stamps `statusHistory` /
+`cancelledAt` in Vietnam time (`toBusinessIso`, `…+07:00`) instead of UTC, and
+`order-code.ts` takes the month in Vietnam time. Both parse the same in the app.
+
 Changing a rule means changing both copies (a shared package is the
 long-term fix). Errors are `DomainError` with a stable `code`.

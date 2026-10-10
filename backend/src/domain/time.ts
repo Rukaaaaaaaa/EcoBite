@@ -37,3 +37,14 @@ export const fromMinutes = (minutes: number): TimeOfDay =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 export const addMinutes = (at: Date, minutes: number): Date => new Date(at.getTime() + minutes * 60_000);
+
+/** Vietnam is UTC+7 all year (no daylight saving). */
+const BUSINESS_UTC_OFFSET_MS = 7 * 60 * 60_000;
+
+/**
+ * Timestamp as stored and returned by the API: Vietnam local time with its
+ * offset, always `YYYY-MM-DDTHH:mm:ss.SSS+07:00`. One fixed format and offset,
+ * so these strings sort and compare (`$lt`, `<`) in time order.
+ */
+export const toBusinessIso = (at: Date = new Date()): string =>
+  new Date(at.getTime() + BUSINESS_UTC_OFFSET_MS).toISOString().replace('Z', '+07:00');

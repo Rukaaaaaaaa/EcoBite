@@ -24,6 +24,12 @@ export function useOrders() {
 
   const load = useCallback(
     async (initial: boolean) => {
+      // Signed out: no orders to show, and nothing to ask the backend (it would answer 401).
+      if (!accountId) {
+        setOrders([]);
+        setStatus('ready');
+        return;
+      }
       if (initial) setStatus('loading');
       try {
         const [list, everyRestaurant] = await Promise.all([api.listOrders({ userId: accountId }), api.listRestaurants()]);

@@ -25,8 +25,14 @@ export const FULFILLMENT = 'SELF_PICKUP' as const;
 
 export const APP_CITY = 'Hà Nội';
 
-/** Seconds before "Gửi lại mã" becomes available (reference 1.8 counts down from 60). */
-export const OTP_RESEND_SECONDS = 60;
+/**
+ * Email verification code (same rules as the backend's `domain/policy.ts`):
+ * 4 digits (the 4 boxes of reference 1.8), valid 10 minutes, 5 tries, and "Gửi lại mã" after 60 s (reference 1.8 counts down from 60).
+ */
+export const EMAIL_CODE_LENGTH = 4;
+export const EMAIL_CODE_TTL_MINUTES = 10;
+export const EMAIL_CODE_MAX_ATTEMPTS = 5;
+export const EMAIL_CODE_RESEND_SECONDS = 60;
 
-/** Splash: short brand moment before routing (no artificial long delay). */
-export const SPLASH_DURATION_MS = 700;
+/** Splash: brand moment before routing, long enough to read the logo and tagline (product decision: 2 s). */
+export const SPLASH_DURATION_MS = 2000;

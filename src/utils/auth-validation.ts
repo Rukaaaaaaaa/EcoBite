@@ -13,7 +13,12 @@ export const AUTH_MESSAGES = {
   nameRequired: 'Vui lòng nhập họ và tên',
   nameTooShort: 'Họ và tên cần ít nhất 2 ký tự',
   otpInvalid: 'Mã không đúng. Vui lòng thử lại.',
-  otpIncomplete: 'Nhập đủ 4 số của mã xác thực',
+  otpIncomplete: 'Nhập đủ 4 số của mã xác minh',
+  otpLocked: 'Bạn đã nhập sai 5 lần. Hãy bấm "Gửi lại mã" để nhận mã mới.',
+  otpExpired: 'Mã đã hết hạn sau 10 phút. Hãy bấm "Gửi lại mã" để nhận mã mới.',
+  otpMissing: 'Chưa có mã cho email này. Hãy bấm "Gửi lại mã".',
+  otpSendFailed: 'Chưa gửi được email. Vui lòng thử lại.',
+  otpTooSoon: 'Mã vừa được gửi. Hãy kiểm tra hộp thư (cả mục Spam).',
   credentialsWrong: 'Email/số điện thoại hoặc mật khẩu không đúng',
   phoneTaken: 'Số điện thoại này đã có tài khoản',
   emailTaken: 'Email này đã có tài khoản',
@@ -38,7 +43,12 @@ export const isValidPassword = (input: string): boolean =>
 
 export const isValidName = (input: string): boolean => input.trim().length >= 2;
 
+/** Email verification code: exactly 4 digits. */
 export const isValidOtp = (input: string): boolean => /^\d{4}$/.test(input);
+
+/** "Mã không đúng. Còn 3 lần thử." */
+export const otpAttemptsLeftMessage = (attemptsLeft: number): string =>
+  `Mã không đúng. Còn ${attemptsLeft} lần thử.`;
 
 /** Login identifier is an email or a phone number. */
 export const isValidIdentifier = (input: string): boolean => isValidEmail(input) || isValidPhone(input);

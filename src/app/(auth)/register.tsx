@@ -35,7 +35,7 @@ export default function RegisterScreen() {
     setSubmitting(true);
     const result = await startRegistration({ phone, email, password, acceptedTerms: terms });
     setSubmitting(false);
-    if (result.ok) router.push(result.route);
+    if (result.ok) router.replace(result.route);
     else setErrors({ [REGISTER_FIELDS.includes(result.field) ? result.field : 'phone']: result.message });
   };
 

@@ -31,7 +31,7 @@ export const Models = {
   PickupLocation: 'PickupLocation',
   Promo: 'Promo',
   User: 'User',
-  OtpChallenge: 'OtpChallenge',
+  EmailVerification: 'EmailVerification',
   Order: 'Order',
   Payment: 'Payment',
   Counter: 'Counter',
@@ -135,7 +135,7 @@ export interface UserDoc {
   role: string;
   /** No SMS verification exists: always false for accounts created here. */
   phoneVerified: boolean;
-  /** True once the registration email OTP was verified. */
+  /** True once the current email was verified with a 4-digit code; reset when the email changes. */
   emailVerified: boolean;
   locationPermission: boolean;
   /** `Area.id` chosen on Select Location, `null` until then. */
@@ -171,26 +171,35 @@ export const userIdFilter = (id: string) => ({
   _id: { $in: Types.ObjectId.isValid(id) && /^[0-9a-f]{24}$/i.test(id) ? [id, new Types.ObjectId(id)] : [id] },
 });
 
-/** A registration waiting for its email OTP (`_id` = lower-case email). MongoDB deletes it once `expiresAt` passes. */
-export interface OtpChallengeDoc {
+/**
+ * The pending email-verification code of one account (`_id` = user id as in the
+ * token). At most one per account: sending a new code replaces it. Our own
+ * collection: the shared `users` document only gets `emailVerified`.
+ */
+export interface EmailVerificationDoc {
   _id: string;
-  /** Normalised phone of the future account (not verified, no SMS). */
-  phone: string;
-  passwordHash: string;
+  /** Address the code was sent to; a code for an old address never verifies a changed email. */
+  email: string;
+  /** HMAC-SHA256 of the code (never the code itself). */
   codeHash: string;
+  /** Wrong + right guesses so far (max `EMAIL_CODE_MAX_ATTEMPTS`). */
   attempts: number;
-  resendAt: Date;
-  expiresAt: Date;
+  /** Vietnam time: the code stops working at this moment (10 min). */
+  expiresAt: string;
+  /** Vietnam time: no new code before this (60 s). */
+  resendAt: string;
+  /** Same moment as `expiresAt` as a BSON Date, for MongoDB's TTL index. */
+  purgeAt: Date;
 }
-export const OtpChallengeSchema = new Schema<OtpChallengeDoc>(
+export const EmailVerificationSchema = new Schema<EmailVerificationDoc>(
   {
     _id: String,
-    phone: String,
-    passwordHash: String,
-    codeHash: String,
+    email: { type: String, required: true },
+    codeHash: { type: String, required: true },
     attempts: { type: Number, default: 0 },
-    resendAt: Date,
-    expiresAt: { type: Date, expires: 0 },
+    expiresAt: { type: String, required: true },
+    resendAt: { type: String, required: true },
+    purgeAt: { type: Date, expires: 0 },
   },
   options,
 );
@@ -199,10 +208,10 @@ export const OtpChallengeSchema = new Schema<OtpChallengeDoc>(
 
 export interface OrderInternals {
   /**
-   * A `placed` order expires once this passes: the payment hold (10 min), or
+   * Vietnam time. A `placed` order expires once this passes: the payment hold (10 min), or
    * the retry window (5 min) after a failed payment. `null` once paid.
    */
-  holdUntil: Date | null;
+  holdUntil: string | null;
 }
 export type OrderDoc = Doc<Order, OrderInternals>;
 export const ORDER_INTERNALS = ['holdUntil'] as const;
@@ -225,7 +234,7 @@ export const OrderSchema = new Schema<OrderDoc>(
     cancellation: nullableMixed,
     statusHistory: mixed,
     createdAt: { type: String, required: true },
-    holdUntil: { type: Date, default: null },
+    holdUntil: { type: String, default: null },
   },
   options,
 );
@@ -235,8 +244,8 @@ OrderSchema.index({ restaurantId: 1, 'pickupSlot.date': 1, status: 1 });
 
 export interface PaymentInternals {
   userId: string;
-  /** Simulated bank: when and how this pending session resolves by itself (`null` = only via the dev route). */
-  simulatedResolveAt: Date | null;
+  /** Simulated bank: when (Vietnam time) and how this pending session resolves by itself (`null` = only via the dev route). */
+  simulatedResolveAt: string | null;
   simulatedOutcome: Exclude<PaymentStatus, 'pending'> | null;
 }
 export type PaymentDoc = Doc<PaymentSession, PaymentInternals>;
@@ -255,7 +264,7 @@ export const PaymentSchema = new Schema<PaymentDoc>(
     holdExpiresAt: String,
     retryUntil: { type: String, default: null },
     createdAt: String,
-    simulatedResolveAt: { type: Date, default: null },
+    simulatedResolveAt: { type: String, default: null },
     simulatedOutcome: { type: String, default: null },
   },
   options,

@@ -44,6 +44,22 @@ export class DevController {
     private readonly seed: SeedService,
   ) {}
 
+  /** Bank confirms the transfer now: the order's open payment succeeds (placed -> paid, pickup QR issued). */
+  @Post('orders/:id/mark-paid')
+  @HttpCode(200)
+  async markPaid(@Param('id') id: string) {
+    const open = await this.payments.findOpenSession(id);
+    if (open) await this.payments.applyOutcome(open.id, 'success');
+    return this.orders.markPaid(id); // idempotent; also covers an order with no session yet
+  }
+
+  /** Payment hold ends now: placed -> expired, bags released. */
+  @Post('orders/:id/expire')
+  @HttpCode(200)
+  expire(@Param('id') id: string) {
+    return this.orders.expire(id);
+  }
+
   /** Restaurant: paid -> preparing -> ready. */
   @Post('orders/:id/advance')
   @HttpCode(200)

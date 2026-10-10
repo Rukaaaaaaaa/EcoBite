@@ -12,18 +12,19 @@ import { useBack } from '@/hooks';
 import { formatPhone } from '@/utils/format';
 
 /**
- * 10.2 Edit Profile (reference): name and default area are editable and saved to
- * the session user (`updateProfile`); phone and email (verified) are read-only,
- * because changing the email would need a new email OTP. Birth date and change-password
- * are not part of the mock user model.
+ * 10.2 Edit Profile (reference): name, email and default area are editable
+ * (`updateProfile`). A new email must be verified again with a 4-digit code (D-25):
+ * after saving, the customer goes to the code screen. The phone is read-only (it is
+ * not verified: there is no SMS). Birth date and change-password are not part of the user model.
  */
 export default function EditProfileScreen() {
   const router = useRouter();
   const goBack = useBack('/account');
-  const { profile, area } = useAuth();
+  const { profile, area, account } = useAuth();
   const { areas, status: areasStatus, reload } = useAreas();
   const [name, setName] = useState(profile?.name ?? '');
   const [areaId, setAreaId] = useState(area?.id ?? '');
+  const [email, setEmail] = useState(profile?.email ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ field: string; message: string } | undefined>();
   const header = <Header title="Thông tin cá nhân" onBack={goBack} />;
@@ -40,14 +41,16 @@ export default function EditProfileScreen() {
     );
   }
 
-  const changed = name.trim() !== profile.name || areaId !== (area?.id ?? '');
+  const emailChanged = email.trim().toLowerCase() !== profile.email;
+  const changed = name.trim() !== profile.name || areaId !== (area?.id ?? '') || emailChanged;
   const save = async () => {
     setBusy(true);
     setError(undefined);
-    const result = await updateProfile({ name, areaId });
+    const result = await updateProfile({ name, areaId, email });
     setBusy(false);
-    if (result.ok) router.back();
-    else setError({ field: result.field, message: result.message });
+    if (!result.ok) setError({ field: result.field, message: result.message });
+    else if (result.verifyEmail) router.replace(result.route); // the new address needs its code
+    else router.back();
   };
 
   return (
@@ -74,14 +77,18 @@ export default function EditProfileScreen() {
           autoCapitalize="words"
           error={error?.field === 'name' ? error.message : undefined}
         />
+        <Input label="Số điện thoại" value={formatPhone(profile.phone)} disabled />
         <Input
-          label="Số điện thoại"
-          value={formatPhone(profile.phone)}
-          disabled
-          right={<Badge label="Đã xác thực" tone="green" />}
-          helper="Đổi số sẽ cần nhập lại mã OTP"
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          right={!emailChanged && account?.emailVerified ? <Badge label="Đã xác minh" tone="green" /> : undefined}
+          helper={emailChanged ? 'Email mới cần xác minh lại bằng mã 4 số gửi tới địa chỉ đó' : undefined}
+          error={error?.field === 'email' ? error.message : undefined}
         />
-        <Input label="Email" value={profile.email} disabled />
 
         <AppText variant="label" color="textMuted" style={{ marginTop: Spacing.xs }}>
           Khu vực mặc định

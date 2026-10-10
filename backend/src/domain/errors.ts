@@ -6,7 +6,9 @@ export class DomainError extends Error {
   constructor(
     readonly code: string,
     message: string,
-    readonly status: 400 | 401 | 403 | 404 | 409 | 410 = 409,
+    readonly status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502 = 409,
+    /** Extra fields for the client, merged into the error body (e.g. `retryAfterSeconds`). */
+    readonly details: Record<string, string | number | boolean> = {},
   ) {
     super(message);
     this.name = 'DomainError';

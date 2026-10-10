@@ -11,6 +11,7 @@ import type {
   OrderStatus,
 } from './types/index.js';
 import { DomainError } from './errors.js';
+import { toBusinessIso } from './time.js';
 
 export const isExceptionStatus = (state: OrderState): state is OrderExceptionStatus =>
   (ORDER_EXCEPTION_STATUSES as readonly OrderState[]).includes(state);
@@ -37,7 +38,7 @@ export const transitionOrder = (order: Order, to: OrderStatus, at = new Date()):
   return {
     ...order,
     status: to,
-    statusHistory: { ...order.statusHistory, [to]: at.toISOString() },
+    statusHistory: { ...order.statusHistory, [to]: toBusinessIso(at) },
   };
 };
 
@@ -59,7 +60,7 @@ export const cancelOrder = (
     throw new DomainError('not_cancellable', `Order ${order.orderCode} cannot be cancelled in status ${order.status}`);
   }
   const paid = order.paymentStatus === 'success';
-  const iso = at.toISOString();
+  const iso = toBusinessIso(at);
   return {
     ...order,
     status: 'cancelled',
@@ -87,6 +88,6 @@ export const expireOrder = (order: Order, at = new Date()): Order => {
     ...order,
     status: 'expired',
     paymentStatus: 'expired',
-    statusHistory: { ...order.statusHistory, expired: at.toISOString() },
+    statusHistory: { ...order.statusHistory, expired: toBusinessIso(at) },
   };
 };

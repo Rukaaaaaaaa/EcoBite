@@ -8,6 +8,7 @@ import { Models, toDoc } from '../database/schemas.js';
 import {
   type Area,
   type Category,
+  DomainError,
   type FoodBag,
   normalizePhone,
   type Order,
@@ -43,17 +44,25 @@ export class SeedService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    if (!this.config.seedIfEmpty) return;
+    if (!this.config.seedAllowed) return;
     if ((await this.connection.model(Models.Restaurant).estimatedDocumentCount()) > 0) return;
     await this.reset();
   }
 
   /**
-   * Wipes this backend's collections and loads the demo data. Never call in production.
-   * `users` is shared with another backend: it is never wiped, the demo account is
-   * only added when no account has its email or phone.
+   * Wipes this backend's collections and loads the demo data: ONLY on the
+   * in-memory database (tests, offline development). Refused when the backend
+   * runs on a real database (MONGODB_URI): that data belongs to the team.
+   * `users` is never wiped; the demo account is only added when missing.
    */
   async reset(): Promise<void> {
+    if (!this.config.seedAllowed) {
+      throw new DomainError(
+        'seed_not_allowed',
+        'Demo data is only loaded into the in-memory database, never into MONGODB_URI',
+        403,
+      );
+    }
     const data = seedData as unknown as SeedData;
     const model = (name: string) => this.connection.model(name);
     await Promise.all(
@@ -75,7 +84,7 @@ export class SeedService implements OnApplicationBootstrap {
       ...data.users.map(async (u) => {
         const phone = normalizePhone(u.phone);
         const email = u.email.toLowerCase();
-        const since = new Date(`${u.memberSince}-01T00:00:00+07:00`).toISOString();
+        const since = `${u.memberSince}-01T00:00:00.000+07:00`; // Vietnam time, like every timestamp
         // Same id as the seeded orders (`usr_001`), so the demo account owns them.
         await model(Models.User).updateOne(
           { $or: [{ _id: u.id }, { email }, { phone }] },

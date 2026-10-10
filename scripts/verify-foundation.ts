@@ -57,11 +57,11 @@ import { getAddToCartSheetState, getSheetTotal } from '../src/features/food-bag/
 import { getPostLoginRoute, getProtectedRedirect, getSplashRoute, GUEST_PREVIEW_ENABLED, HOME_ROUTE, canAccessAuthScreen, resolveAuthRoute, type AuthScreen } from '../src/features/auth/auth-routing';
 import { authReducer, getAuthProfile, getAuthStage, initialAuthState, type AuthEvent, type AuthState } from '../src/features/auth/auth-state';
 import { dispatchAuth, getAuthState, resetAuthStore } from '../src/features/auth/auth-store';
-import { completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
+import { changeEmail, completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
 import { ONBOARDING_SLIDES } from '../src/features/auth/onboarding';
-import { DEMO_OTP, DEMO_PASSWORD } from '../src/data/mock/auth';
-import { OTP_RESEND_SECONDS, SPLASH_DURATION_MS } from '../src/constants/policy';
-import { AUTH_MESSAGES, isValidEmail, isValidName, isValidOtp, isValidPassword, isValidPhone, normalizePhone } from '../src/utils/auth-validation';
+import { DEMO_EMAIL_CODE, DEMO_PASSWORD } from '../src/data/mock/auth';
+import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, SPLASH_DURATION_MS } from '../src/constants/policy';
+import { AUTH_MESSAGES, isValidEmail, isValidName, isValidOtp, isValidPassword, isValidPhone, normalizePhone, otpAttemptsLeftMessage } from '../src/utils/auth-validation';
 import { tickCountdown } from '../src/utils/countdown';
 import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario } from '../src/features/dev/dev-actions';
 import { canRetryPayment, derivePaymentPhase, holdSecondsLeft } from '../src/features/payment/payment-phase';
@@ -1170,7 +1170,7 @@ async function main() {
     assert.deepEqual(done, { ok: true, route: '/welcome' });
     assert.equal(resolveAuthRoute(getAuthState()), '/welcome');
   });
-  await test('2. register → OTP: valid credentials move to otp_pending; invalid input is rejected without state change', async () => {
+  await test('2. register → email code: the account is created unverified (email_unverified) and a code is sent; invalid input is rejected without state change', async () => {
     resetAuthStore();
     const bad = [
       await startRegistration({ phone: '12345', email: 'a@b.co', password: 'Secret123', acceptedTerms: true }),
@@ -1183,8 +1183,10 @@ async function main() {
     const phone = uniquePhone();
     const r = await registerNewUser(phone, `new${phone}@example.com`);
     assert.deepEqual(r, { ok: true, route: '/otp' });
-    assert.equal(getAuthStage(getAuthState()), 'otp_pending');
-    assert.equal(getAuthState().pendingRegistration?.phone, phone);
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getAuthState().account?.phone, phone);
+    assert.equal(getAuthState().account?.emailVerified, false);
+    assert.ok((getAuthState().emailCodeResendAt ?? 0) > Date.now(), 'the first code was sent (resend countdown running)');
   });
   await test('2b. duplicate phone / email are rejected', async () => {
     resetAuthStore();
@@ -1194,37 +1196,45 @@ async function main() {
     assert.deepEqual(email.ok ? null : email.field, 'email');
   });
   const flowPhone = uniquePhone();
-  await test('4. invalid OTP: stays on OTP (state unchanged); incomplete code reports its own message', async () => {
+  await test('4. wrong code: stays on the code screen with the tries left; incomplete code reports its own message', async () => {
     resetAuthStore();
     await registerNewUser(flowPhone, `flow${flowPhone}@example.com`);
     const wrong = await submitOtp('9999');
     assert.equal(wrong.ok, false);
-    assert.equal(wrong.ok ? '' : wrong.message, AUTH_MESSAGES.otpInvalid);
-    assert.equal(getAuthStage(getAuthState()), 'otp_pending');
+    assert.equal(wrong.ok ? '' : wrong.message, otpAttemptsLeftMessage(4));
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
     assert.equal(resolveAuthRoute(getAuthState()), '/otp');
     const short = await submitOtp('12');
     assert.equal(short.ok ? '' : short.message, AUTH_MESSAGES.otpIncomplete);
-    assert.equal(getAuthStage(getAuthState()), 'otp_pending');
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
   });
-  await test('OTP resend: allowed while pending, returns the 60 s window; demo OTP is 1234', async () => {
+  await test('email code: 4 digits, resend only after the 60 s countdown (the current code stays valid); demo code is 1234', async () => {
     const r = await resendOtp();
-    assert.deepEqual(r, { ok: true, resendAfterSeconds: 60 });
-    assert.equal(OTP_RESEND_SECONDS, 60);
-    assert.equal(DEMO_OTP, '1234');
-    assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /OTP \(verified by email, no SMS\) for every address: 1234/);
-    // The OTP goes to the registration email; the OTP screen shows the email, never the phone.
-    const otpScreen = read(path.join(SRC, 'app', '(auth)', 'otp.tsx'));
-    assert.match(otpScreen, /pendingRegistration\.email/);
-    assert.doesNotMatch(otpScreen, /pendingRegistration\.phone/);
+    assert.equal(r.ok, false);
+    assert.equal(r.ok ? '' : r.message, AUTH_MESSAGES.otpTooSoon);
+    assert.ok(r.resendAfterSeconds > 55 && r.resendAfterSeconds <= 60, String(r.resendAfterSeconds));
+    assert.equal(EMAIL_CODE_RESEND_SECONDS, 60);
+    assert.equal(EMAIL_CODE_LENGTH, 4);
+    assert.equal(DEMO_EMAIL_CODE, '1234');
+    assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /Email verification code \(4 digits, no SMS\) for every address: 1234/);
+    // The code goes to the account's email; the code screen shows the email, never the phone, and has no skip.
+    const otpScreen = code(path.join(APP, '(auth)', 'otp.tsx'));
+    assert.match(otpScreen, /account\.email/);
+    assert.doesNotMatch(otpScreen, /account\.phone/);
+    assert.match(otpScreen, /length=\{EMAIL_CODE_LENGTH\}/);
+    assert.doesNotMatch(otpScreen, /onBack|Để sau|Bỏ qua/);
+    assert.match(otpScreen, /Đổi email/);
+    assert.match(otpScreen, /Đăng xuất/);
     assert.equal(tickCountdown(3), 2);
     assert.equal(tickCountdown(0), 0);
   });
-  await test('3. correct OTP → Create Profile', async () => {
-    const r = await submitOtp(DEMO_OTP);
+  await test('3. correct code → email verified → Create Profile', async () => {
+    const r = await submitOtp(DEMO_EMAIL_CODE);
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
     assert.equal(getAuthStage(getAuthState()), 'authenticated');
     assert.equal(getAuthState().account?.phone, flowPhone);
-    assert.equal(getAuthState().pendingRegistration, null);
+    assert.equal(getAuthState().account?.emailVerified, true);
+    assert.equal(getAuthState().emailCodeResendAt, null);
   });
   await test('5. profile complete → Location Permission; empty / too-short name is rejected', async () => {
     const empty = await createProfile({ name: '   ' });
@@ -1277,33 +1287,95 @@ async function main() {
     resetAuthStore();
     const phone = uniquePhone();
     await registerNewUser(phone, `half${phone}@example.com`);
-    await submitOtp(DEMO_OTP); // authenticated, no name yet
+    await submitOtp(DEMO_EMAIL_CODE); // verified, no name yet
     resetAuthStore();
     const r = await login({ identifier: phone, password: 'Secret123' });
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
   });
-  await test('reducer ignores events that do not apply (no skipping steps)', () => {
+  await test('reducer ignores events that do not apply (no skipping steps, no profile before the email is verified)', () => {
     const fresh = initialAuthState;
-    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co' };
-    assert.equal(authReducer(fresh, { type: 'otp_verified', account: acct }), fresh);
+    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false };
+    const anArea = { id: 'a', name: 'A', city: 'C', restaurantCount: 1 };
+    assert.equal(authReducer(fresh, { type: 'email_verified' }), fresh);
     assert.equal(authReducer(fresh, { type: 'profile_created', name: 'Nam' }), fresh);
-    assert.equal(authReducer(fresh, { type: 'area_selected', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }), fresh);
-    const authed = authReducer(authReducer(fresh, { type: 'registration_started', phone: '0900000000', email: 'x@y.co' }), { type: 'otp_verified', account: acct });
-    assert.equal(authReducer(authed, { type: 'area_selected', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }), authed); // needs a profile first
+    assert.equal(authReducer(fresh, { type: 'area_selected', area: anArea }), fresh);
+    const unverified = authReducer(fresh, { type: 'registration_completed', account: acct });
+    assert.equal(getAuthStage(unverified), 'email_unverified');
+    assert.equal(authReducer(unverified, { type: 'profile_created', name: 'Nam' }), unverified); // verify the email first
+    const authed = authReducer(unverified, { type: 'email_verified' });
+    assert.equal(getAuthStage(authed), 'authenticated');
+    assert.equal(authReducer(authed, { type: 'area_selected', area: anArea }), authed); // needs a profile first
+    assert.equal(authReducer(authed, { type: 'email_changed', email: 'x@y.co' }), authed); // same address: nothing changes
   });
   await test('route guards: each auth screen is reachable only at its stage', () => {
     const stages: Array<[AuthState, Record<AuthScreen, boolean>]> = [
       [initialAuthState, { public: true, otp: false, 'create-profile': false, location: false }],
-      [{ ...initialAuthState, status: 'otp_pending', pendingRegistration: { phone: '0900000000', email: 'x@y.co' } }, { public: true, otp: true, 'create-profile': false, location: false }],
-      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co' } }, { public: false, otp: false, 'create-profile': true, location: false }],
-      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co' }, name: 'Nam' }, { public: false, otp: false, 'create-profile': false, location: true }],
-      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co' }, name: 'Nam', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }, { public: false, otp: false, 'create-profile': false, location: false }],
+      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false } }, { public: false, otp: true, 'create-profile': false, location: false }],
+      // an email changed later blocks everything again, even with a profile and an area
+      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false }, name: 'Nam', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }, { public: false, otp: true, 'create-profile': false, location: false }],
+      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: true } }, { public: false, otp: false, 'create-profile': true, location: false }],
+      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: true }, name: 'Nam' }, { public: false, otp: false, 'create-profile': false, location: true }],
+      [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: true }, name: 'Nam', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }, { public: false, otp: false, 'create-profile': false, location: false }],
     ];
     for (const [state, expected] of stages) {
       for (const screen of Object.keys(expected) as AuthScreen[]) {
         assert.equal(canAccessAuthScreen(state, screen), expected[screen], `${getAuthStage(state)} / ${screen}`);
       }
     }
+  });
+  await test('D-25 email code: 5 wrong tries lock the code (even the right one); login of an unverified account → code screen with a code sent', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    await registerNewUser(phone, `lock${phone}@example.com`);
+    const messages: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const r = await submitOtp('0000');
+      messages.push(r.ok ? 'ok' : r.message);
+    }
+    assert.deepEqual(messages, [4, 3, 2, 1].map(otpAttemptsLeftMessage).concat(AUTH_MESSAGES.otpLocked));
+    const locked = await submitOtp(DEMO_EMAIL_CODE);
+    assert.equal(locked.ok ? '' : locked.message, AUTH_MESSAGES.otpLocked);
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    // a new session: login keeps the unverified account on the code screen
+    resetAuthStore();
+    const back = await login({ identifier: phone, password: 'Secret123' });
+    assert.deepEqual(back, { ok: true, route: '/otp' });
+    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'home']), '/otp');
+  });
+  await test('D-25 email change (Edit Profile): resets verification, sends a code to the new address, blocks the app until verified; a taken email is refused', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    await registerNewUser(phone, `move${phone}@example.com`);
+    assert.ok((await submitOtp(DEMO_EMAIL_CODE)).ok);
+    assert.ok((await createProfile({ name: 'Khách Đổi Email' })).ok);
+    assert.ok((await selectArea(CAU_GIAY)).ok);
+    assert.equal(getAuthStage(getAuthState()), 'location_selected');
+
+    const taken = await updateProfile({ name: 'Khách Đổi Email', areaId: CAU_GIAY, email: 'duong.nguyen@email.com' });
+    assert.equal(taken.ok ? '' : taken.message, AUTH_MESSAGES.emailTaken);
+    const invalid = await updateProfile({ name: 'Khách Đổi Email', areaId: CAU_GIAY, email: 'not-an-email' });
+    assert.equal(invalid.ok ? '' : invalid.field, 'email');
+    const same = await updateProfile({ name: 'Khách Đổi Email', areaId: CAU_GIAY, email: `MOVE${phone}@example.com` });
+    assert.deepEqual(same, { ok: true, verifyEmail: false }); // same address (case-insensitive): still verified
+
+    const moved = await updateProfile({ name: 'Khách Đổi Email', areaId: CAU_GIAY, email: `new${phone}@example.com` });
+    assert.deepEqual(moved, { ok: true, verifyEmail: true, route: '/otp' });
+    assert.equal(getAuthState().account?.email, `new${phone}@example.com`);
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'orders']), '/otp');
+    assert.ok((getAuthState().emailCodeResendAt ?? 0) > Date.now(), 'a code was sent to the new address');
+
+    // "Đổi email" on the code screen works the same way
+    assert.ok((await changeEmail(`third${phone}@example.com`)).ok);
+    assert.equal(getAuthState().account?.email, `third${phone}@example.com`);
+
+    const done = await submitOtp(DEMO_EMAIL_CODE);
+    assert.deepEqual(done, { ok: true, route: '/home' }); // profile and area are kept
+    assert.equal(getAuthStage(getAuthState()), 'location_selected');
+    const edit = code(path.join(APP, 'account', 'edit.tsx'));
+    assert.match(edit, /email/);
+    assert.doesNotMatch(edit, /Đổi số sẽ cần nhập lại mã OTP|Đã xác thực/); // phones are not verified (no SMS)
+    resetAuthStore();
   });
   await test('9. guest preview stays unavailable (flag off, no route, no button in Welcome)', () => {
     assert.equal(GUEST_PREVIEW_ENABLED, false);
@@ -1323,7 +1395,7 @@ async function main() {
     assert.ok(isValidEmail('a@b.co') && !isValidEmail('a@b') && !isValidEmail('a b@c.co'));
     assert.ok(isValidPassword('Secret123') && !isValidPassword('secretonly') && !isValidPassword('12345678') && !isValidPassword('Ab1'));
     assert.ok(isValidName('An') && !isValidName(' A '));
-    assert.ok(isValidOtp('1234') && !isValidOtp('123') && !isValidOtp('12a4'));
+    assert.ok(isValidOtp('1234') && !isValidOtp('123') && !isValidOtp('12a4') && !isValidOtp('123456'));
     assert.equal(formatPhone('0912345678'), '0912 345 678');
   });
   await test('screens: thin routes (no services/data), guarded, mock permission (no expo-location, no maps)', () => {
@@ -1345,8 +1417,8 @@ async function main() {
     assert.equal(HOME_ROUTE, '/home');
     assert.ok(fs.existsSync(path.join(APP, '(main)', 'home.tsx')));
   });
-  await test('splash: short (no long artificial delay); onboarding: 3 slides with pager and skip', () => {
-    assert.ok(SPLASH_DURATION_MS <= 1000);
+  await test('splash: 2 s brand moment (readable, not longer); onboarding: 3 slides with pager and skip', () => {
+    assert.equal(SPLASH_DURATION_MS, 2000);
     assert.equal(ONBOARDING_SLIDES.length, 3);
     assert.deepEqual(ONBOARDING_SLIDES.map((s) => s.key), ['value', 'impact', 'ai']);
     const onb = code(path.join(APP, '(auth)', 'onboarding.tsx'));
@@ -1473,8 +1545,8 @@ async function main() {
   await test('Home can read the selected location from the auth session', async () => {
     resetAuthStore();
     assert.equal(getAuthState().area, null);
-    dispatchAuth({ type: 'registration_started', phone: '0987654321', email: 'home@test.vn' });
-    dispatchAuth({ type: 'otp_verified', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn' } });
+    dispatchAuth({ type: 'registration_completed', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn', emailVerified: false } });
+    dispatchAuth({ type: 'email_verified' });
     dispatchAuth({ type: 'profile_created', name: 'Khách Home' });
     const dongDa = (await api.listAreas()).find((a) => a.name === 'Đống Đa')!;
     dispatchAuth({ type: 'area_selected', area: dongDa });
@@ -2577,7 +2649,7 @@ async function main() {
     resetAuthStore();
     const phone = `09${String(Date.now()).slice(-8)}`;
     assert.ok((await startRegistration({ phone, email: `u${Date.now()}@test.vn`, password: 'Abcdef12', acceptedTerms: true })).ok);
-    assert.ok((await submitOtp(DEMO_OTP)).ok);
+    assert.ok((await submitOtp(DEMO_EMAIL_CODE)).ok);
     assert.ok((await createProfile({ name: 'Khách Mới' })).ok);
     assert.ok((await selectArea('area_cau_giay')).ok);
     return getAuthState().account!.id;
@@ -2817,7 +2889,7 @@ async function main() {
     assert.equal(getCart().items.length, 0);
     resetCartStore();
   });
-  await test('Account loads the signed-in user from the session, Edit Profile updates the session user, phone / email stay read-only', async () => {
+  await test('Account loads the signed-in user from the session, Edit Profile updates the session user, phone stays read-only, email is editable', async () => {
     const id = await signInDemo();
     const profile = getAuthProfile(getAuthState())!;
     assert.deepEqual(profile, { id, name: 'Nguyễn Hoàng Dương', phone: '0912345678', email: DEMO_EMAIL });
@@ -2862,9 +2934,11 @@ async function main() {
     assert.ok(!anon.ok && anon.field === 'form');
     // the edit screen
     const edit = code(path.join(APP, 'account', 'edit.tsx'));
-    assert.match(edit, /updateProfile\(\{ name, areaId \}\)/);
-    assert.match(edit, /label="Số điện thoại"[\s\S]*disabled/);
-    assert.match(edit, /label="Email" value=\{profile\.email\} disabled/);
+    assert.match(edit, /updateProfile\(\{ name, areaId, email \}\)/);
+    assert.match(edit, /label="Số điện thoại" value=\{formatPhone\(profile\.phone\)\} disabled/);
+    // the email is editable (D-25): a new address goes to the code screen
+    assert.match(edit, /label="Email"\s+value=\{email\}\s+onChangeText=\{setEmail\}/);
+    assert.match(edit, /result\.verifyEmail\) router\.replace\(result\.route\)/);
     assert.doesNotMatch(edit, /from '@\/(data|services)/);
     // a reducer event cannot rename a signed-out / half-set-up session
     assert.equal(authReducer(initialAuthState, { type: 'profile_updated', name: 'X Y' }).name, null);
@@ -2924,12 +2998,12 @@ async function main() {
   });
   await test('route gate matrix: every auth stage is sent to where it belongs; only a fully set-up session reaches protected routes', () => {
     const at = (events: AuthEvent[]) => events.reduce(authReducer, initialAuthState);
-    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn' };
+    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn', emailVerified: false };
     const seg = ['(main)', 'orders'];
     assert.equal(getProtectedRedirect(initialAuthState, seg), '/onboarding');
     assert.equal(getProtectedRedirect(at([{ type: 'onboarding_completed' }]), seg), '/welcome');
-    assert.equal(getProtectedRedirect(at([{ type: 'registration_started', phone: acc.phone, email: acc.email }]), seg), '/otp');
-    const authed = at([{ type: 'registration_started', phone: acc.phone, email: acc.email }, { type: 'otp_verified', account: acc }]);
+    assert.equal(getProtectedRedirect(at([{ type: 'registration_completed', account: acc }]), seg), '/otp');
+    const authed = at([{ type: 'registration_completed', account: acc }, { type: 'email_verified' }]);
     assert.equal(getProtectedRedirect(authed, seg), '/create-profile');
     const named = authReducer(authed, { type: 'profile_created', name: 'Gate Test' });
     assert.equal(getProtectedRedirect(named, seg), '/location-permission');
