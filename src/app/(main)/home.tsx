@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { AppText, EmptyState, ErrorState, Icon, Screen, SearchBar, Skeleton } from '@/components/common';
 import { PopularBagCard } from '@/components/food-bag';
-import { HomeHeader, HomeSectionHeader, ImpactBanner } from '@/components/home';
+import { HomeHeader, HomeLink, HomeSectionHeader, ImpactBanner } from '@/components/home';
 import { CategoryButton, HeroBanner, NearbyRestaurantCard } from '@/components/restaurant';
 import { Colors, HomeLayout, Radius, Spacing } from '@/constants';
 import { APP_CITY } from '@/constants/policy';
@@ -44,10 +44,13 @@ export default function HomeScreen() {
             style={{ marginHorizontal: HomeLayout.gutter, marginTop: 14, borderRadius: Radius.pill }}
           />
 
+          <View style={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 14 }}>
+            <HomeLink label="Danh mục món ăn" onPress={() => router.navigate('/categories')} />
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 16, paddingBottom: 2, gap: Spacing.xs }}>
+            contentContainerStyle={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 10, paddingBottom: 2, gap: Spacing.xs }}>
             {homeCategories.map(({ category, icon }) => (
               <View key={category.id} style={{ width: 68, flexDirection: 'row' }}>
                 <CategoryButton label={category.name} icon={icon} selected={category.id === categoryId} onPress={() => setCategoryId(category.id)} />

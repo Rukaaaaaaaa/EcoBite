@@ -11,7 +11,7 @@ import { useEffect } from 'react';
 
 import { WebMobileFrame } from '@/components/common';
 import { Colors } from '@/constants';
-import { useAuthGate } from '@/features/auth';
+import { useAuthGate, useSessionRestored } from '@/features/auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,7 +25,10 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
   });
-  const ready = fontsLoaded || fontError;
+  // The remembered login (D-26) is restored before anything is shown, so a returning
+  // customer goes straight to their screen; the native splash stays up meanwhile.
+  const restored = useSessionRestored();
+  const ready = (fontsLoaded || fontError) && restored;
   useAuthGate();
 
   useEffect(() => {

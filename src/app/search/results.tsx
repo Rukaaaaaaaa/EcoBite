@@ -36,7 +36,8 @@ const PRICE_OPTIONS = SEARCH_PRICE_RANGES.map((o) => ({ key: o.key, label: o.lab
 /** 3.5 Search Results: `?q=` query, control row (Bộ lọc · sort · Còn túi), result rows, no-result state. Local filtering only. */
 export default function SearchResultsScreen() {
   const router = useRouter();
-  const goBack = useBack('/search');
+  // Search was replaced by this screen, so "back" returns to where the search started (Home).
+  const goBack = useBack('/home');
   const params = useLocalSearchParams<{ q?: string }>();
   const query = (params.q ?? '').trim();
   const [text, setText] = useState(query);

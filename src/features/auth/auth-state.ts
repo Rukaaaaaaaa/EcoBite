@@ -5,16 +5,18 @@ import type { Area, AuthProfile } from '@/types';
  * app reload; no AsyncStorage).
  *
  * Stages a customer moves through (see `getAuthStage`):
- *   unauthenticated → email_unverified → authenticated → profile_created → location_selected
- * Register creates the account right away; its email must then be verified with
- * a 4-digit code (decision D-25). Changing the email later moves the customer
- * back to `email_unverified` until the new address is verified. A returning
- * customer jumps to the stage their account is at on login.
+ *   unauthenticated → registration_pending → authenticated → profile_created → location_selected
+ * Register keeps the registration on the server (no account yet) and emails a
+ * 4-digit code; the right code creates the account, already verified (D-25).
+ * A registration not verified within 5 minutes is gone: register again.
+ * Changing the email in Edit Profile moves a signed-in customer to
+ * `email_unverified` until the new address is verified.
  */
-export type AuthStatus = 'unauthenticated' | 'authenticated';
+export type AuthStatus = 'unauthenticated' | 'registration_pending' | 'authenticated';
 
 export type AuthStage =
   | 'unauthenticated'
+  | 'registration_pending'
   | 'email_unverified'
   | 'authenticated'
   | 'profile_created'
@@ -24,7 +26,7 @@ export interface AuthAccountInfo {
   id: string;
   phone: string;
   email: string;
-  /** False until the current email was confirmed with the 4-digit code. */
+  /** True for new accounts; false after an email change until the new address is confirmed. */
   emailVerified: boolean;
 }
 
@@ -32,6 +34,8 @@ export interface AuthState {
   status: AuthStatus;
   /** True once the customer finished (or skipped) the onboarding slides this session. */
   hasSeenOnboarding: boolean;
+  /** A registration waiting for its code (no account yet). */
+  pendingRegistration: { email: string; phone: string } | null;
   /** The signed-in account (set once authenticated). */
   account: AuthAccountInfo | null;
   /** Display name; `null` until Create Profile is completed. */
@@ -40,11 +44,15 @@ export interface AuthState {
   area: Area | null;
   /** When "Gửi lại mã" becomes available again (epoch ms), `null` when no code was sent this session. */
   emailCodeResendAt: number | null;
+  /** Why the registration ended without an account (not verified in 5 minutes); Register shows it. */
+  endedBecause: 'registration_expired' | null;
 }
 
 export type AuthEvent =
   | { type: 'onboarding_completed' }
-  | { type: 'registration_completed'; account: AuthAccountInfo }
+  | { type: 'registration_started'; email: string; phone: string; resendAt: number }
+  | { type: 'registration_verified'; account: AuthAccountInfo }
+  | { type: 'registration_cancelled'; reason?: 'registration_expired' }
   | { type: 'login_succeeded'; account: AuthAccountInfo; name: string | null; area: Area | null }
   | { type: 'email_code_sent'; resendAt: number }
   | { type: 'email_verified' }
@@ -57,10 +65,12 @@ export type AuthEvent =
 export const initialAuthState: AuthState = {
   status: 'unauthenticated',
   hasSeenOnboarding: false,
+  pendingRegistration: null,
   account: null,
   name: null,
   area: null,
   emailCodeResendAt: null,
+  endedBecause: null,
 };
 
 const isVerified = (state: AuthState): boolean => state.account?.emailVerified === true;
@@ -70,28 +80,45 @@ export const authReducer = (state: AuthState, event: AuthEvent): AuthState => {
   switch (event.type) {
     case 'onboarding_completed':
       return { ...state, hasSeenOnboarding: true };
-    case 'registration_completed':
+    case 'registration_started':
+      // Also from `registration_pending`: registering again replaces the unfinished one.
       if (state.status === 'authenticated') return state;
       return {
         ...state,
-        status: 'authenticated',
+        status: 'registration_pending',
         hasSeenOnboarding: true,
+        pendingRegistration: { email: event.email, phone: event.phone },
+        emailCodeResendAt: event.resendAt,
+        endedBecause: null,
+      };
+    case 'registration_verified':
+      if (state.status !== 'registration_pending') return state;
+      return {
+        ...state,
+        status: 'authenticated',
+        pendingRegistration: null,
         account: event.account,
         name: null,
         area: null,
         emailCodeResendAt: null,
       };
+    case 'registration_cancelled':
+      if (state.status !== 'registration_pending') return state;
+      return { ...initialAuthState, hasSeenOnboarding: true, endedBecause: event.reason ?? null };
     case 'login_succeeded':
       return {
         ...state,
         status: 'authenticated',
+        pendingRegistration: null,
         account: event.account,
         name: event.name && event.name.trim().length > 0 ? event.name : null,
         area: event.area,
         hasSeenOnboarding: true,
         emailCodeResendAt: null,
+        endedBecause: null,
       };
     case 'email_code_sent':
+      if (state.status === 'registration_pending') return { ...state, emailCodeResendAt: event.resendAt };
       if (state.status !== 'authenticated' || isVerified(state)) return state;
       return { ...state, emailCodeResendAt: event.resendAt };
     case 'email_verified':
@@ -117,8 +144,9 @@ export const authReducer = (state: AuthState, event: AuthEvent): AuthState => {
 };
 
 export const getAuthStage = (state: AuthState): AuthStage => {
+  if (state.status === 'registration_pending') return 'registration_pending';
   if (state.status === 'unauthenticated' || !state.account) return 'unauthenticated';
-  // An unverified email blocks every later stage, also after an email change.
+  // An unverified email (after an email change) blocks every later stage.
   if (!state.account.emailVerified) return 'email_unverified';
   if (state.name === null) return 'authenticated';
   return state.area === null ? 'profile_created' : 'location_selected';

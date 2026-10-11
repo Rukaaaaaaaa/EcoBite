@@ -4,6 +4,7 @@ import { dispatchAuth, getAuthState } from '@/features/auth/auth-store';
 import { clearCart } from '@/features/cart/cart-actions';
 import { resetCheckoutStore } from '@/features/checkout/checkout-store';
 import { resetFavoritesStore } from '@/features/discovery/favorites-store';
+import { resetHomeCategory } from '@/features/discovery/home-category-store';
 import { api } from '@/services/api';
 import { authService } from '@/services/auth';
 import { AUTH_MESSAGES, isValidEmail, isValidName } from '@/utils/auth-validation';
@@ -65,5 +66,6 @@ export function signOut(): AuthRoute {
   clearCart();
   resetCheckoutStore();
   resetFavoritesStore();
+  resetHomeCategory();
   return resolveAuthRoute(getAuthState());
 }

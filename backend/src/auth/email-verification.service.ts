@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 
 import { appConfig, type AppConfig } from '../config/app.config.js';
 import {
@@ -13,16 +12,20 @@ import {
 import {
   addMinutes,
   DomainError,
-  EMAIL_CODE_LENGTH,
   EMAIL_CODE_MAX_ATTEMPTS,
   EMAIL_CODE_RESEND_SECONDS,
   EMAIL_CODE_TTL_MINUTES,
   toBusinessIso,
 } from '../domain/index.js';
+import {
+  emailCodeMatches,
+  generateEmailCode,
+  hashEmailCode,
+} from './email-code.js';
 import { EmailCodeSender } from './email-code-sender.js';
 
 export interface EmailCodeSent {
-  /** Where the code went (the account's current email). */
+  /** Where the code went. */
   email: string;
   /** No new code before this many seconds. */
   resendAfterSeconds: number;
@@ -31,11 +34,11 @@ export interface EmailCodeSent {
 }
 
 /**
- * Email verification of a signed-in account with a 4-digit code:
- * `crypto.randomInt`, stored as an HMAC (never in clear), valid 10 minutes,
- * at most 5 guesses, a new code at most every 60 s. Success sets
- * `emailVerified: true` on the account; changing the email resets it
- * (`AuthService.updateProfile` calls `forget`).
+ * Verifies the NEW email of a signed-in account after it was changed in Edit
+ * Profile (JWT routes `/auth/email/send` and `/auth/email/verify`). A new
+ * registration is verified before the account exists (`RegistrationService`).
+ * Same code rules: 4 digits, stored hashed, valid 5 minutes, 5 tries, a new code
+ * at most every 60 s. Success sets `emailVerified: true`.
  */
 @Injectable()
 export class EmailVerificationService {
@@ -77,24 +80,9 @@ export class EmailVerificationService {
       );
     }
 
-    const code = String(randomInt(0, 10 ** EMAIL_CODE_LENGTH)).padStart(
-      EMAIL_CODE_LENGTH,
-      '0',
-    );
+    const code = generateEmailCode();
     // Send first: if the mail server refuses, no cooldown blocks the next try.
-    try {
-      await this.sender.send(user.email, code);
-    } catch (error) {
-      this.logger.error(
-        `Verification email to ${user.email} failed`,
-        error as Error,
-      );
-      throw new DomainError(
-        'email_send_failed',
-        'The verification email could not be sent, try again',
-        502,
-      );
-    }
+    await this.send(user.email, code);
 
     const expires = addMinutes(now, EMAIL_CODE_TTL_MINUTES);
     await this.codes.updateOne(
@@ -102,7 +90,11 @@ export class EmailVerificationService {
       {
         $set: {
           email: user.email,
-          codeHash: this.hash(userId, code),
+          codeHash: hashEmailCode(
+            this.config.jwtSecret,
+            `email-change:${userId}`,
+            code,
+          ),
           attempts: 0,
           expiresAt: toBusinessIso(expires),
           resendAt: toBusinessIso(
@@ -160,17 +152,27 @@ export class EmailVerificationService {
         'email_code_locked',
         'Too many wrong codes, ask for a new one',
         429,
-        { attemptsLeft: 0 },
+        {
+          attemptsLeft: 0,
+        },
       );
     }
 
-    if (!this.matches(pending.codeHash, userId, code)) {
-      const attemptsLeft = EMAIL_CODE_MAX_ATTEMPTS - pending.attempts;
+    if (
+      !emailCodeMatches(
+        this.config.jwtSecret,
+        pending.codeHash,
+        `email-change:${userId}`,
+        code,
+      )
+    ) {
       throw new DomainError(
         'email_code_invalid',
         'Wrong verification code',
         400,
-        { attemptsLeft },
+        {
+          attemptsLeft: EMAIL_CODE_MAX_ATTEMPTS - pending.attempts,
+        },
       );
     }
 
@@ -198,25 +200,27 @@ export class EmailVerificationService {
     await this.codes.deleteOne({ _id: userId });
   }
 
+  /** Sends through SMTP; a refusal becomes `502 email_send_failed` (no cooldown is started). */
+  async send(email: string, code: string): Promise<void> {
+    try {
+      await this.sender.send(email, code);
+    } catch (error) {
+      this.logger.error(
+        `Verification email to ${email} failed`,
+        error as Error,
+      );
+      throw new DomainError(
+        'email_send_failed',
+        'The verification email could not be sent, try again',
+        502,
+      );
+    }
+  }
+
   private async requireUser(userId: string): Promise<UserDoc> {
     const user = await this.users.findOne(userIdFilter(userId)).lean();
     if (!user)
       throw new DomainError('account_not_found', 'Account not found', 404);
     return user;
-  }
-
-  /** Bound to the account, keyed with the server secret: a leaked hash cannot be brute-forced offline. */
-  private hash(userId: string, code: string): string {
-    return createHmac('sha256', this.config.jwtSecret)
-      .update(`email-code:${userId}:${code}`)
-      .digest('hex');
-  }
-
-  private matches(expectedHash: string, userId: string, code: string): boolean {
-    const actual = Buffer.from(this.hash(userId, code), 'hex');
-    const expected = Buffer.from(expectedHash, 'hex');
-    return (
-      actual.length === expected.length && timingSafeEqual(actual, expected)
-    );
   }
 }

@@ -12,6 +12,7 @@ export abstract class EmailCodeSender {
 /** Sends the code through SMTP from `backend/.env` (`SMTP_*`; Mailtrap in development). */
 @Injectable()
 export class MailEmailCodeSender extends EmailCodeSender {
+  private readonly logger = new Logger('EmailCode');
   private readonly transport: Transporter;
 
   constructor(@Inject(appConfig.KEY) private readonly config: AppConfig) {
@@ -28,7 +29,7 @@ export class MailEmailCodeSender extends EmailCodeSender {
 
   async send(email: string, code: string): Promise<void> {
     const validity = `Mã có hiệu lực trong ${EMAIL_CODE_TTL_MINUTES} phút. Nếu bạn không dùng EcoBite, hãy bỏ qua email này.`;
-    await this.transport.sendMail({
+    const info = await this.transport.sendMail({
       from: this.config.mail.from,
       to: email,
       subject: `${code} là mã xác minh email EcoBite của bạn`,
@@ -38,6 +39,16 @@ export class MailEmailCodeSender extends EmailCodeSender {
         `<p style="font-size:28px;font-weight:800;letter-spacing:6px">${code}</p>` +
         `<p>${validity}</p>`,
     });
+    // The SMTP server can accept the message but refuse a recipient: that is not "sent".
+    if (
+      (info.rejected ?? []).length > 0 ||
+      (info.accepted ?? []).length === 0
+    ) {
+      throw new Error(`SMTP refused ${email}: ${info.response}`);
+    }
+    this.logger.log(
+      `Verification email sent to ${email} via ${this.config.mail.host} (message ${info.messageId})`,
+    );
   }
 }
 

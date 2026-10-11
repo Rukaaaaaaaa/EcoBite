@@ -1,4 +1,8 @@
-import type { Money, OrderExceptionStatus, OrderStatus } from './types/index.js';
+import type {
+  Money,
+  OrderExceptionStatus,
+  OrderStatus,
+} from './types/index.js';
 
 /**
  * Business rules shared with the app (`src/constants/policy.ts`,
@@ -17,8 +21,11 @@ export const PAYMENT_RETRY_MINUTES = 5;
 /** Email verification code: 4 digits from `crypto.randomInt`, stored hashed. */
 export const EMAIL_CODE_LENGTH = 4;
 
-/** A code is valid this long. */
-export const EMAIL_CODE_TTL_MINUTES = 10;
+/**
+ * A code is valid this long. A registration waiting for its code (no account
+ * yet) disappears when its last code expires: the customer registers again.
+ */
+export const EMAIL_CODE_TTL_MINUTES = 5;
 
 /** Wrong guesses allowed per code; then a new code must be requested. */
 export const EMAIL_CODE_MAX_ATTEMPTS = 5;
@@ -46,10 +53,19 @@ export const ORDER_STATUS_SEQUENCE: readonly OrderStatus[] = [
 ];
 
 /** Terminal exception states, outside the main sequence. */
-export const ORDER_EXCEPTION_STATUSES: readonly OrderExceptionStatus[] = ['cancelled', 'expired'];
+export const ORDER_EXCEPTION_STATUSES: readonly OrderExceptionStatus[] = [
+  'cancelled',
+  'expired',
+];
 
 /** A customer may cancel only before the restaurant starts preparing. */
 export const CANCELLABLE_STATUSES: readonly OrderStatus[] = ['placed', 'paid'];
 
 /** Orders that still hold stock and a pickup slot. */
-export const ACTIVE_ORDER_STATUSES: readonly OrderStatus[] = ['placed', 'paid', 'preparing', 'ready', 'qr_verified'];
+export const ACTIVE_ORDER_STATUSES: readonly OrderStatus[] = [
+  'placed',
+  'paid',
+  'preparing',
+  'ready',
+  'qr_verified',
+];

@@ -2,13 +2,37 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
-## D-25 — Email verification after Register: the account exists first, then a 4-digit emailed code
+## D-27 — "Danh mục món ăn": a category screen opened from Home (Figma 24:947 / 24:1231)
+
+**Context.** Home's row shows six categories; the catalog has more (Bánh, Chay, and whatever the team adds to `categories`). The design adds a "Danh mục món ăn ›" link above the row and a screen listing every category.
+
+**Decision.**
+- **Routes `/categories`** (`app/(main)/categories.tsx`, Figma 24:1231) **and `/category/[id]`** (`app/(main)/category/[id].tsx`, Figma 24:1369), registered in the tab navigator with `href: null`: they are **not tabs** (D-14 is unchanged: Home · Orders · Cart · Account), but the tab bar ("Trang chủ" active) and the AI orb stay visible, as designed. 37 routes.
+- **Every number is counted from the loaded catalog** (`getCategoryOverview` in `features/discovery/home-logic.ts`; the database when the backend is used): "Đang có N túi" = bags still buyable today over all restaurants, "từ M nhà hàng" = restaurants with at least one such bag, "N quán" per category = restaurants of that category ("Tất cả" = all). The static `Category.count` field is not used. The city is the selected area's (`useAuth().area.city`).
+- **Navigation: Home → "Danh mục món ăn" → a category's restaurants → Restaurant Detail**, and back goes one level up each time (category → "Danh mục món ăn" → Home; the restaurant is pushed on the root stack, so its back returns to the category). The category row on the category screen switches category in place (`router.setParams`), without stacking screens.
+- **The category screen reuses Search Results' pieces**: `SearchControls` (plus a quick "Dưới 50k" chip), the filter and sort sheets, `RestaurantListCard` and the rules of `utils/search-refine`, through `features/discovery/category-browse.ts` (`getCategoryRestaurants`). Default order: nearest (the mock `distanceKm`, no GPS). "Tất cả" lists every restaurant.
+- Home's own category row still filters Home; its filter lives in a session store (`home-category-store.ts`, no persistence, reset on logout).
+- A category without a drawing in the app (added later in the database) uses the "Tất cả" grid icon. The hint card opens `/ai`, like the orb.
+
+## D-26 — The login is remembered on the device (30 days, sliding)
+
+**Context.** The auth session lived in memory only, so every app restart (and every web reload) sent the customer back to the login screen.
+
+**Decision.**
+- A login, and a verified registration, is **remembered for 30 days**. The backend's access token (JWT, `JWT_EXPIRES_IN=30d`) is stored on the device: `expo-secure-store` (Keychain / Keystore) on iOS / Android, `localStorage` on web, behind `services/storage/session-storage.ts`. This is the only thing the app persists (D-15 extended for this one package).
+- **Sliding window.** When the app opens, `session-restore.ts` calls `authService.restoreSession()`: the stored token is exchanged for a fresh 30-day one (`POST /api/auth/refresh`) and the session is rebuilt (`login_succeeded`), so the customer lands where their account is, normally Home. Opening the app within 30 days keeps them signed in indefinitely; staying away longer means logging in again. An expired / invalid token is forgotten; an unreachable server keeps it for the next launch.
+- **No flash of the login screen.** The restore runs once per launch (5 s timeout); until it finishes the root layout keeps the native splash and the root guard does not redirect.
+- **"Ghi nhớ tôi"** on Login (ticked by default) is now real: unticked = signed in until the app is closed, nothing kept on the device. **Logout** forgets the device immediately.
+- The mock follows the same rules with a stored account id (only the seeded demo account survives a reload there, since mock accounts live in memory).
+
+## D-25 — Email verification: a registration becomes an account only after its 4-digit emailed code
 
 **Context.** Registration used a 4-digit code sent before the account existed, so every account started verified and the email could never change. The product now needs email verification for signed-in accounts (also after an email change), with a stronger code.
 
 **Decision.**
-- **Register creates the account right away** with `emailVerified: false` and signs it in. A **4-digit code** (the 4 boxes of reference 1.8) is then emailed (`POST /api/auth/email/send`, JWT) and confirmed (`POST /api/auth/email/verify`, JWT). Code: `crypto.randomInt`, stored only as an HMAC, valid **10 minutes**, **5 tries**, a new code at most every **60 s** (a new code replaces the old one). Success sets `emailVerified: true`. The old pre-account `/auth/otp/*` endpoints are gone. No SMS anywhere; the phone is collected but not verified.
-- **Verification is required, no skip.** A new auth stage `email_unverified` (after `unauthenticated`, before `authenticated`) routes to the code screen (`/otp`, reference 1.8, 4 boxes); the root gate keeps the account there. From it the customer can resend after the countdown, fix the address ("Đổi email") or sign out. The server also refuses checkout for an unverified email (`403 email_not_verified`).
+- **Register keeps a pending registration, not an account** (revised 2026-10-10). `POST /api/auth/register` (public) validates, checks the email / phone against `users`, and stores the registration in the backend's own `otpchallenges` (phone, email, password hash, `emailVerified: false`, hashed code); it emails a **4-digit code** (the 4 boxes of reference 1.8). Nothing is written to `users`. `POST /api/auth/register/verify { email, code }` with the right code creates the account in `users` with `emailVerified: true`, deletes the registration and signs the customer in; `POST /api/auth/register/resend { email }` sends a new code. Code: `crypto.randomInt`, stored only as an HMAC, valid **5 minutes**, **5 tries**, a new code at most every **60 s**. No SMS anywhere; the phone is collected but not verified.
+- **Not verified within 5 minutes = register again.** MongoDB's TTL index on `otpchallenges.purgeAt` removes the registration when its last code expires; `410 registration_expired` tells the app, which returns to Register with the reason (`endedBecause: 'registration_expired'`). Registering again (same email, or same phone with a corrected email) replaces an unfinished registration. A pending registration cannot log in. (An earlier version created the account first and deleted it after 5 minutes; replaced because unverified accounts never belong in the shared `users` collection.)
+- **Verification is required, no skip.** Auth stage `registration_pending` (after `unauthenticated`) routes to the code screen (`/otp`); "Đổi email" / "Huỷ đăng ký" leave the registration (back to Register / Welcome). After an email change, stage `email_unverified` keeps a signed-in customer on the same screen (JWT routes `/api/auth/email/send|verify`, same code rules); the server also refuses checkout for an unverified email (`403 email_not_verified`).
 - **The email is editable in Edit Profile.** Saving a different address (`PATCH /api/me { email }`, must be free) resets `emailVerified`, drops the pending code, emails a code to the new address and sends the customer to the code screen; after verifying they return to the app with profile and area kept. A code sent to an old address never verifies a new one.
 - **Delivery:** SMTP settings in `backend/.env` (`SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM`; Mailtrap in development). Without them (development) the code is written to the server log. The app's mock uses the fixed code `1234`.
 
