@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
-import { compare, hash, hashSync } from 'bcryptjs';
+import { compare, hashSync } from 'bcryptjs';
 import type { Model } from 'mongoose';
 
 import {
@@ -13,14 +13,13 @@ import {
 import {
   DomainError,
   isValidEmail,
-  isValidPassword,
-  isValidPhone,
   normalizeEmail,
   normalizePhone,
   toBusinessDate,
   toBusinessIso,
 } from '../domain/index.js';
 import { EmailVerificationService } from './email-verification.service.js';
+import { RegistrationService } from './registration.service.js';
 
 /** What the app keeps in its auth session (same shape as the app's `AuthAccount`). */
 export interface AuthAccount {
@@ -77,54 +76,18 @@ export class AuthService {
     @InjectModel(Models.Area) private readonly areas: Model<AreaDoc>,
     private readonly jwt: JwtService,
     private readonly emailVerification: EmailVerificationService,
+    private readonly registration: RegistrationService,
   ) {}
 
   /**
-   * Register (1.7): creates the account right away with `emailVerified: false`
-   * and signs it in. The app then asks for a code (`POST /auth/email/send`);
-   * the account can do nothing else until the email is verified.
+   * Register, step 2: the right code creates the account (`emailVerified: true`)
+   * from the registration in `otpchallenges`, and signs it in.
    */
-  async register(input: {
-    phone: string;
-    email: string;
-    password: string;
-  }): Promise<AuthResult> {
-    if (!isValidPhone(input.phone))
-      throw new DomainError('invalid_phone', 'Invalid phone number', 400);
-    if (!isValidEmail(input.email))
-      throw new DomainError('invalid_email', 'Invalid email', 400);
-    if (!isValidPassword(input.password))
-      throw new DomainError('weak_password', 'Password too weak', 400);
-
-    const phone = normalizePhone(input.phone);
-    const email = normalizeEmail(input.email);
-    // The shared collection has no unique index (see UserSchema): check before creating.
-    if (await this.users.exists({ phone }))
-      throw new DomainError('phone_taken', 'Phone already registered');
-    if (await this.users.exists({ email }))
-      throw new DomainError('email_taken', 'Email already registered');
-
-    const now = toBusinessIso();
-    const user = (
-      await this.users.create({
-        phone,
-        email,
-        passwordHash: await hash(input.password, BCRYPT_ROUNDS),
-        fullName: '',
-        avatar: null,
-        role: 'customer',
-        phoneVerified: false,
-        emailVerified: false,
-        locationPermission: false,
-        selectedAreaId: null,
-        createdAt: now,
-        updatedAt: now,
-      })
-    ).toObject();
-    return this.signIn(user);
+  async verifyRegistration(email: string, code: string): Promise<AuthResult> {
+    return this.signIn(await this.registration.verify(email, code));
   }
 
-  /** Checks a 4-digit email code; the verified account is returned. */
+  /** Email change: checks the 4-digit code sent to the new address; the verified account is returned. */
   async verifyEmail(userId: string, code: string): Promise<AuthAccount> {
     return toAccount(await this.emailVerification.verifyCode(userId, code));
   }
@@ -163,6 +126,19 @@ export class AuthService {
         'Wrong email/phone or password',
         401,
       );
+    return this.signIn(user);
+  }
+
+  /**
+   * "Remember me" with a sliding window: the app calls this when it opens, with
+   * its stored token. A still-valid token is exchanged for a fresh one (full
+   * lifetime again, `JWT_EXPIRES_IN` = 30 days), so a customer who keeps using the
+   * app stays signed in, and one who stays away longer than that logs in again.
+   */
+  async refreshSession(userId: string): Promise<AuthResult> {
+    const user = await this.users.findOne(userIdFilter(userId)).lean();
+    if (!user)
+      throw new DomainError('account_not_found', 'Account not found', 401);
     return this.signIn(user);
   }
 

@@ -17,7 +17,9 @@ import type {
  * identical in the database, the API and the app. Nested values are stored
  * as-is (`Mixed`); the domain layer validates them.
  */
-export type Doc<T extends { id: string }, Extra = object> = Omit<T, 'id'> & { _id: string } & Extra;
+export type Doc<T extends { id: string }, Extra = object> = Omit<T, 'id'> & {
+  _id: string;
+} & Extra;
 
 const options = { versionKey: false, minimize: false } as const;
 const mixed = { type: Schema.Types.Mixed };
@@ -32,6 +34,7 @@ export const Models = {
   Promo: 'Promo',
   User: 'User',
   EmailVerification: 'EmailVerification',
+  OtpChallenge: 'OtpChallenge',
   Order: 'Order',
   Payment: 'Payment',
   Counter: 'Counter',
@@ -46,7 +49,10 @@ export const AreaSchema = new Schema<AreaDoc>(
 );
 
 export type CategoryDoc = Doc<Category>;
-export const CategorySchema = new Schema<CategoryDoc>({ _id: String, name: String, count: Number }, options);
+export const CategorySchema = new Schema<CategoryDoc>(
+  { _id: String, name: String, count: Number },
+  options,
+);
 
 export type RestaurantDoc = Doc<Restaurant>;
 export const RestaurantSchema = new Schema<RestaurantDoc>(
@@ -90,7 +96,14 @@ export const FoodBagSchema = new Schema<FoodBagDoc>(
 
 export type PickupLocationDoc = Doc<PickupLocation>;
 export const PickupLocationSchema = new Schema<PickupLocationDoc>(
-  { _id: String, restaurantId: String, label: String, address: String, location: mixed, instructions: String },
+  {
+    _id: String,
+    restaurantId: String,
+    label: String,
+    address: String,
+    location: mixed,
+    instructions: String,
+  },
   options,
 );
 
@@ -168,7 +181,12 @@ export const UserSchema = new Schema<UserDoc>(
 
 /** Filter for a user id as it appears in tokens and orders (`String(_id)`), whatever the stored `_id` type. */
 export const userIdFilter = (id: string) => ({
-  _id: { $in: Types.ObjectId.isValid(id) && /^[0-9a-f]{24}$/i.test(id) ? [id, new Types.ObjectId(id)] : [id] },
+  _id: {
+    $in:
+      Types.ObjectId.isValid(id) && /^[0-9a-f]{24}$/i.test(id)
+        ? [id, new Types.ObjectId(id)]
+        : [id],
+  },
 });
 
 /**
@@ -203,6 +221,54 @@ export const EmailVerificationSchema = new Schema<EmailVerificationDoc>(
   },
   options,
 );
+
+/**
+ * A registration waiting for its email code (`otpchallenges`, `_id` = the
+ * lower-case email). The account does NOT exist yet: it is created in `users`
+ * (with `emailVerified: true`) only when the code is verified, then this
+ * document is deleted. A registration not verified in time disappears by
+ * itself: MongoDB's TTL index removes it at `purgeAt` (5 minutes after the last
+ * code), and the customer registers again.
+ */
+export interface OtpChallengeDoc {
+  _id: string;
+  email: string;
+  /** Normalised phone (collected, not verified: there is no SMS). */
+  phone: string;
+  /** bcrypt, copied to the account on verification. */
+  passwordHash: string;
+  /** Always false here: a verified registration becomes a `users` document. */
+  emailVerified: false;
+  /** HMAC of the 4-digit code (never the code itself). */
+  codeHash: string;
+  /** Wrong + right guesses for the current code (max 5). */
+  attempts: number;
+  /** Vietnam time. */
+  createdAt: string;
+  /** Vietnam time: the current code (and the registration) expire at this moment (5 min). */
+  expiresAt: string;
+  /** Vietnam time: no new code before this (60 s). */
+  resendAt: string;
+  /** Same moment as `expiresAt` as a BSON Date, for the TTL index (deletes the registration). */
+  purgeAt: Date;
+}
+export const OtpChallengeSchema = new Schema<OtpChallengeDoc>(
+  {
+    _id: String,
+    email: { type: String, required: true },
+    phone: { type: String, required: true },
+    passwordHash: { type: String, required: true },
+    emailVerified: { type: Boolean, default: false },
+    codeHash: { type: String, required: true },
+    attempts: { type: Number, default: 0 },
+    createdAt: { type: String, required: true },
+    expiresAt: { type: String, required: true },
+    resendAt: { type: String, required: true },
+    purgeAt: { type: Date, expires: 0 },
+  },
+  options,
+);
+OtpChallengeSchema.index({ phone: 1 });
 
 // ---------------------------------------------------------------- orders & payments
 
@@ -249,7 +315,11 @@ export interface PaymentInternals {
   simulatedOutcome: Exclude<PaymentStatus, 'pending'> | null;
 }
 export type PaymentDoc = Doc<PaymentSession, PaymentInternals>;
-export const PAYMENT_INTERNALS = ['userId', 'simulatedResolveAt', 'simulatedOutcome'] as const;
+export const PAYMENT_INTERNALS = [
+  'userId',
+  'simulatedResolveAt',
+  'simulatedOutcome',
+] as const;
 export const PaymentSchema = new Schema<PaymentDoc>(
   {
     _id: String,
@@ -276,12 +346,18 @@ export interface CounterDoc {
   _id: string;
   seq: number;
 }
-export const CounterSchema = new Schema<CounterDoc>({ _id: String, seq: Number }, options);
+export const CounterSchema = new Schema<CounterDoc>(
+  { _id: String, seq: Number },
+  options,
+);
 
 // ---------------------------------------------------------------- mapping
 
 /** `{ _id, ...rest }` -> `{ id, ...rest }`, dropping the given internal fields. */
-export function toEntity<T>(doc: { _id: string }, internal: readonly string[] = []): T {
+export function toEntity<T>(
+  doc: { _id: string },
+  internal: readonly string[] = [],
+): T {
   const { _id, ...rest } = doc as { _id: string } & Record<string, unknown>;
   for (const key of internal) delete rest[key];
   return { id: _id, ...rest } as T;

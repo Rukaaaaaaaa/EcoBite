@@ -7,4 +7,5 @@ export * from './HeroBanner';
 export * from './RestaurantListCard';
 export * from './PickupInfoTiles';
 export * from './CategoryIcon';
+export * from './CategoryTile';
 export * from './NearbyRestaurantCard';

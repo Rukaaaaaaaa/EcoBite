@@ -12,7 +12,8 @@ import { useAuth } from '@/features/auth';
 import { formatMoney } from '@/utils/format';
 
 /**
- * 11 Cart (reference 6.1, empty state 6.2, remove dialog 6.3). One section per
+ * 11 Cart (reference 6.1, empty state 6.2, remove dialog 6.3). A line is removed with
+ * its red × button (Figma 24:3584); the stepper stops at 1. One section per
  * restaurant (D-1): each becomes its own order at checkout. State is the session
  * cart store; totals come from `utils/order-pricing` via `useCartView`.
  * There is no delivery fee. "Tiếp tục" opens the Checkout route (built in U1.5).
@@ -24,12 +25,8 @@ export default function CartScreen() {
   const [pendingRemove, setPendingRemove] = useState<{ entry: CartViewItem; restaurantName: string } | null>(null);
   const empty = view.groups.length === 0;
 
-  const changeQuantity = (entry: CartViewItem, restaurantName: string, next: number) => {
-    if (next <= 0) setPendingRemove({ entry, restaurantName });
-    else setCartItemQuantity(entry.item.foodBagId, next, entry.maxQuantity);
-  };
 
-  const header = <Header title="Giỏ hàng" centered onBack={() => router.navigate('/home')} />;
+  const header = <Header title="Giỏ hàng" />;
 
   if (status === 'error') {
     return (
@@ -87,7 +84,8 @@ export default function CartScreen() {
                   image={getFoodBagImage(entry.item.foodBagId)}
                   summary={entry.summary}
                   maxQuantity={entry.maxQuantity}
-                  onChangeQuantity={(next) => changeQuantity(entry, group.restaurantName, next)}
+                  onChangeQuantity={(next) => setCartItemQuantity(entry.item.foodBagId, next, entry.maxQuantity)}
+                  onRemove={() => setPendingRemove({ entry, restaurantName: group.restaurantName })}
                 />
               ))}
             </CartRestaurantSection>

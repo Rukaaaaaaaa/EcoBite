@@ -4,7 +4,7 @@ export interface AuthAccount {
   /** Normalised phone, e.g. `0912345678` (collected, not verified: there is no SMS). */
   phone: string;
   email: string;
-  /** False until the current email was confirmed with a 4-digit code; reset when the email changes. */
+  /** True for every new account (verified before it exists); false again after an email change until re-verified. */
   emailVerified: boolean;
   /** Empty until the customer completes Create Profile. */
   name: string;
@@ -12,7 +12,8 @@ export interface AuthAccount {
   areaId: string | null;
 }
 
-export type RegisterError = 'phone_taken' | 'email_taken';
+/** `send_failed`: the code email could not be sent (nothing was kept; try again). */
+export type RegisterError = 'phone_taken' | 'email_taken' | 'send_failed';
 
 export type SendEmailCodeResult =
   | { ok: true; email: string; resendAfterSeconds: number }
@@ -20,43 +21,70 @@ export type SendEmailCodeResult =
   | { ok: false; error: 'too_soon'; retryAfterSeconds: number }
   | { ok: false; error: 'already_verified' }
   /** The mail server refused it; asking again is allowed right away. */
-  | { ok: false; error: 'send_failed' };
+  | { ok: false; error: 'send_failed' }
+  /** Registration only: it was not verified within 5 minutes and is gone. Register again. */
+  | { ok: false; error: 'registration_expired' };
 
 export type VerifyEmailCodeResult =
   | { ok: true; account: AuthAccount }
   /**
    * `invalid`: wrong code (`attemptsLeft` more tries). The others need a new code:
-   * `locked` after 5 wrong tries, `expired` after 10 minutes, `missing` = no code for the current email.
+   * `locked` after 5 wrong tries, `expired` after 5 minutes, `missing` = no code for the current email.
    */
-  | { ok: false; error: 'invalid' | 'locked' | 'expired' | 'missing'; attemptsLeft?: number };
+  | { ok: false; error: 'invalid' | 'locked' | 'expired' | 'missing'; attemptsLeft?: number }
+  /** Registration only: it was not verified within 5 minutes and is gone. Register again. */
+  | { ok: false; error: 'registration_expired' };
 
 /**
  * Authentication contract: in-memory mock (no email sent), or the backend
  * (`http-auth.ts`, when `EXPO_PUBLIC_API_URL` is set) behind the same interface.
  *
- * Register creates the account right away with an UNVERIFIED email; the email
- * is then confirmed with a 4-digit code (valid 10 min, 5 tries, a new code at
- * most every 60 s). The app keeps an unverified account on the code screen.
+ * Registration is verified BEFORE the account exists: `register` keeps the
+ * registration (the backend's `otpchallenges`) and emails a 4-digit code;
+ * `verifyRegistration` with the right code creates the account (email verified)
+ * and signs it in. A registration not verified within 5 minutes disappears:
+ * register again. Code rules: 5 minutes, 5 tries, a new code at most every 60 s.
+ * The same codes confirm a NEW email after Edit Profile (`sendEmailCode` /
+ * `verifyEmailCode`, signed in).
  */
 export interface AuthService {
   /** Demo values for the __DEV__ hints. `emailCode` is known only for the mock (the backend emails a random code). */
   readonly demoHints: { emailCode: string | null; email: string; password: string };
-  /** Creates and signs in the account (email not verified yet). */
+  /** Keeps the registration (no account yet) and emails the first code. */
   register(input: {
     phone: string;
     email: string;
     password: string;
-  }): Promise<{ ok: true; account: AuthAccount } | { ok: false; error: RegisterError }>;
-  /** Emails a new 4-digit code to the account's current address. */
+  }): Promise<{ ok: true; email: string; resendAfterSeconds: number } | { ok: false; error: RegisterError }>;
+  /** "Gửi lại mã" during registration. */
+  resendRegistrationCode(email: string): Promise<SendEmailCodeResult>;
+  /** The right code creates the account (email verified) and signs it in. */
+  verifyRegistration(email: string, code: string): Promise<VerifyEmailCodeResult>;
+  /** Email change: emails a new code to the signed-in account's new address. */
   sendEmailCode(accountId: string): Promise<SendEmailCodeResult>;
-  /** Checks a code; success marks the email verified. */
+  /** Email change: checks a code; success marks the new email verified. */
   verifyEmailCode(accountId: string, code: string): Promise<VerifyEmailCodeResult>;
-  /** Email/phone + password. */
-  login(identifier: string, password: string): Promise<{ ok: true; account: AuthAccount } | { ok: false }>;
+  /**
+   * Email/phone + password. Only accounts (verified registrations) can log in.
+   * `remember` ("Ghi nhớ tôi", default true): keep the login on the device (see `restoreSession`);
+   * false = signed in until the app is closed.
+   */
+  login(
+    identifier: string,
+    password: string,
+    options?: { remember?: boolean },
+  ): Promise<{ ok: true; account: AuthAccount } | { ok: false }>;
+  /**
+   * Remembered login, called when the app opens. A login (or a verified registration) is
+   * remembered on the device for 30 days, and every successful restore starts the 30 days
+   * again (sliding): only a customer away for longer logs in again. `ok: false` = nothing
+   * remembered, expired, or the server could not be reached.
+   */
+  restoreSession(): Promise<{ ok: true; account: AuthAccount } | { ok: false }>;
   updateName(accountId: string, name: string): Promise<AuthAccount>;
   saveArea(accountId: string, areaId: string): Promise<AuthAccount>;
   /** A different address resets `emailVerified` (it must be verified again). */
   updateEmail(accountId: string, email: string): Promise<{ ok: true; account: AuthAccount } | { ok: false; error: 'email_taken' }>;
-  /** Forgets the session credentials (the backend's access token). Local only, never fails. */
+  /** Forgets the session: the access token in memory and the remembered login on the device. Never fails. */
   signOut(): void;
 }

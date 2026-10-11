@@ -31,7 +31,7 @@ export default function LoginScreen() {
     setErrors({});
     setNotice(undefined);
     setSubmitting(true);
-    const result = await login({ identifier, password });
+    const result = await login({ identifier, password, remember });
     setSubmitting(false);
     if (result.ok) router.replace(result.route);
     else setErrors({ [result.field === 'identifier' ? 'identifier' : 'password']: result.message });

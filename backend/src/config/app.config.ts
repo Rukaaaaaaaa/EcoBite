@@ -31,7 +31,9 @@ export const appConfig = registerAs('app', () => {
   };
   const mailConfigured = Boolean(mail.user && mail.pass);
   if (isProduction && !mailConfigured)
-    throw new Error('Set SMTP_USER and SMTP_PASS: verification emails cannot be sent');
+    throw new Error(
+      'Set SMTP_USER and SMTP_PASS: verification emails cannot be sent',
+    );
 
   return {
     isProduction,
@@ -39,9 +41,10 @@ export const appConfig = registerAs('app', () => {
     /** Empty outside production = start a throwaway in-memory MongoDB. */
     mongodbUri: isProduction
       ? required('MONGODB_URI', '')
-      : (process.env.MONGODB_URI || ''),
+      : process.env.MONGODB_URI || '',
     jwtSecret: required('JWT_SECRET', 'dev-only-secret-change-me'),
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    /** How long a login is remembered; renewed on every app launch (`POST /auth/refresh`). */
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
     /** Where verification emails go out (Mailtrap in development). Not configured = the code is only written to the server log. */
     mail: { ...mail, configured: mailConfigured },
     /**

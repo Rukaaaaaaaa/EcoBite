@@ -34,7 +34,7 @@ const toSession = (doc: PaymentDoc): PaymentSession => toEntity<PaymentSession>(
 
 /**
  * Payment sessions: one PAYMENT QR + 10-minute hold per attempt, for ONE order
- * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-26), but
+ * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-28), but
  * there is no bank integration yet: a simulator resolves
  * sessions (configurable, see `PAYMENT_SIMULATOR_*`). A real provider would
  * call `applyOutcome` from its webhook handler.

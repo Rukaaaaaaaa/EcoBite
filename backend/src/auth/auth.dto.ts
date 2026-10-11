@@ -28,6 +28,28 @@ export class VerifyEmailDto {
   code: string;
 }
 
+export class ResendRegistrationDto {
+  @ApiProperty({
+    example: 'new.user@gmail.com',
+    description: 'The email used to register',
+  })
+  @IsString()
+  email: string;
+}
+
+export class VerifyRegistrationDto {
+  @ApiProperty({ example: 'new.user@gmail.com' })
+  @IsString()
+  email: string;
+
+  @ApiProperty({
+    example: '4829',
+    description: 'The 4-digit code from the email',
+  })
+  @Matches(/^\d{4}$/, { message: 'code must be 4 digits' })
+  code: string;
+}
+
 export class LoginDto {
   @ApiProperty({
     example: 'duong.nguyen@email.com',

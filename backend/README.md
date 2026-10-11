@@ -52,11 +52,18 @@ theirs). The backend reads it as stored and writes only what the app does
 Demo account: `duong.nguyen@email.com` / `0912 345 678`, password `EcoBite123`.
 ### Email verification (4-digit code)
 
-Register creates the account with `emailVerified: false`; the email is then
-verified with a 4-digit code (`crypto.randomInt`, stored as an HMAC, valid 10
-minutes, 5 tries, a new code at most every 60 s). Changing the email
-(`PATCH /api/me { email }`) resets `emailVerified`. Checkout needs a verified
-email. There is no SMS.
+**Registration is verified before the account exists.** `POST /api/auth/register`
+stores the registration in `otpchallenges` (phone, email, password hash,
+`emailVerified: false`, hashed code) and emails a 4-digit code
+(`crypto.randomInt`, stored as an HMAC, valid 5 minutes, 5 tries, a new code at
+most every 60 s). Nothing goes into `users` until `POST /api/auth/register/verify`
+gets the right code: then the account is created with `emailVerified: true` and
+the registration is deleted. A registration not verified within 5 minutes is
+removed by MongoDB (TTL on `purgeAt`): register again.
+
+Changing the email later (`PATCH /api/me { email }`) resets `emailVerified`; the
+new address is verified signed in (`/api/auth/email/send|verify`, same code
+rules). Checkout needs a verified email. There is no SMS.
 
 Codes go out over SMTP configured in `backend/.env`. Development with Mailtrap
 (Email Testing → your inbox → SMTP credentials):
@@ -71,6 +78,17 @@ MAIL_FROM=EcoBite <no-reply@ecobite.vn>
 
 Without `SMTP_USER` / `SMTP_PASS` (development only) nothing is sent and the
 code is printed in the server log (`Verification code for …`).
+
+Check delivery without registering anyone:
+
+```bash
+npm run test:email -- you@gmail.com
+```
+
+It sends one test code through the real sender and prints the SMTP account and
+message id (or the exact error). Every real send is also logged by the
+backend: `Verification email sent to … (message …)`. If it says sent but
+nothing arrives, look in Spam / Promotions.
 
 ```bash
 npm test            # domain unit tests
@@ -97,10 +115,13 @@ src/
 
 | Endpoint | App equivalent |
 | --- | --- |
-| `POST auth/register` (public) → `{ accessToken, account }` (email not verified) | `authService.register` |
-| `POST auth/email/send` → `{ email, resendAfterSeconds, expiresInSeconds }`; `429 email_code_too_soon` + `retryAfterSeconds` | `authService.sendEmailCode` |
-| `POST auth/email/verify { code }` → account; `400 email_code_invalid` + `attemptsLeft`, `429 email_code_locked`, `410 email_code_expired`, `400 email_code_missing` | `authService.verifyEmailCode` |
-| `POST auth/login` (public) → `{ accessToken, account }` | `authService.login` |
+| `POST auth/register` (public) → `{ email, resendAfterSeconds, expiresInSeconds }`; pending registration in `otpchallenges`, no account | `authService.register` |
+| `POST auth/register/resend { email }` (public); `429 email_code_too_soon` + `retryAfterSeconds`, `410 registration_expired` | `authService.resendRegistrationCode` |
+| `POST auth/register/verify { email, code }` (public) → `{ accessToken, account }` (account created, verified); `400 email_code_invalid` + `attemptsLeft`, `429 email_code_locked`, `410 registration_expired` | `authService.verifyRegistration` |
+| `POST auth/email/send` (after an email change) → `{ email, resendAfterSeconds, expiresInSeconds }`; `429 email_code_too_soon` | `authService.sendEmailCode` |
+| `POST auth/email/verify { code }` (after an email change) → account; `400 email_code_invalid`, `429 email_code_locked`, `410 email_code_expired`, `400 email_code_missing` | `authService.verifyEmailCode` |
+| `POST auth/login` (public) → `{ accessToken, account }` (token valid 30 days) | `authService.login` |
+| `POST auth/refresh` → `{ accessToken, account }`: a still-valid token for a fresh 30-day one (remembered login, called when the app opens); `401` = log in again | `authService.restoreSession` |
 | `GET me`, `PATCH me { name?, areaId?, email? }` (a new email resets `emailVerified`; `409 email_taken`) | `updateName`, `saveArea`, `updateEmail` |
 | `GET areas`, `categories`, `restaurants?q=`, `restaurants/:id`, `food-bags?restaurantId=`, `food-bags/:id`, `pickup-locations/:id`, `promos` (public) | `api.list*` / `api.get*` |
 | `GET restaurants/:id/pickup-slots` (public) | `api.listPickupSlots` (today, real capacity) |
@@ -164,6 +185,6 @@ format.
 - Real bank confirmation: a provider webhook (e.g. SePay) matching the transfer
   note and amount (`PaymentsService.applyOutcome` is the entry point), refunds.
   The payment QR itself is already a real VietQR when `BANK_BIN` +
-  `BANK_ACCOUNT_NUMBER` are set (`payments/vietqr.ts`, D-26).
+  `BANK_ACCOUNT_NUMBER` are set (`payments/vietqr.ts`, D-28).
 - Restaurant / staff accounts: their actions only exist as `/api/dev/*`.
-- Refresh tokens, rate limiting.
+- Rate limiting; revoking a remembered login server-side (logout only forgets it on the device).

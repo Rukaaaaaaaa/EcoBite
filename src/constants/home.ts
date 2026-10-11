@@ -63,10 +63,25 @@ export const CategoryCircle = {
   healthy: '#E1F2D7',
   dessert: '#FCE8E0',
   drink: '#E1F4E4',
+  cake: '#FBEFD9',
+  vegan: '#E1F2D7',
   selected: '#BDE5B1',
 } as const;
 
-export type CategoryIconKey = 'all' | 'rice' | 'noodle' | 'healthy' | 'dessert' | 'drink';
+export type CategoryIconKey = 'all' | 'rice' | 'noodle' | 'healthy' | 'dessert' | 'drink' | 'cake' | 'vegan';
+
+/** "Danh mục món ăn" screen (Figma 24:1231): 3 columns of 70 px rounded-square tiles, mint card for the AI hint. */
+export const CategoryGrid = {
+  columns: 3,
+  gutter: 20,
+  rowGap: 20,
+  tile: 70,
+  tileRadius: 24,
+  tileIcon: 44,
+  hintRadius: 18,
+  hintIconTile: 40,
+  hintIconRadius: 13,
+} as const;
 
 /** Flat, soft-3D category illustrations (one distinctive drawing per category). */
 export const CategoryIconPalette = {
@@ -99,5 +114,14 @@ export const CategoryIconPalette = {
   cupLid: '#FFFFFF',
   cupEdge: '#CFE3C8',
   straw: '#F26B5B',
+  cakeBase: '#F3C98B',
+  cakeIcing: '#FFFFFF',
+  cakeIcingEdge: '#F0E4CF',
+  candle: '#6CBB65',
+  flame: '#F4A62A',
+  sprout: '#4FAE5A',
+  sproutLight: '#8ED381',
+  sproutStem: '#2E8B47',
+  soil: '#C79A6B',
   highlight: 'rgba(255, 255, 255, 0.55)',
 } as const;

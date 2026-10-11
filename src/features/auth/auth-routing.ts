@@ -5,8 +5,9 @@ import { getAuthStage, type AuthState } from './auth-state';
  *
  *  - New customer: Onboarding → Welcome → Register → Email code (OTP route, 4 digits) →
  *    Create Profile → Location Permission → Select Location → Home.
- *  - An account whose email is not verified (new, or the email was changed) is kept
- *    on the email-code screen until it is (D-25); nothing else is reachable.
+ *  - Register keeps the registration (no account) until its 4-digit email code is
+ *    verified on the code screen; then the account exists (D-25). A signed-in
+ *    customer who changed their email is kept on the code screen until it is verified.
  *  - First login: Location Permission → Select Location → Home.
  *  - Returning authenticated customer with a selected area: straight to Home.
  *  - Guest preview is NOT supported in the MVP: there is no guest route, and
@@ -31,6 +32,7 @@ export const SELECT_LOCATION_ROUTE = '/select-location';
 
 export type AuthRoute =
   | typeof HOME_ROUTE
+  | typeof REGISTER_ROUTE
   | typeof LOCATION_PERMISSION_ROUTE
   | typeof ONBOARDING_ROUTE
   | typeof WELCOME_ROUTE
@@ -58,6 +60,7 @@ export const resolveAuthRoute = (state: AuthState): AuthRoute => {
   switch (getAuthStage(state)) {
     case 'unauthenticated':
       return state.hasSeenOnboarding ? WELCOME_ROUTE : ONBOARDING_ROUTE;
+    case 'registration_pending':
     case 'email_unverified':
       return OTP_ROUTE;
     case 'authenticated':
@@ -75,8 +78,9 @@ export type AuthScreen = 'public' | 'otp' | 'create-profile' | 'location';
 /**
  * Whether the screen group may be shown for this state. Anything else is
  * redirected to `resolveAuthRoute(state)`.
- *  - public (onboarding, welcome, login, register): not signed in
- *  - otp (email code): signed in with an unverified email
+ *  - public (onboarding, welcome, login, register): not signed in (a pending
+ *    registration may go back to Register to correct its data)
+ *  - otp (email code): a pending registration, or a changed email to confirm
  *  - create-profile: signed in, profile not created
  *  - location (permission + select): profile created, no area yet
  */
@@ -84,9 +88,9 @@ export const canAccessAuthScreen = (state: AuthState, screen: AuthScreen): boole
   const stage = getAuthStage(state);
   switch (screen) {
     case 'public':
-      return stage === 'unauthenticated';
+      return stage === 'unauthenticated' || stage === 'registration_pending';
     case 'otp':
-      return stage === 'email_unverified';
+      return stage === 'registration_pending' || stage === 'email_unverified';
     case 'create-profile':
       return stage === 'authenticated';
     case 'location':

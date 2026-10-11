@@ -5,11 +5,14 @@ import { CurrentUserId, Public } from '../common/auth.js';
 import {
   LoginDto,
   RegisterDto,
+  ResendRegistrationDto,
   UpdateProfileDto,
   VerifyEmailDto,
+  VerifyRegistrationDto,
 } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 import { EmailVerificationService } from './email-verification.service.js';
+import { RegistrationService } from './registration.service.js';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -17,18 +20,41 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly emailVerification: EmailVerificationService,
+    private readonly registration: RegistrationService,
   ) {}
 
-  /** Register (1.7): creates the account (email not verified yet) and returns `{ accessToken, account }`. */
+  /**
+   * Register (1.7), step 1: keeps the registration in `otpchallenges` (no account
+   * yet) and emails a 4-digit code. Returns `{ email, resendAfterSeconds, expiresInSeconds }`.
+   */
   @Public()
   @Post('register')
   register(@Body() body: RegisterDto) {
-    return this.auth.register(body);
+    return this.registration.register(body);
+  }
+
+  /** "Gửi lại mã" during registration (60 s cooldown: `429 email_code_too_soon` + `retryAfterSeconds`). */
+  @Public()
+  @Post('register/resend')
+  @HttpCode(200)
+  resendRegistrationCode(@Body() body: ResendRegistrationDto) {
+    return this.registration.resend(body.email);
   }
 
   /**
-   * Emails a 4-digit code to the signed-in account's address (10 min, a new
-   * one at most every 60 s: `429 email_code_too_soon` with `retryAfterSeconds`).
+   * Register, step 2: the right code creates the account (`emailVerified: true`)
+   * and returns `{ accessToken, account }`. `410 registration_expired` = register again.
+   */
+  @Public()
+  @Post('register/verify')
+  @HttpCode(200)
+  verifyRegistration(@Body() body: VerifyRegistrationDto) {
+    return this.auth.verifyRegistration(body.email, body.code);
+  }
+
+  /**
+   * Email change (Edit Profile): emails a 4-digit code to the signed-in account's
+   * new address (5 min, a new one at most every 60 s).
    */
   @ApiBearerAuth()
   @Post('email/send')
@@ -37,7 +63,7 @@ export class AuthController {
     return this.emailVerification.sendCode(userId);
   }
 
-  /** Checks the code (max 5 guesses); success sets `emailVerified: true` and returns the account. */
+  /** Email change: checks the code (max 5 guesses); success sets `emailVerified: true` and returns the account. */
   @ApiBearerAuth()
   @Post('email/verify')
   @HttpCode(200)
@@ -50,6 +76,18 @@ export class AuthController {
   @HttpCode(200)
   login(@Body() body: LoginDto) {
     return this.auth.login(body.identifier, body.password);
+  }
+
+  /**
+   * Remembered login: exchanges a still-valid token for a fresh 30-day one and
+   * returns `{ accessToken, account }`. Called when the app opens. An expired or
+   * invalid token is `401`: log in again.
+   */
+  @ApiBearerAuth()
+  @Post('refresh')
+  @HttpCode(200)
+  refresh(@CurrentUserId() userId: string) {
+    return this.auth.refreshSession(userId);
   }
 }
 

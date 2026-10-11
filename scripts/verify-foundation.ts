@@ -26,8 +26,9 @@ import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, form
 import { getTimelineSteps } from '../src/utils/order-timeline';
 import { AI_FALLBACK_RESPONSE, aiConversationHistory, aiMockResponses, aiQuickPrompts } from '../src/data/ai';
 import { mockAreas, mockOrders, mockPaymentMethods, mockRestaurants } from '../src/data/mock';
-import { getHomeCategories, getHomeView, getPopularBags, swapHomeRestaurants } from '../src/features/discovery/home-logic';
-import { favoriteKey, getFavorites, resetFavoritesStore, toggleFavorite } from '../src/features/discovery/favorites-store';
+import { getCategoryIcon, getCategoryOverview, getHomeCategories, getHomeView, getPopularBags, swapHomeRestaurants } from '../src/features/discovery/home-logic';
+import { getHomeCategoryId, resetHomeCategory, setHomeCategoryId } from '../src/features/discovery/home-category-store';
+import { CATEGORY_DEFAULT_SORT, CATEGORY_SORT_OPTIONS, findCategory, getCategoryCountLine, getCategoryRestaurants } from '../src/features/discovery/category-browse';import { favoriteKey, getFavorites, resetFavoritesStore, toggleFavorite } from '../src/features/discovery/favorites-store';
 import { addRecentSearch, MAX_RECENT_SEARCHES, removeRecentSearch } from '../src/features/discovery/search-history';
 import { getPrimaryBag, orderBagsForDetail } from '../src/features/restaurant/restaurant-logic';
 import { buildRestaurantListings, findListing } from '../src/utils/restaurant-listing';
@@ -54,13 +55,15 @@ import { countOrdersByTab, filterOrders, getDefaultTab, getOrderAction, getOrder
 import { buildCartView } from '../src/features/cart/cart-view';
 import { getAlternativeListings, getBagAvailability, getStockLabel, summarizeAllergens } from '../src/features/food-bag/food-bag-logic';
 import { getAddToCartSheetState, getSheetTotal } from '../src/features/food-bag/use-add-to-cart';
+import { announceAddedToCart, clearCartNotice, getCartNotice } from '../src/features/cart/cart-notice';
 import { getPostLoginRoute, getProtectedRedirect, getSplashRoute, GUEST_PREVIEW_ENABLED, HOME_ROUTE, canAccessAuthScreen, resolveAuthRoute, type AuthScreen } from '../src/features/auth/auth-routing';
 import { authReducer, getAuthProfile, getAuthStage, initialAuthState, type AuthEvent, type AuthState } from '../src/features/auth/auth-state';
 import { dispatchAuth, getAuthState, resetAuthStore } from '../src/features/auth/auth-store';
-import { changeEmail, completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
+import { isSessionRestored, resetSessionRestore, restoreSession } from '../src/features/auth/session-restore';
+import { cancelRegistration, changeEmail, completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
 import { ONBOARDING_SLIDES } from '../src/features/auth/onboarding';
 import { DEMO_EMAIL_CODE, DEMO_PASSWORD } from '../src/data/mock/auth';
-import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, SPLASH_DURATION_MS } from '../src/constants/policy';
+import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, EMAIL_CODE_TTL_MINUTES, SPLASH_DURATION_MS } from '../src/constants/policy';
 import { AUTH_MESSAGES, isValidEmail, isValidName, isValidOtp, isValidPassword, isValidPhone, normalizePhone, otpAttemptsLeftMessage } from '../src/utils/auth-validation';
 import { tickCountdown } from '../src/utils/countdown';
 import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario } from '../src/features/dev/dev-actions';
@@ -136,7 +139,7 @@ async function main() {
   const patterns = routeFiles.map((f) => routePattern(f)!);
   const EXPECTED = [
     '/', '/onboarding', '/welcome', '/login', '/register', '/otp', '/create-profile', '/location-permission', '/select-location',
-    '/home', '/orders', '/cart', '/account',
+    '/home', '/orders', '/cart', '/account', '/categories', '/category/:',
     '/search', '/search/results',
     '/restaurant/:', '/food-bag/:', '/food-bag/:/add-to-cart',
     '/order/checkout', '/order/pickup-time', '/order/summary', '/order/payment-method',
@@ -147,8 +150,8 @@ async function main() {
     '/ai', '/ai/history',
   ];
 
-  await test('35 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2)', () => {
-    assert.equal(patterns.length, 35, `found ${patterns.length}`);
+  await test('37 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2) + Danh mục món ăn and category (D-27)', () => {
+    assert.equal(patterns.length, 37, `found ${patterns.length}`);
     assert.deepEqual([...patterns].sort(), [...EXPECTED].sort());
   });
   await test('no duplicate route URLs', () => {
@@ -174,8 +177,10 @@ async function main() {
   });
   await test('D-14: tabs are exactly Home · Orders · Cart · Account; search is not a tab', () => {
     const src = read(path.join(APP, '(main)', '_layout.tsx'));
-    const names = [...src.matchAll(/<Tabs\.Screen name="([^"]+)"/g)].map((m) => m[1]);
+    // screens with `href: null` are hidden routes of the navigator ("Danh mục món ăn"), not tabs
+    const names = [...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ title:/g)].map((m) => m[1]);
     assert.deepEqual(names, ['home', 'orders', 'cart', 'account']);
+    assert.deepEqual([...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ href: null \}\}/g)].map((m) => m[1]), ['categories', 'category/[id]']);
     for (const n of names) assert.ok(fs.existsSync(path.join(APP, '(main)', n + '.tsx')), n);
     assert.ok(!fs.existsSync(path.join(APP, '(main)', 'search.tsx')));
   });
@@ -1170,7 +1175,7 @@ async function main() {
     assert.deepEqual(done, { ok: true, route: '/welcome' });
     assert.equal(resolveAuthRoute(getAuthState()), '/welcome');
   });
-  await test('2. register → email code: the account is created unverified (email_unverified) and a code is sent; invalid input is rejected without state change', async () => {
+  await test('2. register → email code: the registration is pending (NO account yet) and a code is sent; invalid input is rejected without state change', async () => {
     resetAuthStore();
     const bad = [
       await startRegistration({ phone: '12345', email: 'a@b.co', password: 'Secret123', acceptedTerms: true }),
@@ -1183,10 +1188,14 @@ async function main() {
     const phone = uniquePhone();
     const r = await registerNewUser(phone, `new${phone}@example.com`);
     assert.deepEqual(r, { ok: true, route: '/otp' });
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
-    assert.equal(getAuthState().account?.phone, phone);
-    assert.equal(getAuthState().account?.emailVerified, false);
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
+    assert.deepEqual(getAuthState().pendingRegistration, { email: `new${phone}@example.com`, phone });
+    assert.equal(getAuthState().account, null); // the account does not exist until the code is verified
     assert.ok((getAuthState().emailCodeResendAt ?? 0) > Date.now(), 'the first code was sent (resend countdown running)');
+    // a pending registration cannot log in, and going back to Register is allowed (to correct the data)
+    const early = await login({ identifier: `new${phone}@example.com`, password: 'Secret123' });
+    assert.equal(early.ok, false);
+    assert.equal(canAccessAuthScreen({ ...initialAuthState, status: 'registration_pending', pendingRegistration: { email: 'a@b.co', phone } }, 'public'), true);
   });
   await test('2b. duplicate phone / email are rejected', async () => {
     resetAuthStore();
@@ -1202,11 +1211,11 @@ async function main() {
     const wrong = await submitOtp('9999');
     assert.equal(wrong.ok, false);
     assert.equal(wrong.ok ? '' : wrong.message, otpAttemptsLeftMessage(4));
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
     assert.equal(resolveAuthRoute(getAuthState()), '/otp');
     const short = await submitOtp('12');
     assert.equal(short.ok ? '' : short.message, AUTH_MESSAGES.otpIncomplete);
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
   });
   await test('email code: 4 digits, resend only after the 60 s countdown (the current code stays valid); demo code is 1234', async () => {
     const r = await resendOtp();
@@ -1217,23 +1226,26 @@ async function main() {
     assert.equal(EMAIL_CODE_LENGTH, 4);
     assert.equal(DEMO_EMAIL_CODE, '1234');
     assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /Email verification code \(4 digits, no SMS\) for every address: 1234/);
-    // The code goes to the account's email; the code screen shows the email, never the phone, and has no skip.
+    assert.equal(EMAIL_CODE_TTL_MINUTES, 5);
+    // The code goes to the registration's (or account's) email; the screen shows the email, never the phone, and has no skip.
     const otpScreen = code(path.join(APP, '(auth)', 'otp.tsx'));
-    assert.match(otpScreen, /account\.email/);
-    assert.doesNotMatch(otpScreen, /account\.phone/);
+    assert.match(otpScreen, /pendingRegistration\?\.email \?\? account\?\.email/);
+    assert.doesNotMatch(otpScreen, /\.phone\b/);
     assert.match(otpScreen, /length=\{EMAIL_CODE_LENGTH\}/);
     assert.doesNotMatch(otpScreen, /onBack|Để sau|Bỏ qua/);
     assert.match(otpScreen, /Đổi email/);
+    assert.match(otpScreen, /Huỷ đăng ký/);
     assert.match(otpScreen, /Đăng xuất/);
     assert.equal(tickCountdown(3), 2);
     assert.equal(tickCountdown(0), 0);
   });
-  await test('3. correct code → email verified → Create Profile', async () => {
+  await test('3. correct code → the account is created (email verified) and signed in → Create Profile', async () => {
     const r = await submitOtp(DEMO_EMAIL_CODE);
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
     assert.equal(getAuthStage(getAuthState()), 'authenticated');
     assert.equal(getAuthState().account?.phone, flowPhone);
     assert.equal(getAuthState().account?.emailVerified, true);
+    assert.equal(getAuthState().pendingRegistration, null);
     assert.equal(getAuthState().emailCodeResendAt, null);
   });
   await test('5. profile complete → Location Permission; empty / too-short name is rejected', async () => {
@@ -1292,24 +1304,30 @@ async function main() {
     const r = await login({ identifier: phone, password: 'Secret123' });
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
   });
-  await test('reducer ignores events that do not apply (no skipping steps, no profile before the email is verified)', () => {
+  await test('reducer ignores events that do not apply (no skipping steps, no account before the code, no profile with an unverified email)', () => {
     const fresh = initialAuthState;
-    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false };
+    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: true };
     const anArea = { id: 'a', name: 'A', city: 'C', restaurantCount: 1 };
+    assert.equal(authReducer(fresh, { type: 'registration_verified', account: acct }), fresh); // no registration pending
     assert.equal(authReducer(fresh, { type: 'email_verified' }), fresh);
     assert.equal(authReducer(fresh, { type: 'profile_created', name: 'Nam' }), fresh);
     assert.equal(authReducer(fresh, { type: 'area_selected', area: anArea }), fresh);
-    const unverified = authReducer(fresh, { type: 'registration_completed', account: acct });
-    assert.equal(getAuthStage(unverified), 'email_unverified');
-    assert.equal(authReducer(unverified, { type: 'profile_created', name: 'Nam' }), unverified); // verify the email first
-    const authed = authReducer(unverified, { type: 'email_verified' });
+    const pending = authReducer(fresh, { type: 'registration_started', email: 'x@y.co', phone: '0900000000', resendAt: 0 });
+    assert.equal(getAuthStage(pending), 'registration_pending');
+    assert.equal(authReducer(pending, { type: 'profile_created', name: 'Nam' }), pending); // no account yet
+    const authed = authReducer(pending, { type: 'registration_verified', account: acct });
     assert.equal(getAuthStage(authed), 'authenticated');
     assert.equal(authReducer(authed, { type: 'area_selected', area: anArea }), authed); // needs a profile first
     assert.equal(authReducer(authed, { type: 'email_changed', email: 'x@y.co' }), authed); // same address: nothing changes
+    const changed = authReducer(authed, { type: 'email_changed', email: 'new@y.co' });
+    assert.equal(getAuthStage(changed), 'email_unverified');
+    assert.equal(authReducer(changed, { type: 'profile_created', name: 'Nam' }), changed); // verify the new email first
+    assert.equal(authReducer(authed, { type: 'registration_cancelled' }), authed); // only a pending registration can be cancelled
   });
   await test('route guards: each auth screen is reachable only at its stage', () => {
     const stages: Array<[AuthState, Record<AuthScreen, boolean>]> = [
       [initialAuthState, { public: true, otp: false, 'create-profile': false, location: false }],
+      [{ ...initialAuthState, status: 'registration_pending', pendingRegistration: { email: 'x@y.co', phone: '0900000000' } }, { public: true, otp: true, 'create-profile': false, location: false }],
       [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false } }, { public: false, otp: true, 'create-profile': false, location: false }],
       // an email changed later blocks everything again, even with a profile and an area
       [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false }, name: 'Nam', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }, { public: false, otp: true, 'create-profile': false, location: false }],
@@ -1323,7 +1341,7 @@ async function main() {
       }
     }
   });
-  await test('D-25 email code: 5 wrong tries lock the code (even the right one); login of an unverified account → code screen with a code sent', async () => {
+  await test('D-25 email code: 5 wrong tries lock the code (even the right one); an unverified registration has no account to log in to', async () => {
     resetAuthStore();
     const phone = uniquePhone();
     await registerNewUser(phone, `lock${phone}@example.com`);
@@ -1335,12 +1353,12 @@ async function main() {
     assert.deepEqual(messages, [4, 3, 2, 1].map(otpAttemptsLeftMessage).concat(AUTH_MESSAGES.otpLocked));
     const locked = await submitOtp(DEMO_EMAIL_CODE);
     assert.equal(locked.ok ? '' : locked.message, AUTH_MESSAGES.otpLocked);
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
-    // a new session: login keeps the unverified account on the code screen
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
+    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'home']), '/otp');
+    // a new session: nothing was created, so there is nothing to log in to
     resetAuthStore();
     const back = await login({ identifier: phone, password: 'Secret123' });
-    assert.deepEqual(back, { ok: true, route: '/otp' });
-    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'home']), '/otp');
+    assert.equal(back.ok ? '' : back.message, AUTH_MESSAGES.credentialsWrong);
   });
   await test('D-25 email change (Edit Profile): resets verification, sends a code to the new address, blocks the app until verified; a taken email is refused', async () => {
     resetAuthStore();
@@ -1368,6 +1386,11 @@ async function main() {
     // "Đổi email" on the code screen works the same way
     assert.ok((await changeEmail(`third${phone}@example.com`)).ok);
     assert.equal(getAuthState().account?.email, `third${phone}@example.com`);
+    // a new session: login with the unverified new email goes back to the code screen
+    resetAuthStore();
+    const back = await login({ identifier: `third${phone}@example.com`, password: 'Secret123' });
+    assert.deepEqual(back, { ok: true, route: '/otp' });
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
 
     const done = await submitOtp(DEMO_EMAIL_CODE);
     assert.deepEqual(done, { ok: true, route: '/home' }); // profile and area are kept
@@ -1375,6 +1398,95 @@ async function main() {
     const edit = code(path.join(APP, 'account', 'edit.tsx'));
     assert.match(edit, /email/);
     assert.doesNotMatch(edit, /Đổi số sẽ cần nhập lại mã OTP|Đã xác thực/); // phones are not verified (no SMS)
+    resetAuthStore();
+  });
+  await test('D-25 a registration not verified within 5 minutes is gone: back to Register with the reason; nothing was created; the same email registers again', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    const email = `expire${phone}@example.com`;
+    await registerNewUser(phone, email);
+    const realNow = Date.now;
+    Date.now = () => realNow() + 6 * 60_000; // 6 minutes later
+    try {
+      const late = await submitOtp(DEMO_EMAIL_CODE);
+      assert.equal(late.ok, false);
+      assert.equal(late.ok ? '' : late.message, AUTH_MESSAGES.registrationExpired);
+      assert.equal(late.ok ? '' : late.route, '/register');
+      assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+      assert.equal(getAuthState().endedBecause, 'registration_expired'); // Register shows why
+      assert.equal((await login({ identifier: email, password: 'Secret123' })).ok, false); // never an account
+      const again = await startRegistration({ phone, email, password: 'Secret123', acceptedTerms: true });
+      assert.deepEqual(again, { ok: true, route: '/otp' });
+      assert.equal(getAuthState().endedBecause, null);
+    } finally {
+      Date.now = realNow;
+    }
+    assert.match(code(path.join(APP, '(auth)', 'register.tsx')), /endedBecause === 'registration_expired'/);
+    resetAuthStore();
+  });
+  await test('D-25 "Đổi email" / "Huỷ đăng ký" on the code screen leave the pending registration; registering again replaces it', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    await registerNewUser(phone, `typo${phone}@example.con`);
+    assert.deepEqual(cancelRegistration(), { ok: true, route: '/register' });
+    assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+    assert.equal(getAuthState().endedBecause, null);
+    // same phone, corrected email: allowed (the first one never became an account)
+    await registerNewUser(phone, `fixed${phone}@example.com`);
+    assert.deepEqual(await submitOtp(DEMO_EMAIL_CODE), { ok: true, route: '/create-profile' });
+    assert.equal(getAuthState().account?.email, `fixed${phone}@example.com`);
+    resetAuthStore();
+  });
+  await test('D-26 remembered login: reopening the app goes straight to Home; 30 days sliding; logout forgets it', async () => {
+    /** Closing and reopening the app: the session state is gone, only the device storage remains. */
+    const relaunch = async () => {
+      resetAuthStore();
+      resetSessionRestore();
+      assert.equal(isSessionRestored(), false);
+      await restoreSession();
+      assert.equal(isSessionRestored(), true);
+      return resolveAuthRoute(getAuthState());
+    };
+    const REMEMBERED_EMAIL = 'duong.nguyen@email.com';
+    const DAY = 24 * 3600_000;
+    const realNow = Date.now;
+    try {
+      // nothing remembered: the normal auth entry
+      signOut();
+      assert.equal(await relaunch(), '/onboarding');
+
+      resetAuthStore();
+      assert.ok((await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD })).ok);
+      if (getAuthState().area === null) assert.ok((await selectArea('area_dong_da')).ok);
+      assert.equal(await relaunch(), '/home'); // no login screen
+      assert.equal(getAuthState().account?.email, REMEMBERED_EMAIL);
+      assert.equal(getAuthProfile(getAuthState())?.name, 'Nguyễn Hoàng Dương');
+
+      // sliding window: opened again on day 25, then day 50 → still signed in (each launch renews 30 days)
+      Date.now = () => realNow() + 25 * DAY;
+      assert.equal(await relaunch(), '/home');
+      Date.now = () => realNow() + 50 * DAY;
+      assert.equal(await relaunch(), '/home');
+      // away for more than 30 days after the last launch → log in again
+      Date.now = () => realNow() + 81 * DAY;
+      assert.equal(await relaunch(), '/onboarding');
+      assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+      Date.now = realNow;
+
+      // logout forgets the device
+      assert.ok((await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD })).ok);
+      signOut();
+      assert.equal(await relaunch(), '/onboarding');
+      // "Ghi nhớ tôi" unticked: signed in now, but not after reopening the app
+      const once = await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD, remember: false });
+      assert.deepEqual(once, { ok: true, route: '/home' });
+      assert.equal(await relaunch(), '/onboarding');
+    } finally {
+      Date.now = realNow;
+    }
+    // the root layout and the root guard wait for the restore before routing
+    assert.match(code(path.join(APP, '_layout.tsx')), /useSessionRestored\(\)/);
+    assert.match(code(path.join(SRC, 'features', 'auth', 'use-auth-gate.ts')), /navigationReady && restored && redirect/);
     resetAuthStore();
   });
   await test('9. guest preview stays unavailable (flag off, no route, no button in Welcome)', () => {
@@ -1440,7 +1552,7 @@ async function main() {
     assert.match(code(path.join(COMMON, 'auth', 'PagerDots.tsx')), /i === index \? 22 : 7/);
     assert.match(code(path.join(COMMON, 'auth', 'OnboardingIllustration.tsx')), /width: 250/);
     assert.match(code(path.join(COMMON, 'auth', 'BrandMark.tsx')), /tileSize \* 0\.31/);
-    assert.match(code(path.join(APP, 'index.tsx')), /width: 132, height: 4/);
+    assert.match(code(path.join(APP, 'index.tsx')), /width: 132,\s*height: 4/);
     assert.match(code(path.join(COMMON, 'common', 'Checkbox.tsx')), /size === 18 \? 6 : 7/);
   });
 
@@ -1545,8 +1657,8 @@ async function main() {
   await test('Home can read the selected location from the auth session', async () => {
     resetAuthStore();
     assert.equal(getAuthState().area, null);
-    dispatchAuth({ type: 'registration_completed', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn', emailVerified: false } });
-    dispatchAuth({ type: 'email_verified' });
+    dispatchAuth({ type: 'registration_started', email: 'home@test.vn', phone: '0987654321', resendAt: 0 });
+    dispatchAuth({ type: 'registration_verified', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn', emailVerified: true } });
     dispatchAuth({ type: 'profile_created', name: 'Khách Home' });
     const dongDa = (await api.listAreas()).find((a) => a.name === 'Đống Đa')!;
     dispatchAuth({ type: 'area_selected', area: dongDa });
@@ -1599,6 +1711,14 @@ async function main() {
     assert.match(home, /router\.push\('\/search'\)/);
     assert.match(home, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(search, /pathname: '\/search\/results'/);
+    // Results replaces Search, so "back" on Results leaves the search (Home) instead of the look-alike Search screen.
+    assert.match(search, /router\.replace\(\{ pathname: '\/search\/results'/);
+    assert.match(results, /useBack\('\/home'\)/);
+    // A tappable trailing control sits NEXT TO the row's press area (a button inside a button is invalid on web).
+    const listRow = code(path.join(COMMON, 'common', 'ListRow.tsx'));
+    assert.ok(listRow.indexOf('{trailingAction ?') > listRow.indexOf('</Pressable>'), 'trailingAction must be outside the Pressable');
+    assert.match(search, /trailingAction=\{\s*<Pressable/);
+    assert.doesNotMatch(search, /trailing=\{\s*<Pressable/);
     assert.match(results, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(detail, /pathname: '\/food-bag\/\[id\]'/);
     // Food Bag Detail was still the placeholder in U1.3; U1.4 builds it (the route is reached from Restaurant Detail)
@@ -1855,7 +1975,7 @@ async function main() {
     assert.equal(cartReducer(a, { type: 'add', bag, quantity: 1, ownBox: false }), a); // limit reached → same object
     assert.deepEqual(cartReducer(a, { type: 'clear' }), EMPTY_CART);
   });
-  await test('navigation: Restaurant → Food Bag → Add to Cart sheet → Cart → Checkout', () => {
+  await test('navigation: Restaurant → Food Bag → Add to Cart sheet → back on Food Bag with "Đã thêm vào giỏ hàng"; Cart → Checkout', () => {
     const restaurant = code(path.join(APP, 'restaurant', '[id]', 'index.tsx'));
     const bag = code(path.join(APP, 'food-bag', '[id]', 'index.tsx'));
     const sheet = code(path.join(APP, 'food-bag', '[id]', 'add-to-cart.tsx'));
@@ -1863,9 +1983,25 @@ async function main() {
     assert.match(restaurant, /pathname: '\/food-bag\/\[id\]'/);
     assert.match(bag, /pathname: '\/food-bag\/\[id\]\/add-to-cart'/);
     assert.match(sheet, /addable/);
-    assert.match(sheet, /router\.dismissTo\(result\.route\)/);
+    // adding does not open Cart: the sheet closes and Food Bag Detail confirms
+    assert.match(sheet, /announceAddedToCart\(\);\s*close\(\);/);
+    assert.doesNotMatch(sheet, /dismissTo\(result\.route\)/);
+    assert.match(bag, /<Toast message=\{cartNotice\}/);
+    assert.match(bag, /useCartNotice\(\)/);
+    clearCartNotice();
+    assert.equal(getCartNotice(), null);
+    announceAddedToCart();
+    assert.equal(getCartNotice(), 'Đã thêm vào giỏ hàng');
+    clearCartNotice();
+    assert.doesNotMatch(code(path.join(SRC, 'components', 'common', 'Toast.tsx')), /@\/features|@\/services|expo-router|#[0-9A-Fa-f]{6}/);
     assert.equal(CART_ROUTE, '/cart');
     assert.match(cartScreen, /router\.push\('\/order\/checkout'\)/);
+    // a cart line is removed with its red × button (confirm dialog), never by stepping down to 0
+    assert.match(cartScreen, /onRemove=\{\(\) => setPendingRemove\(/);
+    assert.doesNotMatch(cartScreen, /next <= 0/);
+    const cartItem = code(path.join(SRC, 'components', 'cart', 'CartItem.tsx'));
+    assert.match(cartItem, /min=\{1\}/);
+    assert.match(cartItem, /backgroundColor: Colors\.danger/);
     assert.match(read(path.join(APP, 'food-bag', '[id]', '_layout.tsx')), /transparentModal/);
     // Checkout and Order Summary were placeholders in U1.4; U1.5 builds them
     assert.doesNotMatch(code(path.join(APP, 'order', 'checkout.tsx')), /PlaceholderScreen/);
@@ -2998,12 +3134,13 @@ async function main() {
   });
   await test('route gate matrix: every auth stage is sent to where it belongs; only a fully set-up session reaches protected routes', () => {
     const at = (events: AuthEvent[]) => events.reduce(authReducer, initialAuthState);
-    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn', emailVerified: false };
+    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn', emailVerified: true };
     const seg = ['(main)', 'orders'];
     assert.equal(getProtectedRedirect(initialAuthState, seg), '/onboarding');
     assert.equal(getProtectedRedirect(at([{ type: 'onboarding_completed' }]), seg), '/welcome');
-    assert.equal(getProtectedRedirect(at([{ type: 'registration_completed', account: acc }]), seg), '/otp');
-    const authed = at([{ type: 'registration_completed', account: acc }, { type: 'email_verified' }]);
+    const started: AuthEvent = { type: 'registration_started', email: acc.email, phone: acc.phone, resendAt: 0 };
+    assert.equal(getProtectedRedirect(at([started]), seg), '/otp');
+    const authed = at([started, { type: 'registration_verified', account: acc }]);
     assert.equal(getProtectedRedirect(authed, seg), '/create-profile');
     const named = authReducer(authed, { type: 'profile_created', name: 'Gate Test' });
     assert.equal(getProtectedRedirect(named, seg), '/location-permission');
@@ -3048,7 +3185,7 @@ async function main() {
       assert.doesNotMatch(code(f), /deliveryFee|phí giao|delivery|shipper|courier/i, f);
     }
   });
-  await test('regression: checkout / payment / pickup and QR separation keep working, and no persistence or new SDK was added', async () => {
+  await test('regression: checkout / payment / pickup and QR separation keep working; the only persistence is the remembered login (D-26), no other SDK', async () => {
     await signInDemo();
     const { orders } = await payAll(['bag_01']);
     const o = orders[0];
@@ -3063,10 +3200,20 @@ async function main() {
     assert.equal((await api.getOrder(o.id))?.status, 'picked_up');
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-    for (const banned of ['@react-native-async-storage/async-storage', 'firebase', '@supabase/supabase-js', 'expo-secure-store', 'react-native-mmkv', 'expo-sqlite', 'realm', 'expo-camera', 'expo-location', 'react-native-maps', 'expo-clipboard']) {
+    for (const banned of ['@react-native-async-storage/async-storage', 'firebase', '@supabase/supabase-js', 'react-native-mmkv', 'expo-sqlite', 'realm', 'expo-camera', 'expo-location', 'react-native-maps', 'expo-clipboard']) {
       assert.ok(!deps.includes(banned), banned);
     }
-    for (const f of srcFiles()) assert.doesNotMatch(code(f), /AsyncStorage|localStorage|expo-sqlite/, f);
+    // D-26: `expo-secure-store` is approved for ONE thing, the remembered login, behind `services/storage`.
+    assert.ok(deps.includes('expo-secure-store'));
+    const storageFile = path.join(SRC, 'services', 'storage', 'session-storage.ts');
+    for (const f of srcFiles()) {
+      if (f === storageFile) continue;
+      assert.doesNotMatch(code(f), /AsyncStorage|localStorage|expo-sqlite|expo-secure-store/, f);
+    }
+    // the cart, orders and checkout state are still never written to the device
+    for (const f of srcFiles().filter((file) => /features[\\/](cart|checkout|payment|pickup|order-history)[\\/]/.test(file))) {
+      assert.doesNotMatch(code(f), /sessionStorage|session-storage/, f);
+    }
     resetAuthStore();
   });
 
@@ -3078,7 +3225,7 @@ async function main() {
       assert.ok(src.includes(s), s);
     }
     assert.match(src, /icon="apple"/);
-    assert.match(src, /await login\(\{ identifier, password \}\)/);
+    assert.match(src, /await login\(\{ identifier, password, remember \}\)/); // "Ghi nhớ tôi" is wired (D-26)
     assert.doesNotMatch(src, /Google/);
     assert.ok(ICONS.apple.prims.some((p) => 'fill' in p && p.fill));
   });
@@ -3381,6 +3528,96 @@ async function main() {
     assert.equal(new Set(home.map((h) => h.icon)).size, 6, 'no icon is shared');
     assert.ok(!home.some((h) => ['cat_cake', 'cat_vegan'].includes(h.category.id)));
     assert.deepEqual(getHomeCategories([]), []);
+  });
+  await test('"Danh mục món ăn": every count is derived from the loaded catalog, "Tất cả" first, each category has its drawing', async () => {
+    const listings = await catalog();
+    const cats = await api.listCategories();
+    const before = JSON.stringify(listings);
+    const overview = getCategoryOverview(listings, cats);
+    assert.equal(overview.bagCount, listings.reduce((n, l) => n + l.availableCount, 0));
+    assert.equal(overview.restaurantCount, listings.filter((l) => l.availableCount > 0).length);
+    assert.equal(overview.categories.length, cats.length);
+    assert.equal(overview.categories[0].category.id, 'cat_all');
+    assert.equal(overview.categories[0].restaurantCount, listings.length);
+    for (const item of overview.categories.slice(1)) {
+      assert.equal(item.restaurantCount, listings.filter((l) => l.restaurant.categoryId === item.category.id).length, item.category.id);
+    }
+    assert.equal(overview.categories.slice(1).reduce((n, c) => n + c.restaurantCount, 0), listings.length);
+    assert.equal(new Set(overview.categories.map((c) => c.icon)).size, cats.length, 'no drawing is shared');
+    assert.equal(getCategoryIcon('cat_new_in_database'), 'all');
+    assert.deepEqual(getCategoryOverview([], cats).categories.map((c) => c.restaurantCount), cats.map(() => 0));
+    assert.equal(JSON.stringify(listings), before);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'home-logic.ts')), /category\.count|\.count\b/);
+  });
+  await test('"Danh mục món ăn": the chosen category is Home\'s filter (shown in the row even when it is not one of the six), reset on logout', async () => {
+    const cats = await api.listCategories();
+    resetHomeCategory();
+    assert.equal(getHomeCategoryId(), 'cat_all');
+    setHomeCategoryId('cat_cake');
+    assert.equal(getHomeCategoryId(), 'cat_cake');
+    const row = getHomeCategories(cats, getHomeCategoryId());
+    assert.equal(row.length, 7);
+    assert.deepEqual([row[6].category.id, row[6].icon], ['cat_cake', 'cake']);
+    assert.equal(getHomeCategories(cats, 'cat_rice').length, 6);
+    resetHomeCategory();
+    assert.match(code(path.join(SRC, 'features', 'account', 'account-actions.ts')), /resetHomeCategory\(\)/);
+    assert.match(code(path.join(SRC, 'features', 'discovery', 'use-home.ts')), /useHomeCategoryId\(\)/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'home-category-store.ts')), /AsyncStorage|localStorage|SecureStore/);
+  });
+  await test('Category screen: restaurants of the category, nearest first, refined by the Search rules; input untouched', async () => {
+    const listings = await catalog();
+    const cats = await api.listCategories();
+    const before = JSON.stringify(listings);
+    const base = { onlyAvailable: false, underQuickPrice: false, filters: emptySearchFilters, sort: CATEGORY_DEFAULT_SORT };
+    assert.equal(CATEGORY_DEFAULT_SORT, 'nearest');
+    assert.deepEqual(CATEGORY_SORT_OPTIONS.map((o) => o.key), ['nearest', 'cheapest', 'top_rated']);
+    const all = getCategoryRestaurants(listings, 'cat_all', base);
+    assert.equal(all.length, listings.length);
+    const km = all.map((r) => r.listing.restaurant.distanceKm);
+    assert.deepEqual(km, [...km].sort((a, b) => a - b));
+    for (const c of cats.slice(1)) {
+      const rows = getCategoryRestaurants(listings, c.id, base);
+      assert.ok(rows.every((r) => r.listing.restaurant.categoryId === c.id), c.id);
+      assert.equal(rows.length, listings.filter((l) => l.restaurant.categoryId === c.id).length, c.id);
+    }
+    const open = all.find((r) => !r.listing.soldOut)!;
+    assert.match(open.subtitle, /^Còn \d+ túi · \d+\.\d km · nhận /);
+    assert.ok(getCategoryRestaurants(listings, 'cat_all', { ...base, onlyAvailable: true }).every((r) => !r.listing.soldOut));
+    const cheap = getCategoryRestaurants(listings, 'cat_all', { ...base, underQuickPrice: true });
+    assert.ok(cheap.length > 0 && cheap.every((r) => r.listing.featuredBag!.price < 50000));
+    const near = getCategoryRestaurants(listings, 'cat_all', { ...base, filters: { ...emptySearchFilters, maxDistanceKm: 1 } });
+    assert.ok(near.every((r) => r.listing.restaurant.distanceKm <= 1));
+    const rated = getCategoryRestaurants(listings, 'cat_all', { ...base, sort: 'top_rated' }).map((r) => r.listing.restaurant.rating);
+    assert.deepEqual(rated, [...rated].sort((a, b) => b - a));
+    assert.equal(getCategoryCountLine(7, 'nearest'), '7 nhà hàng · sắp xếp theo khoảng cách');
+    assert.equal(findCategory(cats, 'cat_rice')?.name, 'Cơm');
+    assert.equal(findCategory(cats, 'cat_gone'), null);
+    assert.equal(JSON.stringify(listings), before);
+  });
+  await test('Category screen: Danh mục món ăn → category → restaurant, back goes one level up; thin hidden-tab route', () => {
+    const list = code(path.join(APP, '(main)', 'categories.tsx'));
+    assert.match(list, /router\.navigate\(\{ pathname: '\/category\/\[id\]', params: \{ id: category\.id \} \}\)/);
+    const screen = code(path.join(APP, '(main)', 'category', '[id].tsx'));
+    assert.match(screen, /useCategoryBrowse\(id\)/);
+    assert.match(screen, /router\.navigate\('\/categories'\)/);
+    assert.match(screen, /router\.setParams\(\{ id: item\.category\.id \}\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    for (const part of ['SearchControls', 'SearchFilterSheet', 'SearchSortSheet', 'RestaurantListCard', 'ErrorState', 'EmptyState', 'Skeleton']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|<AiOrb|<DraggableAiOrb/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'category-browse.ts')), /@\/data|@\/services|expo-router/);
+  });
+  await test('"Danh mục món ăn": Home links to it; the screen is thin, hidden from the tab bar and has loading / error states', () => {
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /<HomeLink label="Danh mục món ăn" onPress=\{\(\) => router\.navigate\('\/categories'\)\}/);
+    const screen = code(path.join(APP, '(main)', 'categories.tsx'));
+    assert.match(screen, /useCategories\(\)/);
+    assert.match(screen, /CategoryTile/);
+    assert.match(screen, /ErrorState/);
+    assert.match(screen, /Skeleton/);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.reduce\(|#[0-9A-Fa-f]{6}/);
+    assert.doesNotMatch(screen, /<AiOrb|<DraggableAiOrb|features\/ai/);
+    const tile = code(path.join(SRC, 'components', 'restaurant', 'CategoryTile.tsx'));
+    assert.doesNotMatch(tile, /@\/features|@\/services|@\/data|expo-router|#[0-9A-Fa-f]{6}/);
   });
   await test('Popular bags: only buyable bags, best-rated restaurant first then biggest discount, capped, input untouched', async () => {
     const listings = await catalog();
