@@ -182,7 +182,9 @@ format.
 
 ## Not built yet
 
-- Real bank / VietQR provider + webhook
-  (`PaymentsService.applyOutcome` is the entry point), refunds.
+- Real bank confirmation: a provider webhook (e.g. SePay) matching the transfer
+  note and amount (`PaymentsService.applyOutcome` is the entry point), refunds.
+  The payment QR itself is already a real VietQR when `BANK_BIN` +
+  `BANK_ACCOUNT_NUMBER` are set (`payments/vietqr.ts`, D-28).
 - Restaurant / staff accounts: their actions only exist as `/api/dev/*`.
 - Rate limiting; revoking a remembered login server-side (logout only forgets it on the device).

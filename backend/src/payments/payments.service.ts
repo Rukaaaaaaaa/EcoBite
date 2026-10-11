@@ -20,6 +20,7 @@ import {
 } from '../domain/index.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PAYMENT_METHODS } from './payment-methods.js';
+import { buildVietQrPayload } from './vietqr.js';
 
 export type PaymentOutcome = Exclude<PaymentStatus, 'pending'>;
 
@@ -33,7 +34,8 @@ const toSession = (doc: PaymentDoc): PaymentSession => toEntity<PaymentSession>(
 
 /**
  * Payment sessions: one PAYMENT QR + 10-minute hold per attempt, for ONE order
- * (D-6, D-18). There is no real bank integration: a simulator resolves
+ * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-28), but
+ * there is no bank integration yet: a simulator resolves
  * sessions (configurable, see `PAYMENT_SIMULATOR_*`). A real provider would
  * call `applyOutcome` from its webhook handler.
  */
@@ -90,8 +92,9 @@ export class PaymentsService {
       status: 'pending',
       qr: {
         kind: 'payment',
-        // A real integration would put a VietQR (NAPAS 247) string here.
-        payload: `MOCK-PAYMENT|${id}|${amount}|${note}`,
+        payload: this.config.bankBin
+          ? buildVietQrPayload({ bankBin: this.config.bankBin, accountNumber: this.config.bank.accountNumber, amount, note })
+          : `MOCK-PAYMENT|${id}|${amount}|${note}`,
         amount,
         reference: note,
         expiresAt: toBusinessIso(holdExpiresAt),

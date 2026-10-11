@@ -18,7 +18,7 @@
       "package": "com.dg1102.ecobitecustomerapp"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

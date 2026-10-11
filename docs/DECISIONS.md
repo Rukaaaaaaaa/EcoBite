@@ -2,6 +2,15 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-28 — The backend's payment QR is a real VietQR; confirmation stays simulated
+
+**Context.** The payment QR held a `MOCK-PAYMENT|…` string that no banking app could read. The team asked for a dynamic payment QR (one per session, amount and transfer note pre-filled).
+
+**Decision.**
+- When `BANK_BIN` and `BANK_ACCOUNT_NUMBER` are set in `backend/.env`, `PaymentsService.createPayment` puts a VietQR (NAPAS 247, EMVCo, dynamic `010212`) in `PaymentQr.payload`: bank BIN, account number, `money.total` in VND and the order's transfer note (`orderCodeToTransferNote`). Built by the pure `backend/src/payments/vietqr.ts`. Unset = the mock string, as before; the app's own mock (`services/payment`) is unchanged.
+- **Only the QR is real.** No provider is called and no money is checked: sessions are still resolved by the simulator, `/api/dev/*` or the DevMenu. Step 2 (a bank webhook such as SePay calling `applyOutcome`, matched by transfer note and amount) is not built.
+- The app does not change: `PaymentQrCard` already renders `qr.payload`. A payment QR still never verifies as a pickup QR.
+
 ## D-27 — "Danh mục món ăn": a category screen opened from Home (Figma 24:947 / 24:1231)
 
 **Context.** Home's row shows six categories; the catalog has more (Bánh, Chay, and whatever the team adds to `categories`). The design adds a "Danh mục món ăn ›" link above the row and a screen listing every category.
