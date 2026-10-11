@@ -10,13 +10,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ecobite-2udl.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ecobite-2udl.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api"
       }
     }
   },
