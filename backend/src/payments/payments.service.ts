@@ -34,10 +34,10 @@ const toSession = (doc: PaymentDoc): PaymentSession => toEntity<PaymentSession>(
 
 /**
  * Payment sessions: one PAYMENT QR + 10-minute hold per attempt, for ONE order
- * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-28), but
- * there is no bank integration yet: a simulator resolves
- * sessions (configurable, see `PAYMENT_SIMULATOR_*`). A real provider would
- * call `applyOutcome` from its webhook handler.
+ * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-28). With
+ * `SEPAY_WEBHOOK_KEY` set, SePay's webhook confirms the money and calls
+ * `applyOutcome` (D-29); otherwise a simulator resolves sessions
+ * (configurable, see `PAYMENT_SIMULATOR_*`).
  */
 @Injectable()
 export class PaymentsService {
@@ -163,6 +163,17 @@ export class PaymentsService {
       this.logger.error(`Payment ${paymentId} is ${outcome} but order ${doc.orderId} could not follow: ${error.message}`);
     }
     return toSession(doc);
+  }
+
+  /**
+   * The pending session a bank transfer note belongs to (bank webhook, D-29).
+   * A hold that ran out is expired first, so late money never pays an expired order.
+   */
+  async findPendingByTransferNote(note: string): Promise<PaymentSession | null> {
+    const doc = await this.payments.findOne({ 'bank.transferNote': note, status: 'pending' }).sort({ createdAt: -1 }).lean();
+    if (!doc) return null;
+    const current = await this.resolve(doc);
+    return current.status === 'pending' ? current : null;
   }
 
   /** The order's pending session, if any (dev side: no ownership check). */
