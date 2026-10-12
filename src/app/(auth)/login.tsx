@@ -62,7 +62,7 @@ export default function LoginScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          placeholder="ten@email.com hoặc 0912 345 678"
+          placeholder="Nhập tài khoản"
         />
         <Input
           label="Mật khẩu"

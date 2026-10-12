@@ -71,7 +71,7 @@ export default function RegisterScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          placeholder="ten@email.com"
+          placeholder="Nhập tài khoản"
         />
         <Input
           label="Mật khẩu"
