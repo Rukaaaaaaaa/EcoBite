@@ -144,6 +144,28 @@ src/
 In normal use the server marks orders paid / expired itself when a payment
 succeeds or a hold runs out; the two dev routes only force it.
 
+### Real bank confirmation: SePay webhook (D-29)
+
+`POST payments/webhook/sepay` (public, `Authorization: Apikey <SEPAY_WEBHOOK_KEY>`;
+404 while the key is unset). SePay posts every movement on the receiving
+account. The transfer note (`EB2409017`, from SePay's `code` or the content)
+finds the order's **pending** payment session; money ≥ the order total calls
+`PaymentsService.applyOutcome(…, 'success')`, exactly like the simulator, so
+the app's payment screen moves on by itself. Every delivery is stored once in
+`banktransactions` (`_id` = `sepay_<id>`, a repeated delivery is answered as a
+duplicate) with its `result`: `paid`, `underpaid` / `unmatched` (nothing
+changes, logged for a person: refund or manual fix), `ignored` (outgoing).
+Money that arrives after the 10-minute hold is `unmatched`: the order is
+expired. With the key set only the webhook pays: no simulator timer (the dev
+scenario is clamped to 0, older sessions' timers are ignored); only the
+explicit `dev/payments/:id/resolve` remains while dev routes are on.
+
+SePay setup: link the bank account of `BANK_ACCOUNT_NUMBER`; in "Cấu hình
+công ty → Cấu trúc mã thanh toán" use prefix `EB`; add a webhook with URL
+`https://<backend>/api/payments/webhook/sepay`, authentication "API Key"
+(same value as `SEPAY_WEBHOOK_KEY`), and "Bỏ qua nếu không có code thanh toán"
+off (the backend reads the content itself).
+
 ## Using it from the app
 
 Set `EXPO_PUBLIC_API_URL` in the app's `.env.local` (see the app's
@@ -182,9 +204,7 @@ format.
 
 ## Not built yet
 
-- Real bank confirmation: a provider webhook (e.g. SePay) matching the transfer
-  note and amount (`PaymentsService.applyOutcome` is the entry point), refunds.
-  The payment QR itself is already a real VietQR when `BANK_BIN` +
-  `BANK_ACCOUNT_NUMBER` are set (`payments/vietqr.ts`, D-28).
+- Refunds (cancelled paid orders, `underpaid` / `unmatched` transfers): manual,
+  from `banktransactions`. Bank confirmation itself is the SePay webhook (D-29).
 - Restaurant / staff accounts: their actions only exist as `/api/dev/*`.
 - Rate limiting; revoking a remembered login server-side (logout only forgets it on the device).

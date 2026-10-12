@@ -37,6 +37,7 @@ export const Models = {
   OtpChallenge: 'OtpChallenge',
   Order: 'Order',
   Payment: 'Payment',
+  BankTransaction: 'BankTransaction',
   Counter: 'Counter',
 } as const;
 
@@ -340,6 +341,42 @@ export const PaymentSchema = new Schema<PaymentDoc>(
   options,
 );
 PaymentSchema.index({ status: 1, simulatedResolveAt: 1 });
+PaymentSchema.index({ 'bank.transferNote': 1, status: 1 });
+
+/**
+ * Every bank movement a provider webhook delivered (SePay, D-29), once:
+ * `_id` = `sepay_<id>` makes a repeated delivery a duplicate. Kept as the audit
+ * trail for the ones that need a person (`underpaid`, `unmatched`).
+ */
+export interface BankTransactionDoc {
+  _id: string;
+  provider: 'sepay';
+  /** `processing` until handled; a failed handling deletes the claim so the retry runs again. */
+  result: 'processing' | 'paid' | 'underpaid' | 'unmatched' | 'ignored';
+  transferNote: string | null;
+  paymentId: string | null;
+  orderId: string | null;
+  amount: number;
+  content: string;
+  /** The provider's whole payload, as received. */
+  raw: Record<string, unknown>;
+  receivedAt: string;
+}
+export const BankTransactionSchema = new Schema<BankTransactionDoc>(
+  {
+    _id: String,
+    provider: { type: String, required: true },
+    result: { type: String, required: true },
+    transferNote: { type: String, default: null },
+    paymentId: { type: String, default: null },
+    orderId: { type: String, default: null },
+    amount: Number,
+    content: String,
+    raw: mixed,
+    receivedAt: { type: String, required: true },
+  },
+  options,
+);
 
 /** Atomic sequences (`order` -> the NNN of `EB-YYMM-NNN`). */
 export interface CounterDoc {
