@@ -156,7 +156,9 @@ the app's payment screen moves on by itself. Every delivery is stored once in
 duplicate) with its `result`: `paid`, `underpaid` / `unmatched` (nothing
 changes, logged for a person: refund or manual fix), `ignored` (outgoing).
 Money that arrives after the 10-minute hold is `unmatched`: the order is
-expired. With the key set the simulator never resolves a payment by itself.
+expired. With the key set only the webhook pays: no simulator timer (the dev
+scenario is clamped to 0, older sessions' timers are ignored); only the
+explicit `dev/payments/:id/resolve` remains while dev routes are on.
 
 SePay setup: link the bank account of `BANK_ACCOUNT_NUMBER`; in "Cấu hình
 công ty → Cấu trúc mã thanh toán" use prefix `EB`; add a webhook with URL

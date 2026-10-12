@@ -10,7 +10,7 @@ Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./
 - `POST /api/payments/webhook/sepay` (`payments/sepay-webhook.*`), public but authenticated with SePay's `Authorization: Apikey <SEPAY_WEBHOOK_KEY>`. Unset key = route 404, simulator as before.
 - Matching is pure (`payments/sepay.ts`): transfer note `EB…` from SePay's `code`, else the content; the order's **pending** session for that note (`PaymentsService.findPendingByTransferNote`, a run-out hold is expired first); amount ≥ `money.total` → `applyOutcome(session, 'success')`, the same entry point as the simulator, so order lifecycle, pickup QR and the app are unchanged.
 - Each SePay transaction id is processed once (`banktransactions`, `_id` = `sepay_<id>`). `underpaid`, `unmatched` (no note / no pending session / late money) and `ignored` (outgoing) change nothing and stay there for a person; refunds remain manual.
-- With the key set the simulator never resolves a payment by itself (`PAYMENT_SIMULATOR_RESOLVE_AFTER_MS` ignored); `/api/dev/payments/:id/resolve` still forces one in development.
+- With the key set **only the webhook pays**: the payment screen stays on "waiting" until real money arrives. The simulator never resolves a payment by itself (`PAYMENT_SIMULATOR_RESOLVE_AFTER_MS` ignored, the DevMenu scenario is clamped to `resolveAfterMs: 0`, timers of sessions created before the switch are ignored). Only the explicit `/api/dev/payments/:id/resolve` still forces one while dev routes are on (`DEV_ROUTES=false` removes it).
 
 ## D-28 — The backend's payment QR is a real VietQR; confirmation stays simulated
 

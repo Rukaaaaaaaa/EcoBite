@@ -186,10 +186,18 @@ export class PaymentsService {
     return this.scenario;
   }
 
-  /** Dev only: how the NEXT sessions resolve. */
+  /**
+   * Dev only: how the NEXT sessions resolve. With SePay on (D-29) nothing
+   * resolves by itself: only the bank's webhook pays.
+   */
   setScenario(next: SimulatorScenario): SimulatorScenario {
-    this.scenario = next;
-    return next;
+    this.scenario = this.realBank ? { ...next, resolveAfterMs: 0 } : next;
+    return this.scenario;
+  }
+
+  /** SePay confirms payments (D-29): the simulator's timers are off. */
+  private get realBank(): boolean {
+    return Boolean(this.config.sepay.webhookKey);
   }
 
   /** Resolves sessions nobody is polling (simulated answer due, or hold over). */
@@ -200,7 +208,10 @@ export class PaymentsService {
       const due = await this.payments
         .find({
           status: 'pending',
-          $or: [{ simulatedResolveAt: { $lte: now } }, { holdExpiresAt: { $lte: now } }],
+          $or: [
+            ...(this.realBank ? [] : [{ simulatedResolveAt: { $lte: now } }]),
+            { holdExpiresAt: { $lte: now } },
+          ],
         })
         .lean();
       for (const doc of due) await this.resolve(doc);
@@ -212,7 +223,8 @@ export class PaymentsService {
   private async resolve(doc: PaymentDoc): Promise<PaymentSession> {
     if (doc.status !== 'pending') return toSession(doc);
     const now = Date.now();
-    if (doc.simulatedResolveAt && doc.simulatedOutcome && Date.parse(doc.simulatedResolveAt) <= now) {
+    // Sessions created before SePay was switched on keep their timer, but it no longer pays them.
+    if (!this.realBank && doc.simulatedResolveAt && doc.simulatedOutcome && Date.parse(doc.simulatedResolveAt) <= now) {
       return this.applyOutcome(doc._id, doc.simulatedOutcome, new Date(doc.simulatedResolveAt));
     }
     if (Date.parse(doc.holdExpiresAt) <= now) {

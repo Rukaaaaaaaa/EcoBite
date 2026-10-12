@@ -962,6 +962,25 @@ describe('EcoBite API (e2e)', () => {
       expect((await authed('get', `/orders/${order.id}`)).body.status).toBe('placed');
     });
 
+    it('only the webhook pays: no simulator timer, not even an old one or one set from the DevMenu', async () => {
+      const scenario = (
+        await http().put('/api/dev/payment-scenario').send({ outcome: 'success', resolveAfterMs: 1 }).expect(200)
+      ).body;
+      expect(scenario.resolveAfterMs).toBe(0);
+
+      const order = await placeOrder();
+      const session = await startPayment(order.id);
+      await collection(Models.Payment).updateOne(
+        { _id: session.id as never },
+        { $set: { simulatedResolveAt: toBusinessIso(new Date(Date.now() - 1000)), simulatedOutcome: 'success' } },
+      );
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('pending');
+      expect((await authed('get', `/orders/${order.id}`)).body.status).toBe('placed');
+
+      await sepay({ content: note(order.orderCode), transferAmount: session.amount }).expect(200);
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('success');
+    });
+
     it('money that arrives after the hold ran out does not pay the expired order', async () => {
       const order = await placeOrder();
       const session = await startPayment(order.id);
