@@ -136,7 +136,7 @@ function PaymentBody({ order, session, progress, onRetry, retryError, onSettled 
         {phase === 'waiting' ? (
           // The QR and the bank details stay on screen while waiting: the customer may still be paying.
           <Card>
-            <ChecklistRow text="Đang chờ ngân hàng báo có…" />
+            <ChecklistRow text="Đang chờ ngân hàng xác nhận…" />
           </Card>
         ) : null}
         <PaymentQrCard qr={current.qr} demo={current.bank.isDemo} />

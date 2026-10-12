@@ -26,7 +26,9 @@ import {
   type FoodBag,
   formatOrderCode,
   getPickupWindow,
+  isSlotPassed,
   isSlotWithinWindow,
+  toBusinessMinutes,
   notFound,
   type Order,
   type OrderItem,
@@ -98,12 +100,11 @@ export class OrdersService {
     const cart: Cart = { items, pickupSlots: input.pickupSlots ?? {}, promoCode: promo?.code ?? null };
     const drafts = buildOrderDrafts(cart, promo);
 
-    const today = toBusinessDate(now);
     const prepared = await Promise.all(
       drafts.map(async (draft) => {
         const restaurant = await this.catalog.getRestaurant(draft.restaurantId);
         if (!restaurant) throw notFound('restaurant', draft.restaurantId);
-        const slot = await this.checkSlot(draft.restaurantId, draft.pickupSlot, draft.items, bagById, today);
+        const slot = await this.checkSlot(draft.restaurantId, draft.pickupSlot, draft.items, bagById, now);
         return { draft, restaurant, slot };
       }),
     );
@@ -148,20 +149,24 @@ export class OrdersService {
     }
   }
 
-  /** The slot must be today, a real pickup time, inside every bag's window, and not full. */
+  /** The slot must be today, still ahead of the clock, a real pickup time, inside every bag's window, and not full. */
   private async checkSlot(
     restaurantId: string,
     slot: PickupSlot,
     items: OrderItem[],
     bagById: Map<string, FoodBag>,
-    today: string,
+    now: Date,
   ): Promise<PickupSlot> {
+    const today = toBusinessDate(now);
     const invalid = (why: string) => new DomainError('pickup_slot_invalid', `Pickup time for ${restaurantId}: ${why}`, 400);
     if (!isTime(slot?.start) || !isTime(slot?.end)) throw invalid('malformed');
     if (slot.date !== today) throw invalid(`must be today (${today})`);
+    if (isSlotPassed(slot, toBusinessMinutes(now))) {
+      throw new DomainError('pickup_slot_passed', `Pickup time ${slot.start} has already passed`, 400);
+    }
     const window = getPickupWindow(items.map((i) => bagById.get(i.foodBagId)!));
     if (!isSlotWithinWindow(slot, window)) throw invalid('outside the bags’ pickup window');
-    const option = (await this.catalog.listPickupSlots(restaurantId, today)).find((o) => o.start === slot.start);
+    const option = (await this.catalog.listPickupSlots(restaurantId, now)).find((o) => o.start === slot.start);
     if (!option) throw invalid('not an offered time');
     if (option.left <= 0) throw new DomainError('pickup_slot_full', `Pickup time ${option.label} is full`);
     return { label: option.label, date: option.date, start: option.start, end: option.end };

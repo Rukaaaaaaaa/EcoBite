@@ -9,3 +9,4 @@ export * from './countdown';
 export * from './restaurant-listing';
 export * from './search';
 export * from './impact';
+export * from './clock';

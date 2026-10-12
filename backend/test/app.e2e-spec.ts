@@ -97,7 +97,13 @@ describe('EcoBite API (e2e)', () => {
     return session as { id: string };
   };
 
+  /** Pickup times depend on the time of day: the suite runs at 10:00 (Vietnam), before the first one. */
+  const todayAt = (time: string) =>
+    new Date(`${toBusinessDate(new Date())}T${time}:00+07:00`);
+
   beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(todayAt('10:00'));
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(EmailCodeSender)
       .useValue({
@@ -112,6 +118,7 @@ describe('EcoBite API (e2e)', () => {
   });
 
   afterAll(async () => {
+    vi.useRealTimers();
     await app?.close();
   });
 
@@ -748,6 +755,28 @@ describe('EcoBite API (e2e)', () => {
       expect(first).not.toHaveProperty('holdUntil');
       expect(await bagLeft('bag_01')).toBe(1);
       expect(await bagLeft('bag_04')).toBe(2);
+    });
+
+    it('real time: pickup times the clock has reached are not offered and cannot be ordered', async () => {
+      const morning = todayAt('10:00');
+      try {
+        vi.setSystemTime(todayAt('17:32'));
+        const slots = (
+          await http().get('/api/restaurants/res_01/pickup-slots').expect(200)
+        ).body as { start: string }[];
+        expect(slots[0].start).toBe('18:00');
+        // bag_01 can be collected 17:30-19:30: 17:30 has just passed, 18:00 is fine
+        await authed('post', '/checkout')
+          .send(cart([{ foodBagId: 'bag_01', quantity: 1 }], { res_01: '17:30' }))
+          .expect(400)
+          .expect((res) => expect(res.body.code).toBe('pickup_slot_passed'));
+        expect(await bagLeft('bag_01')).toBe(3);
+        await authed('post', '/checkout')
+          .send(cart([{ foodBagId: 'bag_01', quantity: 1 }], { res_01: '18:00' }))
+          .expect(201);
+      } finally {
+        vi.setSystemTime(morning);
+      }
     });
 
     it('rejects sold-out bags, missing or out-of-window slots, and leaves stock untouched', async () => {

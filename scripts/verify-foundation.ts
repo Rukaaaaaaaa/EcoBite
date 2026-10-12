@@ -37,15 +37,38 @@ import { addToCart, buildOrderDrafts, EMPTY_CART, getAddableQuantity, getCartCou
 import { addBagToCart, CART_ROUTE, clearCart, removeCartItem, setCartItemQuantity, setRestaurantPickupSlot } from '../src/features/cart/cart-actions';
 import { cartReducer } from '../src/features/cart/cart-reducer';
 import { dispatchCart, getCart, resetCartStore } from '../src/features/cart/cart-store';
-import { ensurePaymentSession, PAYMENT_METHOD_ROUTE, paymentRoute, paymentSuccessRoute, pickupQrRoute, placeCheckout, retryOrderPayment, selectPickupSlot, CHECKOUT_ROUTE, PICKUP_TIME_ROUTE, SUMMARY_ROUTE } from '../src/features/checkout/checkout-actions';
-import { buildCheckoutView, canSelectSlot, getCheckoutProgress, getPickupWindow, listSlotsInWindow } from '../src/features/checkout/checkout-logic';
+import { ensurePaymentSession, PAYMENT_METHOD_ROUTE, paymentRoute, paymentSuccessRoute, pickupQrRoute, placeCheckout, retryOrderPayment, selectPickupSlot, CHECKOUT_MESSAGES, CHECKOUT_ROUTE, PICKUP_TIME_ROUTE, SUMMARY_ROUTE } from '../src/features/checkout/checkout-actions';
+import {
+  buildCheckoutView,
+  canSelectSlot,
+  getCheckoutProgress,
+  getPassedSlotRestaurantIds,
+  getPickupWindow,
+  isSlotPassed,
+  listSlotsInWindow,
+} from '../src/features/checkout/checkout-logic';
+import { getBusinessMinutes, setClock } from '../src/utils/clock';
 import { getPaymentSession, resetCheckoutStore } from '../src/features/checkout/checkout-store';
 import { classifyPickupError, confirmReceived, simulateStaffScan } from '../src/features/pickup/pickup-actions';
 import { getNextPickupStep, getOrderPosition, getPickupGate, getPickupStage, getPickupStatusText, PICKUP_INSTRUCTION_STEPS, resolvePickupRoute } from '../src/features/pickup/pickup-logic';
 import { calcImpact } from '../src/utils/impact';
 import { clampOrbPosition, defaultOrbPosition, isOrbDrag, ORB_MARGIN } from '../src/components/ai/orb-position';
 import { appendChatMessage, getChatMessages, resetChatStore } from '../src/features/ai/chat-store';
-import { applySearchRefinements, countActiveFilters, emptySearchFilters, filterSearchResults, SEARCH_SORT_OPTIONS, sortSearchResults } from '../src/utils/search-refine';
+import {
+  applySearchRefinements,
+  countActiveFilters,
+  emptySearchFilters,
+  filterSearchResults,
+  formatPriceInput,
+  getPriceRangeError,
+  matchPriceRange,
+  parsePriceInput,
+  SEARCH_PRICE_RANGES,
+  SEARCH_SORT_OPTIONS,
+  setPriceBound,
+  setPriceRange,
+  sortSearchResults,
+} from '../src/utils/search-refine';
 import { APPLE_LOGIN_NOTICE, continueWithApple, FORGOT_PASSWORD_NOTICE } from '../src/features/auth/social-login';
 import { getDirectionsUrl } from '../src/features/pickup/directions-logic';
 import { signOut, updateProfile } from '../src/features/account/account-actions';
@@ -132,6 +155,9 @@ const slot = (label: string): PickupSlot => {
 };
 
 async function main() {
+  // Pickup times depend on the time of day: every check runs at 10:00 (Vietnam), before the first pickup time.
+  setClock(() => new Date('2026-09-14T10:00:00+07:00'));
+
   // ---------- routes + links ----------
   console.log('\n[1-2] Routes and navigation links');
   const files = walk(APP);
@@ -1896,6 +1922,9 @@ async function main() {
     assert.equal(view.money.bagSavings, (56000 - 45000) * 2 + (30000 - 25000));
     assert.equal(view.money.ownBoxDiscount, 2000 * 2);
     assert.equal(view.money.total, view.money.subtotal - 4000);
+    // the cart line shows what one bag costs with the own-box discount (43.000đ, not 45.000đ)
+    assert.deepEqual(view.groups.flatMap((g) => g.items.map((i) => i.unitPayable)), [43000, 25000]);
+    assert.match(code(path.join(SRC, 'components', 'cart', 'CartItem.tsx')), /price=\{unitPayable \?\? item\.unitPrice\}/);
     assert.equal(getSheetTotal(await bagOf('bag_01'), 2, true), 86000); // reference 5.6: "Thêm 2 túi · 86.000đ"
     assert.equal(getSheetTotal(await bagOf('bag_01'), 2, false), 90000);
     assert.ok(!('deliveryFee' in view.money));
@@ -1953,6 +1982,41 @@ async function main() {
     assert.match(screen, /<CartRestaurantSection key=\{group\.restaurantId\}/);
     resetCartStore();
   });
+  await test('real time: a passed pickup time cannot be chosen, and a chosen one that passes must be picked again before ordering', async () => {
+    resetCartStore();
+    await addBagToCart({ foodBagId: 'bag_01', quantity: 1 });
+    const slots = await api.listPickupSlots('res_01');
+    const at1830 = slots.find((o) => o.label === '18:30')!;
+    const at1800 = slots.find((o) => o.label === '18:00')!;
+    try {
+      // 17:50: 18:00 is still ahead
+      setClock(() => new Date('2026-09-14T17:50:00+07:00'));
+      assert.deepEqual(await selectPickupSlot('res_01', at1800), { ok: true });
+      const catalogData = [await api.listFoodBags(), await api.listRestaurants(), await api.listPromos()] as const;
+      assert.equal(buildCheckoutView(getCart(), ...catalogData).ready, true);
+      // 18:05: the chosen 18:00 has passed while the customer waited
+      setClock(() => new Date('2026-09-14T18:05:00+07:00'));
+      assert.deepEqual(getPassedSlotRestaurantIds(getCart()), ['res_01']);
+      const view = buildCheckoutView(getCart(), ...catalogData);
+      assert.equal(view.ready, false);
+      assert.equal(view.missingSlots.length, 1);
+      assert.equal(view.groups[0].view.pickupLabel, null);
+      const refused = await placeCheckout();
+      assert.ok(!refused.ok && refused.reason === 'slot_passed');
+      assert.equal(getCart().items.length, 1, 'nothing was ordered, the cart is kept');
+      const again = await selectPickupSlot('res_01', at1800);
+      assert.ok(!again.ok && again.message === CHECKOUT_MESSAGES.slot_passed);
+      assert.deepEqual(await selectPickupSlot('res_01', at1830), { ok: true });
+      assert.equal(buildCheckoutView(getCart(), ...catalogData).ready, true);
+    } finally {
+      setClock(() => new Date('2026-09-14T10:00:00+07:00'));
+      resetCartStore();
+    }
+    const hook = code(path.join(SRC, 'features', 'checkout', 'use-pickup-time.ts'));
+    assert.match(hook, /useBusinessMinutes\(\)/);
+    assert.match(hook, /listSlotsInWindow\(slots, window, nowMinutes\)/);
+    assert.match(code(path.join(SRC, 'features', 'checkout', 'use-checkout.ts')), /useBusinessMinutes\(\)/);
+  });
   await test('add-to-cart sheet state: ready / limit reached / sold out follow the session cart', async () => {
     resetCartStore();
     const bag = await bagOf('bag_03'); // left = 1
@@ -1986,7 +2050,10 @@ async function main() {
     // adding does not open Cart: the sheet closes and Food Bag Detail confirms
     assert.match(sheet, /announceAddedToCart\(\);\s*close\(\);/);
     assert.doesNotMatch(sheet, /dismissTo\(result\.route\)/);
-    assert.match(bag, /<Toast message=\{cartNotice\}/);
+    assert.match(bag, /<Toast\s+message=\{cartNotice\}/);
+    // the pill offers the cart; ignoring it keeps the customer shopping
+    assert.match(bag, /label: 'Xem giỏ hàng'/);
+    assert.match(bag, /router\.dismissTo\('\/cart'\)/);
     assert.match(bag, /useCartNotice\(\)/);
     clearCartNotice();
     assert.equal(getCartNotice(), null);
@@ -3264,13 +3331,47 @@ async function main() {
     assert.equal(all.map((r) => r.listing.restaurant.id).join(), snapshot, 'input is not mutated');
     assert.deepEqual(SEARCH_SORT_OPTIONS[0].key, 'relevance');
 
-    const under30 = filterSearchResults(everything, { ...emptySearchFilters, priceRange: 'under_30' });
-    assert.ok(under30.length > 0 && under30.every((r) => (r.listing.featuredBag?.price ?? Infinity) < 30000));
+    const under30 = filterSearchResults(everything, setPriceRange(emptySearchFilters, 'under_30'));
+    assert.ok(under30.length > 0 && under30.every((r) => (r.listing.featuredBag?.price ?? Infinity) <= 30000));
+
+    // "Khoảng giá" (Figma 24:1773): a band fills the two boxes; typed limits select a band only when they equal it
+    for (const range of SEARCH_PRICE_RANGES) {
+      const chosen = setPriceRange(emptySearchFilters, range.key);
+      assert.deepEqual([chosen.minPrice, chosen.maxPrice], [range.min, range.max], range.key);
+      assert.equal(matchPriceRange(chosen), range.key);
+    }
+    assert.deepEqual([formatPriceInput(30000), formatPriceInput(50000), formatPriceInput(0), formatPriceInput(null)], ['30.000', '50.000', '0', '']);
+    assert.deepEqual([parsePriceInput('30.000'), parsePriceInput('45000đ'), parsePriceInput(''), parsePriceInput('abc')], [30000, 45000, null, null]);
+    let typed = setPriceBound(emptySearchFilters, 'minPrice', '30.000');
+    assert.equal(matchPriceRange(typed), null, 'only the minimum: no band yet');
+    typed = setPriceBound(typed, 'maxPrice', '50000');
+    assert.equal(matchPriceRange(typed), '30_50', 'typed limits equal a band: it is selected');
+    typed = setPriceBound(typed, 'maxPrice', '45.000');
+    assert.equal(matchPriceRange(typed), null, 'own range: no band');
+    const own = filterSearchResults(everything, typed);
+    assert.ok(own.every((r) => r.listing.featuredBag!.price >= 30000 && r.listing.featuredBag!.price <= 45000));
+    assert.equal(countActiveFilters(typed), 1);
+    assert.equal(matchPriceRange(setPriceBound(emptySearchFilters, 'maxPrice', '30000')), 'under_30', 'empty minimum = 0');
+    assert.equal(matchPriceRange(setPriceBound(emptySearchFilters, 'minPrice', '80000')), 'over_80');
+    assert.equal(matchPriceRange(emptySearchFilters), null);
+    assert.deepEqual(setPriceRange(typed, null), { ...typed, minPrice: null, maxPrice: null });
+    assert.ok(getPriceRangeError({ ...emptySearchFilters, minPrice: 60000, maxPrice: 40000 }));
+    assert.equal(getPriceRangeError(typed), undefined);
+    assert.equal(filterSearchResults(everything, { ...emptySearchFilters, minPrice: 60000, maxPrice: 40000 }).length, 0);
+    const sheetSrc = code(path.join(SRC, 'components', 'search', 'SearchFilterSheet.tsx'));
+    assert.match(sheetSrc, /placeholder="Tối thiểu"/);
+    assert.match(sheetSrc, /placeholder="Tối đa"/);
+    assert.doesNotMatch(sheetSrc, /@\/utils|@\/features|@\/services/);
+    for (const rel of [['search', 'results.tsx'], ['(main)', 'category', '[id].tsx']]) {
+      const screen = code(path.join(APP, ...rel));
+      assert.match(screen, /price=\{matchPriceRange\(/, rel.join('/'));
+      assert.match(screen, /setPriceBound\(f, 'minPrice', text\)/, rel.join('/'));
+    }
     const near = filterSearchResults(everything, { ...emptySearchFilters, maxDistanceKm: 1 });
     assert.ok(near.length > 0 && near.every((r) => r.listing.restaurant.distanceKm <= 1));
     const rated = filterSearchResults(everything, { ...emptySearchFilters, topRatedOnly: true });
     assert.ok(rated.length > 0 && rated.every((r) => r.listing.restaurant.rating >= 4.5));
-    assert.equal(countActiveFilters({ priceRange: 'under_30', maxDistanceKm: 1, topRatedOnly: true }), 3);
+    assert.equal(countActiveFilters({ minPrice: 0, maxPrice: 30000, maxDistanceKm: 1, topRatedOnly: true }), 3);
     assert.equal(countActiveFilters(emptySearchFilters), 0);
     assert.equal(applySearchRefinements(everything, emptySearchFilters, 'relevance').length, everything.length);
 
@@ -3328,6 +3429,19 @@ async function main() {
     }
     assert.equal(canSelectSlot(all.find((x) => x.label === '20:00')!, win), true);
     assert.deepEqual(listSlotsInWindow(all, null), []);
+
+    // real time: at 17:32 the times up to 17:30 are gone, whatever the device timezone
+    const at = (iso: string) => getBusinessMinutes(new Date(iso));
+    assert.equal(at('2026-09-14T17:32:00+07:00'), 17 * 60 + 32);
+    assert.equal(at('2026-09-14T10:32:00Z'), 17 * 60 + 32);
+    const now1732 = at('2026-09-14T17:32:00+07:00');
+    assert.deepEqual(listSlotsInWindow(all, win, now1732).map((o) => o.label), ['18:00', '18:30', '19:00', '19:30', '20:00']);
+    assert.equal(isSlotPassed({ start: '17:30' }, now1732), true);
+    assert.equal(isSlotPassed({ start: '17:30' }, 17 * 60 + 30), true, 'the minute itself is too late');
+    assert.equal(isSlotPassed({ start: '18:00' }, now1732), false);
+    assert.equal(canSelectSlot(all.find((x) => x.label === '17:30')!, win, now1732), false);
+    assert.equal(canSelectSlot(all.find((x) => x.label === '18:00')!, win, now1732), true);
+    assert.deepEqual(listSlotsInWindow(all, win, at('2026-09-14T22:00:00+07:00')), []);
     assert.ok(all.every((o) => o.start === o.end && o.label === o.start));
   });
   await test('Selecting a time outside the window is rejected and changes nothing', async () => {

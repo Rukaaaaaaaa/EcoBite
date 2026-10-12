@@ -2,6 +2,16 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-29 — Pickup times follow the real clock
+
+**Context.** Every pickup time of the day was offered whatever the time: at 17:32 a customer could still choose 16:30.
+
+**Decision.**
+- **A pickup time has passed once the clock (Vietnam time, UTC+7, not the device timezone) reaches it**: at 17:32, 16:30 and 17:30 are gone and 18:00 is the first one offered. Rule `isSlotPassed` in `features/checkout/checkout-logic.ts`, copied in `backend/src/domain/pickup-window.ts` (change both together). No lead time is added.
+- **App.** Select Pickup Time lists only times still ahead (`listSlotsInWindow`), re-read every 15 s while the screen is open (`useBusinessMinutes`), so a time drops out the moment it passes; when every time of the bags' window has passed the screen says "Đã qua giờ nhận hôm nay". A time chosen earlier that passes before the order is placed counts as not chosen: Checkout shows "Chưa chọn giờ" again (`buildCheckoutView`), and `selectPickupSlot` / `placeCheckout` refuse it (`slot_passed`), keeping the cart.
+- **Backend.** `GET /api/restaurants/:id/pickup-slots` leaves passed times out, and `POST /api/checkout` answers `400 pickup_slot_passed` for one, so an old app or a slow customer cannot order for a time that has gone.
+- **Clock seam.** The app reads the time through `utils/clock.ts` (`getNow`, `getBusinessMinutes`); `npm run verify` pins it to 10:00 with `setClock`, and the backend e2e suite fakes `Date` the same way, so the checks do not depend on when they run. Production code never calls `setClock`.
+
 ## D-28 — The backend's payment QR is a real VietQR; confirmation stays simulated
 
 **Context.** The payment QR held a `MOCK-PAYMENT|…` string that no banking app could read. The team asked for a dynamic payment QR (one per session, amount and transfer note pre-filled).

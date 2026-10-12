@@ -4,7 +4,7 @@ import type { Order, PaymentMethodId, PaymentSession, PickupSlotOption } from '@
 
 import { getAuthState } from '@/features/auth/auth-store';
 import { clearCart, getCart, isReadyForCheckout, setRestaurantPickupSlot } from '@/features/cart';
-import { canSelectSlot, getPickupWindow, toPickupSlot } from './checkout-logic';
+import { canSelectSlot, getPassedSlotRestaurantIds, getPickupWindow, isSlotPassed, toPickupSlot } from './checkout-logic';
 import { getPaymentSession, rememberPaymentSession } from './checkout-store';
 
 export const CHECKOUT_ROUTE = '/order/checkout' as const;
@@ -18,6 +18,7 @@ export const CHECKOUT_MESSAGES = {
   method_unavailable: 'Cách thanh toán này chưa được hỗ trợ.',
   unavailable: 'Một số túi vừa hết hàng. Hãy quay lại giỏ hàng để cập nhật.',
   invalid_slot: 'Khung giờ này không còn chỗ hoặc nằm ngoài giờ nhận của túi.',
+  slot_passed: 'Giờ nhận đã chọn đã qua. Hãy chọn lại giờ nhận.',
 } as const;
 
 // ------------------------------------------------------------------ pickup time
@@ -26,13 +27,15 @@ export type SelectSlotResult = { ok: true } | { ok: false; message: string };
 
 /**
  * Stores the chosen pickup time for ONE restaurant in the real cart. Only a
- * slot with capacity that lies inside the restaurant's bag pickup windows is accepted.
+ * slot with capacity that lies inside the restaurant's bag pickup windows and is
+ * still ahead of the clock is accepted.
  */
 export async function selectPickupSlot(restaurantId: string, option: PickupSlotOption): Promise<SelectSlotResult> {
   const cart = getCart();
   const bagIds = cart.items.filter((i) => i.restaurantId === restaurantId).map((i) => i.foodBagId);
   if (bagIds.length === 0) return { ok: false, message: CHECKOUT_MESSAGES.invalid_slot };
   const bags = (await api.listFoodBags(restaurantId)).filter((b) => bagIds.includes(b.id));
+  if (isSlotPassed(option)) return { ok: false, message: CHECKOUT_MESSAGES.slot_passed };
   if (!canSelectSlot(option, getPickupWindow(bags))) return { ok: false, message: CHECKOUT_MESSAGES.invalid_slot };
   setRestaurantPickupSlot(restaurantId, toPickupSlot(option));
   return { ok: true };
@@ -83,6 +86,8 @@ export async function placeCheckout(input: { method?: PaymentMethodId } = {}): P
   const cart = getCart();
   if (cart.items.length === 0) return fail('empty_cart');
   if (!isReadyForCheckout(cart)) return fail('missing_pickup_slot');
+  // the time was fine when it was chosen, but the customer lingered: never order for a time that has gone
+  if (getPassedSlotRestaurantIds(cart).length > 0) return fail('slot_passed');
   const methods = await paymentService.listPaymentMethods();
   if (!methods.find((m) => m.id === method)?.enabled) return fail('method_unavailable');
 

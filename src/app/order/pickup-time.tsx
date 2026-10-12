@@ -11,8 +11,8 @@ import { useBack } from '@/hooks';
  * 13 Select Pickup Time (reference 5.3 / 6.6). One restaurant at a time
  * (`?restaurantId=`): the choice is stored in the real cart for THAT restaurant.
  * A horizontal picker offers only the times inside the bags' pickup window (the
- * intersection of that restaurant's bags). Capacity is still validated on select,
- * but never shown.
+ * intersection of that restaurant's bags) that are still ahead of the clock.
+ * Capacity is still validated on select, but never shown.
  */
 export default function PickupTimeScreen() {
   const goBack = useBack(CHECKOUT_ROUTE);
@@ -85,8 +85,12 @@ export default function PickupTimeScreen() {
           {p.options.length === 0 ? (
             <View style={{ minHeight: 220 }}>
               <EmptyState
-                title="Không có khung giờ phù hợp"
-                message="Các túi của quán này không có chung một khung giờ nhận. Hãy bỏ bớt một túi khỏi giỏ hàng."
+                title={p.allPassed ? 'Đã qua giờ nhận hôm nay' : 'Không có khung giờ phù hợp'}
+                message={
+                  p.allPassed
+                    ? 'Mọi khung giờ nhận của các túi này hôm nay đã qua. Bạn hãy chọn túi khác hoặc quay lại vào ngày mai.'
+                    : 'Các túi của quán này không có chung một khung giờ nhận. Hãy bỏ bớt một túi khỏi giỏ hàng.'
+                }
                 primaryAction={{ label: 'Về giỏ hàng', onPress: goBack }}
               />
             </View>

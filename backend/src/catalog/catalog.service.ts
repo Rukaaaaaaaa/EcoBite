@@ -16,6 +16,8 @@ import {
 import {
   ACTIVE_ORDER_STATUSES,
   buildDaySlots,
+  isSlotPassed,
+  toBusinessMinutes,
   type Area,
   type Category,
   type DateString,
@@ -109,14 +111,16 @@ export class CatalogService {
 
   /**
    * Today's pickup times of a restaurant, with the places left (capacity minus
-   * the restaurant's active orders at that time). The app keeps only the ones
-   * inside the bags' pickup window.
+   * the restaurant's active orders at that time), without the times the clock
+   * has already reached. The app keeps only the ones inside the bags' pickup window.
    */
-  async listPickupSlots(restaurantId: string, date: DateString = toBusinessDate(new Date())): Promise<PickupSlotOption[]> {
+  async listPickupSlots(restaurantId: string, now: Date = new Date()): Promise<PickupSlotOption[]> {
+    const date: DateString = toBusinessDate(now);
     const usage = await this.orders.aggregate<{ _id: string; count: number }>([
       { $match: { restaurantId, 'pickupSlot.date': date, status: { $in: ACTIVE_ORDER_STATUSES } } },
       { $group: { _id: '$pickupSlot.start', count: { $sum: 1 } } },
     ]);
-    return buildDaySlots(date, new Map(usage.map((u) => [u._id, u.count])));
+    const nowMinutes = toBusinessMinutes(now);
+    return buildDaySlots(date, new Map(usage.map((u) => [u._id, u.count]))).filter((slot) => !isSlotPassed(slot, nowMinutes));
   }
 }

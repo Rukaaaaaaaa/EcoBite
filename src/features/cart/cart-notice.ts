@@ -1,9 +1,9 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from "react";
 
 /** How long "Đã thêm vào giỏ hàng" stays on Food Bag Detail. */
-export const CART_NOTICE_MS = 2500;
+export const CART_NOTICE_MS = 4000;
 
-export const CART_ADDED_NOTICE = 'Đã thêm vào giỏ hàng';
+export const CART_ADDED_NOTICE = "Đã thêm vào giỏ hàng";
 
 /**
  * The short confirmation shown after the Add-to-Cart sheet closes. The sheet and

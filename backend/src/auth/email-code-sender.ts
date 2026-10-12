@@ -9,6 +9,9 @@ export abstract class EmailCodeSender {
   abstract send(email: string, code: string): Promise<void>;
 }
 
+/** How long to wait for the SMTP server before giving up on one email. */
+const SMTP_TIMEOUT_MS = 10_000;
+
 /** Sends the code through SMTP from `backend/.env` (`SMTP_*`; Mailtrap in development). */
 @Injectable()
 export class MailEmailCodeSender extends EmailCodeSender {
@@ -24,6 +27,11 @@ export class MailEmailCodeSender extends EmailCodeSender {
       port,
       secure: port === 465,
       auth: { user, pass },
+      // Fail fast: a host that blocks the SMTP port (Render's free plan blocks 25 / 465 / 587)
+      // would otherwise keep Register waiting for minutes before `email_send_failed`.
+      connectionTimeout: SMTP_TIMEOUT_MS,
+      greetingTimeout: SMTP_TIMEOUT_MS,
+      socketTimeout: SMTP_TIMEOUT_MS,
     });
   }
 

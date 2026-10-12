@@ -8,7 +8,17 @@ import { SearchControls, SearchFilterSheet, SearchSortSheet } from '@/components
 import { HomeLayout, Radius, Spacing } from '@/constants';
 import { CATEGORY_QUICK_PRICE, CATEGORY_SORT_OPTIONS, useCategoryBrowse } from '@/features/discovery';
 import { getRestaurantImage } from '@/media/images';
-import { SEARCH_DISTANCE_OPTIONS, SEARCH_PRICE_RANGES, TOP_RATED_MIN, emptySearchFilters } from '@/utils/search-refine';
+import {
+  SEARCH_DISTANCE_OPTIONS,
+  SEARCH_PRICE_RANGES,
+  TOP_RATED_MIN,
+  emptySearchFilters,
+  formatPriceInput,
+  getPriceRangeError,
+  matchPriceRange,
+  setPriceBound,
+  setPriceRange,
+} from '@/utils/search-refine';
 
 const DISTANCE_OPTIONS = SEARCH_DISTANCE_OPTIONS.map((o) => ({
   key: o.km,
@@ -173,12 +183,17 @@ export default function CategoryScreen() {
         visible={sheet === 'filter'}
         priceOptions={PRICE_OPTIONS}
         distanceOptions={DISTANCE_OPTIONS}
-        price={browse.filters.priceRange}
+        price={matchPriceRange(browse.filters)}
+        minPriceText={formatPriceInput(browse.filters.minPrice)}
+        maxPriceText={formatPriceInput(browse.filters.maxPrice)}
+        priceError={getPriceRangeError(browse.filters)}
         distanceKm={browse.filters.maxDistanceKm}
         topRatedOnly={browse.filters.topRatedOnly}
         topRatedLabel={`Đánh giá từ ${TOP_RATED_MIN.toString().replace('.', ',')} sao`}
         resultCount={restaurants.length}
-        onPrice={(priceRange) => browse.setFilters((f) => ({ ...f, priceRange }))}
+        onPrice={(key) => browse.setFilters((f) => setPriceRange(f, key))}
+        onMinPriceText={(text) => browse.setFilters((f) => setPriceBound(f, 'minPrice', text))}
+        onMaxPriceText={(text) => browse.setFilters((f) => setPriceBound(f, 'maxPrice', text))}
         onDistance={(maxDistanceKm) => browse.setFilters((f) => ({ ...f, maxDistanceKm }))}
         onTopRated={(topRatedOnly) => browse.setFilters((f) => ({ ...f, topRatedOnly }))}
         onReset={() => browse.setFilters(emptySearchFilters)}
