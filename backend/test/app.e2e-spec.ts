@@ -917,6 +917,111 @@ describe('EcoBite API (e2e)', () => {
     });
   });
 
+  describe('SePay webhook (D-29)', () => {
+    const KEY = 'Apikey test-sepay-key';
+    let nextTxId = 1;
+    const sepay = (
+      fields: { content: string; transferAmount: number; transferType?: 'in' | 'out'; code?: string | null; id?: number },
+      authorization = KEY,
+    ) =>
+      http()
+        .post('/api/payments/webhook/sepay')
+        .set('Authorization', authorization)
+        .send({
+          id: nextTxId++,
+          gateway: 'MBBank',
+          transactionDate: '2026-10-12 14:02:37',
+          accountNumber: '0813910265',
+          code: null,
+          transferType: 'in',
+          accumulated: 0,
+          referenceCode: 'FT26285',
+          description: fields.content,
+          ...fields,
+        });
+    const note = (orderCode: string) => orderCode.replace(/-/g, '');
+    const startPayment = async (orderId: string) =>
+      (await authed('post', `/orders/${orderId}/payments`).send({}).expect(201)).body as { id: string; amount: number };
+    const transactions = () => collection(Models.BankTransaction);
+
+    it('needs the SePay API key', async () => {
+      await sepay({ content: 'x', transferAmount: 1 }, 'Apikey wrong').expect(401);
+      await sepay({ content: 'x', transferAmount: 1 }, '').expect(401);
+      await http().post('/api/payments/webhook/sepay').set('Authorization', KEY).send({}).expect(400);
+    });
+
+    it('money with the transfer note and the full amount pays the order, once', async () => {
+      const order = await placeOrder();
+      const session = await startPayment(order.id);
+      const id = 900001;
+      const answer = (
+        await sepay({ id, content: `MBVCB.1.${note(order.orderCode)} chuyen tien`, transferAmount: session.amount }).expect(200)
+      ).body;
+      expect(answer).toEqual({ success: true, result: 'paid' });
+
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('success');
+      const paid = (await authed('get', `/orders/${order.id}`)).body;
+      expect(paid).toMatchObject({ status: 'paid', paymentStatus: 'success', pickupQr: { kind: 'pickup' } });
+
+      const again = (await sepay({ id, content: note(order.orderCode), transferAmount: session.amount }).expect(200)).body;
+      expect(again).toEqual({ success: true, result: 'paid', duplicate: true });
+      expect(await transactions().findOne({ _id: `sepay_${id}` as never })).toMatchObject({
+        result: 'paid',
+        paymentId: session.id,
+        orderId: order.id,
+        transferNote: note(order.orderCode),
+        receivedAt: expect.stringMatching(VN_TIME),
+      });
+    });
+
+    it('too little money, an unknown note or an outgoing transfer change nothing', async () => {
+      const order = await placeOrder();
+      const session = await startPayment(order.id);
+
+      expect(
+        (await sepay({ code: note(order.orderCode), content: 'x', transferAmount: session.amount - 1000 })).body.result,
+      ).toBe('underpaid');
+      expect((await sepay({ content: 'chuyen tien an trua', transferAmount: session.amount })).body.result).toBe('unmatched');
+      expect((await sepay({ content: 'EB2001999', transferAmount: session.amount })).body.result).toBe('unmatched');
+      expect(
+        (await sepay({ content: note(order.orderCode), transferAmount: session.amount, transferType: 'out' })).body.result,
+      ).toBe('ignored');
+
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('pending');
+      expect((await authed('get', `/orders/${order.id}`)).body.status).toBe('placed');
+    });
+
+    it('only the webhook pays: no simulator timer, not even an old one or one set from the DevMenu', async () => {
+      const scenario = (
+        await http().put('/api/dev/payment-scenario').send({ outcome: 'success', resolveAfterMs: 1 }).expect(200)
+      ).body;
+      expect(scenario.resolveAfterMs).toBe(0);
+
+      const order = await placeOrder();
+      const session = await startPayment(order.id);
+      await collection(Models.Payment).updateOne(
+        { _id: session.id as never },
+        { $set: { simulatedResolveAt: toBusinessIso(new Date(Date.now() - 1000)), simulatedOutcome: 'success' } },
+      );
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('pending');
+      expect((await authed('get', `/orders/${order.id}`)).body.status).toBe('placed');
+
+      await sepay({ content: note(order.orderCode), transferAmount: session.amount }).expect(200);
+      expect((await authed('get', `/payments/${session.id}`)).body.status).toBe('success');
+    });
+
+    it('money that arrives after the hold ran out does not pay the expired order', async () => {
+      const order = await placeOrder();
+      const session = await startPayment(order.id);
+      await collection(Models.Payment).updateOne(
+        { _id: session.id as never },
+        { $set: { holdExpiresAt: toBusinessIso(new Date(Date.now() - 1000)) } },
+      );
+      expect((await sepay({ content: note(order.orderCode), transferAmount: session.amount })).body.result).toBe('unmatched');
+      expect((await authed('get', `/orders/${order.id}`)).body.status).toBe('expired');
+    });
+  });
+
   describe('pickup', () => {
     it('ready -> staff scan -> customer confirms -> picked_up', async () => {
       const order = await placeOrder();

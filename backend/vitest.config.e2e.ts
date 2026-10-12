@@ -24,6 +24,8 @@ export default defineConfig({
       SMTP_USER: '',
       // Payments stay pending until a test resolves them through the dev route.
       PAYMENT_SIMULATOR_RESOLVE_AFTER_MS: '0',
+      // SePay webhook enabled (D-29): tests post transactions with this key.
+      SEPAY_WEBHOOK_KEY: 'test-sepay-key',
       TMP: tmpDir,
       TEMP: tmpDir,
       TMPDIR: tmpDir,

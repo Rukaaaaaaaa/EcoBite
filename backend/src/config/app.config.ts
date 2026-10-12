@@ -35,6 +35,9 @@ export const appConfig = registerAs('app', () => {
       'Set SMTP_USER and SMTP_PASS: verification emails cannot be sent',
     );
 
+  /** SePay webhook key (D-29): set = real bank confirmation, the simulator never resolves a payment by itself. */
+  const sepayWebhookKey = process.env.SEPAY_WEBHOOK_KEY?.trim() || '';
+
   return {
     isProduction,
     port: Number(process.env.PORT || 3000),
@@ -60,10 +63,12 @@ export const appConfig = registerAs('app', () => {
      * (0 = stays pending until `/api/dev/payments/:id/resolve`). No real provider is integrated.
      */
     paymentSimulator: {
-      resolveAfterMs: Number(
-        process.env.PAYMENT_SIMULATOR_RESOLVE_AFTER_MS ||
-          (isProduction ? 0 : 60_000),
-      ),
+      resolveAfterMs: sepayWebhookKey
+        ? 0
+        : Number(
+            process.env.PAYMENT_SIMULATOR_RESOLVE_AFTER_MS ||
+              (isProduction ? 0 : 60_000),
+          ),
       outcome: (process.env.PAYMENT_SIMULATOR_OUTCOME || 'success') as Exclude<
         PaymentStatus,
         'pending'
@@ -81,6 +86,11 @@ export const appConfig = registerAs('app', () => {
      * otherwise the QR holds a mock string. The bank's answer is still simulated.
      */
     bankBin: process.env.BANK_ACCOUNT_NUMBER ? process.env.BANK_BIN?.trim() || '' : '',
+    /**
+     * Real bank confirmation through SePay (D-29): `POST /api/payments/webhook/sepay`
+     * with `Authorization: Apikey <key>`. Empty = the route answers 404.
+     */
+    sepay: { webhookKey: sepayWebhookKey },
   };
 });
 

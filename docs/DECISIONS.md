@@ -2,7 +2,7 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
-## D-29 — Pickup times follow the real clock
+## D-30 — Pickup times follow the real clock
 
 **Context.** Every pickup time of the day was offered whatever the time: at 17:32 a customer could still choose 16:30.
 
@@ -11,6 +11,16 @@ Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./
 - **App.** Select Pickup Time lists only times still ahead (`listSlotsInWindow`), re-read every 15 s while the screen is open (`useBusinessMinutes`), so a time drops out the moment it passes; when every time of the bags' window has passed the screen says "Đã qua giờ nhận hôm nay". A time chosen earlier that passes before the order is placed counts as not chosen: Checkout shows "Chưa chọn giờ" again (`buildCheckoutView`), and `selectPickupSlot` / `placeCheckout` refuse it (`slot_passed`), keeping the cart.
 - **Backend.** `GET /api/restaurants/:id/pickup-slots` leaves passed times out, and `POST /api/checkout` answers `400 pickup_slot_passed` for one, so an old app or a slow customer cannot order for a time that has gone.
 - **Clock seam.** The app reads the time through `utils/clock.ts` (`getNow`, `getBusinessMinutes`); `npm run verify` pins it to 10:00 with `setClock`, and the backend e2e suite fakes `Date` the same way, so the checks do not depend on when they run. Production code never calls `setClock`.
+
+## D-29 — Real bank confirmation through a SePay webhook
+
+**Context.** D-28 made the payment QR a real VietQR but payments were still confirmed by the simulator. After deploying the backend, the team asked for real transaction verification and chose SePay (it watches the receiving bank account, so the D-28 QR stays as it is).
+
+**Decision.**
+- `POST /api/payments/webhook/sepay` (`payments/sepay-webhook.*`), public but authenticated with SePay's `Authorization: Apikey <SEPAY_WEBHOOK_KEY>`. Unset key = route 404, simulator as before.
+- Matching is pure (`payments/sepay.ts`): transfer note `EB…` from SePay's `code`, else the content; the order's **pending** session for that note (`PaymentsService.findPendingByTransferNote`, a run-out hold is expired first); amount ≥ `money.total` → `applyOutcome(session, 'success')`, the same entry point as the simulator, so order lifecycle, pickup QR and the app are unchanged.
+- Each SePay transaction id is processed once (`banktransactions`, `_id` = `sepay_<id>`). `underpaid`, `unmatched` (no note / no pending session / late money) and `ignored` (outgoing) change nothing and stay there for a person; refunds remain manual.
+- With the key set **only the webhook pays**: the payment screen stays on "waiting" until real money arrives. The simulator never resolves a payment by itself (`PAYMENT_SIMULATOR_RESOLVE_AFTER_MS` ignored, the DevMenu scenario is clamped to `resolveAfterMs: 0`, timers of sessions created before the switch are ignored). Only the explicit `/api/dev/payments/:id/resolve` still forces one while dev routes are on (`DEV_ROUTES=false` removes it).
 
 ## D-28 — The backend's payment QR is a real VietQR; confirmation stays simulated
 

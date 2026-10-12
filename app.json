@@ -36,6 +36,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ef104f89-cbcc-416d-b95d-67dc34803255"
+      }
+    },
+    "owner": "arslove12s-team"
   }
 }

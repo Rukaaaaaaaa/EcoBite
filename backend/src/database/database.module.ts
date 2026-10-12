@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { appConfig, type AppConfig } from '../config/app.config.js';
 import {
   AreaSchema,
+  BankTransactionSchema,
   CategorySchema,
   CounterSchema,
   EmailVerificationSchema,
@@ -45,6 +46,7 @@ const features = MongooseModule.forFeature([
   { name: Models.OtpChallenge, schema: OtpChallengeSchema },
   { name: Models.Order, schema: OrderSchema },
   { name: Models.Payment, schema: PaymentSchema },
+  { name: Models.BankTransaction, schema: BankTransactionSchema },
   { name: Models.Counter, schema: CounterSchema },
 ]);
 
