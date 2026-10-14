@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { AppText, EmptyState, ErrorState, Icon, Screen, SearchBar, Skeleton } from '@/components/common';
 import { PopularBagCard } from '@/components/food-bag';
-import { HomeHeader, HomeSectionHeader, ImpactBanner } from '@/components/home';
+import { HomeHeader, HomeLink, HomeSectionHeader, ImpactBanner } from '@/components/home';
 import { CategoryButton, HeroBanner, NearbyRestaurantCard } from '@/components/restaurant';
 import { Colors, HomeLayout, Radius, Spacing } from '@/constants';
 import { APP_CITY } from '@/constants/policy';
@@ -39,15 +39,17 @@ export default function HomeScreen() {
           </View>
           <SearchBar
             placeholder="Tìm kiếm món ăn, nhà hàng..."
-            rightIcon="filter"
             onPress={openSearch}
             style={{ marginHorizontal: HomeLayout.gutter, marginTop: 14, borderRadius: Radius.pill }}
           />
 
+          <View style={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 14 }}>
+            <HomeLink label="Danh mục món ăn" onPress={() => router.navigate('/categories')} />
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 16, paddingBottom: 2, gap: Spacing.xs }}>
+            contentContainerStyle={{ paddingHorizontal: HomeLayout.gutter, paddingTop: 10, paddingBottom: 2, gap: Spacing.xs }}>
             {homeCategories.map(({ category, icon }) => (
               <View key={category.id} style={{ width: 68, flexDirection: 'row' }}>
                 <CategoryButton label={category.name} icon={icon} selected={category.id === categoryId} onPress={() => setCategoryId(category.id)} />
@@ -57,7 +59,7 @@ export default function HomeScreen() {
 
           <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
             <View style={{ paddingHorizontal: HomeLayout.gutter, gap: 3 }}>
-              <HomeSectionHeader title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress={openSearch} />
+              <HomeSectionHeader title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress={() => router.navigate('/nearby')} />
               <View accessibilityLabel={`Khu vực: ${area?.name ?? APP_CITY}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Icon name="pin" size={12} color={Colors.primary} />
                 <AppText variant="caption" color="textMuted" style={{ fontSize: 11 }}>
@@ -119,7 +121,7 @@ export default function HomeScreen() {
           {status === 'ready' && popularBags.length > 0 ? (
             <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
               <View style={{ paddingHorizontal: HomeLayout.gutter }}>
-                <HomeSectionHeader title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress={openSearch} />
+                <HomeSectionHeader title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress={() => router.navigate('/popular')} />
               </View>
               <ScrollView
                 horizontal
@@ -136,8 +138,6 @@ export default function HomeScreen() {
                     image={getFoodBagImage(bag.id)}
                     price={bag.price}
                     originalPrice={bag.originalPrice}
-                    favorite={favorites.isFavorite('food-bag', bag.id)}
-                    onToggleFavorite={() => favorites.toggle('food-bag', bag.id)}
                     onPress={() => openBag(bag.id)}
                   />
                 ))}

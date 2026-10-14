@@ -20,6 +20,7 @@ import {
 } from '../domain/index.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PAYMENT_METHODS } from './payment-methods.js';
+import { buildVietQrPayload } from './vietqr.js';
 
 export type PaymentOutcome = Exclude<PaymentStatus, 'pending'>;
 
@@ -33,9 +34,10 @@ const toSession = (doc: PaymentDoc): PaymentSession => toEntity<PaymentSession>(
 
 /**
  * Payment sessions: one PAYMENT QR + 10-minute hold per attempt, for ONE order
- * (D-6, D-18). There is no real bank integration: a simulator resolves
- * sessions (configurable, see `PAYMENT_SIMULATOR_*`). A real provider would
- * call `applyOutcome` from its webhook handler.
+ * (D-6, D-18). The QR is a real VietQR when `BANK_BIN` is set (D-28). With
+ * `SEPAY_WEBHOOK_KEY` set, SePay's webhook confirms the money and calls
+ * `applyOutcome` (D-29); otherwise a simulator resolves sessions
+ * (configurable, see `PAYMENT_SIMULATOR_*`).
  */
 @Injectable()
 export class PaymentsService {
@@ -59,7 +61,8 @@ export class PaymentsService {
    * one (also the retry after a failure). Only `placed` orders can be paid.
    */
   async createPayment(userId: string, orderId: string, method: PaymentMethodId = 'bank_qr'): Promise<PaymentSession> {
-    if (!PAYMENT_METHODS.find((m) => m.id === method)?.enabled) {
+    // Cash is paid at the counter (D-33): only a bank transfer has a payment session and a QR.
+    if (method !== 'bank_qr' || !PAYMENT_METHODS.find((m) => m.id === method)?.enabled) {
       throw new DomainError('payment_method_unavailable', `Payment method not available: ${method}`, 400);
     }
     const order = await this.orders.getOrder(userId, orderId);
@@ -90,8 +93,9 @@ export class PaymentsService {
       status: 'pending',
       qr: {
         kind: 'payment',
-        // A real integration would put a VietQR (NAPAS 247) string here.
-        payload: `MOCK-PAYMENT|${id}|${amount}|${note}`,
+        payload: this.config.bankBin
+          ? buildVietQrPayload({ bankBin: this.config.bankBin, accountNumber: this.config.bank.accountNumber, amount, note })
+          : `MOCK-PAYMENT|${id}|${amount}|${note}`,
         amount,
         reference: note,
         expiresAt: toBusinessIso(holdExpiresAt),
@@ -162,6 +166,17 @@ export class PaymentsService {
     return toSession(doc);
   }
 
+  /**
+   * The pending session a bank transfer note belongs to (bank webhook, D-29).
+   * A hold that ran out is expired first, so late money never pays an expired order.
+   */
+  async findPendingByTransferNote(note: string): Promise<PaymentSession | null> {
+    const doc = await this.payments.findOne({ 'bank.transferNote': note, status: 'pending' }).sort({ createdAt: -1 }).lean();
+    if (!doc) return null;
+    const current = await this.resolve(doc);
+    return current.status === 'pending' ? current : null;
+  }
+
   /** The order's pending session, if any (dev side: no ownership check). */
   async findOpenSession(orderId: string): Promise<PaymentSession | null> {
     const doc = await this.payments.findOne({ orderId, status: 'pending' }).sort({ createdAt: -1 }).lean();
@@ -172,10 +187,18 @@ export class PaymentsService {
     return this.scenario;
   }
 
-  /** Dev only: how the NEXT sessions resolve. */
+  /**
+   * Dev only: how the NEXT sessions resolve. With SePay on (D-29) nothing
+   * resolves by itself: only the bank's webhook pays.
+   */
   setScenario(next: SimulatorScenario): SimulatorScenario {
-    this.scenario = next;
-    return next;
+    this.scenario = this.realBank ? { ...next, resolveAfterMs: 0 } : next;
+    return this.scenario;
+  }
+
+  /** SePay confirms payments (D-29): the simulator's timers are off. */
+  private get realBank(): boolean {
+    return Boolean(this.config.sepay.webhookKey);
   }
 
   /** Resolves sessions nobody is polling (simulated answer due, or hold over). */
@@ -186,7 +209,10 @@ export class PaymentsService {
       const due = await this.payments
         .find({
           status: 'pending',
-          $or: [{ simulatedResolveAt: { $lte: now } }, { holdExpiresAt: { $lte: now } }],
+          $or: [
+            ...(this.realBank ? [] : [{ simulatedResolveAt: { $lte: now } }]),
+            { holdExpiresAt: { $lte: now } },
+          ],
         })
         .lean();
       for (const doc of due) await this.resolve(doc);
@@ -198,7 +224,8 @@ export class PaymentsService {
   private async resolve(doc: PaymentDoc): Promise<PaymentSession> {
     if (doc.status !== 'pending') return toSession(doc);
     const now = Date.now();
-    if (doc.simulatedResolveAt && doc.simulatedOutcome && Date.parse(doc.simulatedResolveAt) <= now) {
+    // Sessions created before SePay was switched on keep their timer, but it no longer pays them.
+    if (!this.realBank && doc.simulatedResolveAt && doc.simulatedOutcome && Date.parse(doc.simulatedResolveAt) <= now) {
       return this.applyOutcome(doc._id, doc.simulatedOutcome, new Date(doc.simulatedResolveAt));
     }
     if (Date.parse(doc.holdExpiresAt) <= now) {

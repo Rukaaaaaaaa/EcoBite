@@ -27,10 +27,11 @@ export const APP_CITY = 'Hà Nội';
 
 /**
  * Email verification code (same rules as the backend's `domain/policy.ts`):
- * 4 digits (the 4 boxes of reference 1.8), valid 10 minutes, 5 tries, and "Gửi lại mã" after 60 s (reference 1.8 counts down from 60).
+ * 4 digits (the 4 boxes of reference 1.8), valid 5 minutes, 5 tries, and "Gửi lại mã" after 60 s (reference 1.8 counts down from 60).
+ * A registration (no account yet) not verified within 5 minutes is gone: register again.
  */
 export const EMAIL_CODE_LENGTH = 4;
-export const EMAIL_CODE_TTL_MINUTES = 10;
+export const EMAIL_CODE_TTL_MINUTES = 5;
 export const EMAIL_CODE_MAX_ATTEMPTS = 5;
 export const EMAIL_CODE_RESEND_SECONDS = 60;
 

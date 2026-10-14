@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import Svg, {
   Circle,
   Defs,
@@ -6,7 +6,6 @@ import Svg, {
   G,
   LinearGradient,
   Path,
-  Rect,
   Stop,
   Text as SvgText,
 } from "react-native-svg";
@@ -123,7 +122,89 @@ function ImpactSvg() {
   );
 }
 
+/**
+ * Suggestion chip of the AI slide. A real view, not an SVG rect: the white pill is
+ * as wide as its text, whatever the font renders at.
+ */
+function AiChip({
+  label,
+  dot,
+  left,
+  top,
+  height,
+  fontSize,
+}: {
+  label: string;
+  dot: string;
+  left: number;
+  top: number;
+  height: number;
+  fontSize: number;
+}) {
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left,
+        top,
+        height,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 5,
+        paddingLeft: 6,
+        paddingRight: 10,
+        borderRadius: height / 2,
+        backgroundColor: AiArt.chip,
+      }}
+    >
+      <View
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: 4,
+          backgroundColor: dot,
+        }}
+      />
+      <Text
+        numberOfLines={1}
+        style={{
+          fontFamily: FontFamily.bold,
+          fontSize,
+          color: AiArt.chipText,
+        }}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 function AiSvg() {
+  const a = AiArt;
+  return (
+    <View style={{ width: 176, height: 160 }}>
+      <AiOrbSvg />
+      <AiChip
+        label="Hôm nay ăn gì"
+        dot={a.dotViolet}
+        left={18}
+        top={122}
+        height={26}
+        fontSize={12}
+      />
+      <AiChip
+        label="Món cay?"
+        dot={a.dotAmber}
+        left={104}
+        top={96}
+        height={24}
+        fontSize={11}
+      />
+    </View>
+  );
+}
+
+function AiOrbSvg() {
   const a = AiArt;
   return (
     <Svg width={176} height={160} viewBox="0 0 176 160">
@@ -168,28 +249,6 @@ function AiSvg() {
           opacity={0.92}
         />
       </G>
-      <Rect x={18} y={122} width={78} height={26} rx={13} fill={a.chip} />
-      <SvgText
-        x={36}
-        y={139}
-        fontFamily={FontFamily.bold}
-        fontSize={12}
-        fill={a.chipText}
-      >
-        Hôm nay ăn gì
-      </SvgText>
-      <Circle cx={28} cy={135} r={4.4} fill={a.dotViolet} />
-      <Rect x={104} y={96} width={60} height={24} rx={12} fill={a.chip} />
-      <SvgText
-        x={120}
-        y={112}
-        fontFamily={FontFamily.bold}
-        fontSize={11}
-        fill={a.chipText}
-      >
-        Món cay?
-      </SvgText>
-      <Circle cx={113} cy={108} r={4} fill={a.dotAmber} />
     </Svg>
   );
 }

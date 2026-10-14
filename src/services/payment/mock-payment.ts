@@ -8,7 +8,7 @@ import type { MockPaymentScenario, PaymentService } from './types';
 
 const MINUTE = 60 * 1000;
 
-let scenario: MockPaymentScenario = { outcome: 'success', resolveAfterMs: 4000 };
+let scenario: MockPaymentScenario = { outcome: 'success', resolveAfterMs: 60_000 };
 
 /** Test/dev hook: choose how the next sessions resolve (success/failed/expired). */
 export const setMockPaymentScenario = (next: MockPaymentScenario): void => {
@@ -90,7 +90,8 @@ export const mockPaymentService: PaymentService = {
   async createPayment({ orderId, orderCode, amount, method = 'bank_qr' }) {
     await delay(200);
     const definition = mockPaymentMethods.find((m) => m.id === method);
-    if (!definition?.enabled) throw new Error(`Payment method not available: ${method}`);
+    // Cash is paid at the counter (D-33): only a bank transfer has a payment session and a QR.
+    if (!definition?.enabled || method !== 'bank_qr') throw new Error(`Payment method not available: ${method}`);
     return createSession({ orderId, orderCode, amount, method });
   },
 

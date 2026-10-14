@@ -57,6 +57,8 @@ describe('AI Assistant (e2e)', () => {
   let ai: Server;
   let token: string;
   const calls: FakeCall[] = [];
+  /** Emails the app "sent": registration is two steps (details, then the emailed code). */
+  const outbox: { email: string; code: string }[] = [];
   let aiDown = false;
 
   const http = () => request(app.getHttpServer());
@@ -84,7 +86,7 @@ describe('AI Assistant (e2e)', () => {
     process.env.AI_SERVICE_KEY = KEY;
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(EmailCodeSender).useValue({ send: async () => undefined })
+      .overrideProvider(EmailCodeSender).useValue({ send: async (email: string, code: string) => void outbox.push({ email, code }) })
       .overrideProvider(AssistantClock).useValue({ now: () => NOW })
       .compile();
     app = configureApp(moduleRef.createNestApplication()) as INestApplication<App>;
@@ -171,7 +173,11 @@ describe('AI Assistant (e2e)', () => {
 
   it('a conversation id belongs to its user (404 for anyone else) and can be discarded', async () => {
     const first = await send({ message: 'chào' }).expect(200);
-    const other = (await http().post('/api/auth/register').send({ phone: '0987000111', email: 'other.assistant@email.com', password: 'Secret123' }).expect(201)).body.accessToken as string;
+    const registered = await http().post('/api/auth/register').send({ phone: '0987000111', email: 'other.assistant@email.com', password: 'Secret123' }).expect(201);
+    const code = outbox.filter((m) => m.email === registered.body.email).at(-1)?.code;
+    expect(code).toBeTruthy();
+    const other = (await http().post('/api/auth/register/verify').send({ email: registered.body.email, code }).expect(200)).body.accessToken as string;
+    expect(other).toBeTruthy(); // an undefined token would silently fall back to the default user inside `send`
     await send({ conversationId: first.body.conversationId, message: 'chào' }, other).expect(404);
     await http().delete(`/api/assistant/conversations/${first.body.conversationId}`).set('Authorization', `Bearer ${other}`).expect(204);
     await send({ conversationId: first.body.conversationId, message: 'chào' }).expect(200); // the stranger's delete did nothing

@@ -5,7 +5,7 @@ import { getFoodBagImage } from '@/media/images';
 import { AppText, Button, LoadingState } from '@/components/common';
 import { AddToCartSheet, FoodBagQuantity, OwnBoxRow } from '@/components/food-bag';
 import { Colors, Spacing } from '@/constants';
-import { CART_MESSAGES } from '@/features/cart';
+import { CART_MESSAGES, announceAddedToCart } from '@/features/cart';
 import { useAddToCart } from '@/features/food-bag';
 import { useBack } from '@/hooks';
 import { formatMoney } from '@/utils/format';
@@ -13,7 +13,8 @@ import { formatMoney } from '@/utils/format';
 /**
  * 10 Add to Cart (reference 5.6): a bottom sheet over Food Bag Detail. The
  * quantity is limited to what the restaurant has left minus what the cart
- * already holds; "Thêm N túi" updates the real session cart, then opens Cart.
+ * already holds; "Thêm N túi" updates the real session cart, then closes the
+ * sheet: the customer stays on Food Bag Detail, which shows "Đã thêm vào giỏ hàng".
  */
 export default function AddToCartScreen() {
   const router = useRouter();
@@ -24,7 +25,9 @@ export default function AddToCartScreen() {
 
   const add = async () => {
     const result = await a.submit();
-    if (result?.ok) router.dismissTo(result.route);
+    if (!result?.ok) return;
+    announceAddedToCart();
+    close();
   };
 
   const message = (text: string, action: { label: string; onPress: () => void }) => (

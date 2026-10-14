@@ -22,11 +22,14 @@ import {
   type CartItem,
   type CheckoutResult,
   DomainError,
+  confirmCashOrder,
   expireOrder,
   type FoodBag,
   formatOrderCode,
   getPickupWindow,
+  isSlotPassed,
   isSlotWithinWindow,
+  toBusinessMinutes,
   notFound,
   type Order,
   type OrderItem,
@@ -73,7 +76,12 @@ export class OrdersService {
    * the bags' pickup window and capacity, and stock is reserved atomically
    * (released again if the order expires or is cancelled).
    */
-  async checkout(userId: string, input: CheckoutInput, now = new Date()): Promise<CheckoutResult> {
+  async checkout(
+    userId: string,
+    input: CheckoutInput,
+    now = new Date(),
+    paymentMethod: 'bank_qr' | 'cash' = 'bank_qr',
+  ): Promise<CheckoutResult> {
     if (input.items.length === 0) throw new DomainError('cart_empty', 'Cart is empty', 400);
 
     const bags = await this.catalog.findFoodBags([...new Set(input.items.map((i) => i.foodBagId))]);
@@ -98,12 +106,11 @@ export class OrdersService {
     const cart: Cart = { items, pickupSlots: input.pickupSlots ?? {}, promoCode: promo?.code ?? null };
     const drafts = buildOrderDrafts(cart, promo);
 
-    const today = toBusinessDate(now);
     const prepared = await Promise.all(
       drafts.map(async (draft) => {
         const restaurant = await this.catalog.getRestaurant(draft.restaurantId);
         if (!restaurant) throw notFound('restaurant', draft.restaurantId);
-        const slot = await this.checkSlot(draft.restaurantId, draft.pickupSlot, draft.items, bagById, today);
+        const slot = await this.checkSlot(draft.restaurantId, draft.pickupSlot, draft.items, bagById, now);
         return { draft, restaurant, slot };
       }),
     );
@@ -118,7 +125,7 @@ export class OrdersService {
       const holdUntil = toBusinessIso(addMinutes(now, PAYMENT_HOLD_MINUTES));
       const created: Order[] = [];
       for (const { draft, restaurant, slot } of prepared) {
-        const order: Order = {
+        const placed: Order = {
           id: createId('ord'),
           orderCode: formatOrderCode(now, await this.nextSequence('order')),
           checkoutId,
@@ -137,6 +144,9 @@ export class OrdersService {
           statusHistory: { placed: iso },
           createdAt: iso,
         };
+        // Cash (D-33): no payment session; the order is confirmed now and paid at the counter.
+        const order =
+          paymentMethod === 'cash' ? confirmCashOrder(placed, this.issuePickupQr(placed, now), now) : placed;
         const { id, ...fields } = order;
         await this.orders.create({ _id: id, ...fields, holdUntil });
         created.push(order);
@@ -148,20 +158,24 @@ export class OrdersService {
     }
   }
 
-  /** The slot must be today, a real pickup time, inside every bag's window, and not full. */
+  /** The slot must be today, still ahead of the clock, a real pickup time, inside every bag's window, and not full. */
   private async checkSlot(
     restaurantId: string,
     slot: PickupSlot,
     items: OrderItem[],
     bagById: Map<string, FoodBag>,
-    today: string,
+    now: Date,
   ): Promise<PickupSlot> {
+    const today = toBusinessDate(now);
     const invalid = (why: string) => new DomainError('pickup_slot_invalid', `Pickup time for ${restaurantId}: ${why}`, 400);
     if (!isTime(slot?.start) || !isTime(slot?.end)) throw invalid('malformed');
     if (slot.date !== today) throw invalid(`must be today (${today})`);
+    if (isSlotPassed(slot, toBusinessMinutes(now))) {
+      throw new DomainError('pickup_slot_passed', `Pickup time ${slot.start} has already passed`, 400);
+    }
     const window = getPickupWindow(items.map((i) => bagById.get(i.foodBagId)!));
     if (!isSlotWithinWindow(slot, window)) throw invalid('outside the bags’ pickup window');
-    const option = (await this.catalog.listPickupSlots(restaurantId, today)).find((o) => o.start === slot.start);
+    const option = (await this.catalog.listPickupSlots(restaurantId, now)).find((o) => o.start === slot.start);
     if (!option) throw invalid('not an offered time');
     if (option.left <= 0) throw new DomainError('pickup_slot_full', `Pickup time ${option.label} is full`);
     return { label: option.label, date: option.date, start: option.start, end: option.end };
@@ -210,6 +224,18 @@ export class OrdersService {
     );
   }
 
+  /** The PICKUP QR of an order. Opaque and unguessable: not the order id, not the order code. */
+  private issuePickupQr(order: Pick<Order, 'id' | 'orderCode'>, at: Date): NonNullable<Order['pickupQr']> {
+    return {
+      kind: 'pickup',
+      orderId: order.id,
+      orderCode: order.orderCode,
+      token: createSecretToken('pk'),
+      issuedAt: toBusinessIso(at),
+      verifiedAt: null,
+    };
+  }
+
   /** Payment succeeded: placed -> paid, and the PICKUP QR is issued. Idempotent. */
   async markPaid(orderId: string, at = new Date()): Promise<Order> {
     // Raw load: money that arrives just as the hold ends still pays a not-yet-swept order.
@@ -221,15 +247,7 @@ export class OrdersService {
       {
         ...paid,
         paymentStatus: 'success',
-        pickupQr: {
-          kind: 'pickup',
-          orderId,
-          orderCode: before.orderCode,
-          // Opaque and unguessable: not the order id, not the order code.
-          token: createSecretToken('pk'),
-          issuedAt: toBusinessIso(at),
-          verifiedAt: null,
-        },
+        pickupQr: this.issuePickupQr({ id: orderId, orderCode: before.orderCode }, at),
       },
       null,
     );

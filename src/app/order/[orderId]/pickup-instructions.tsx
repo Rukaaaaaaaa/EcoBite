@@ -78,7 +78,7 @@ export default function PickupInstructionsScreen() {
 
         <Card style={{ gap: 2 }}>
           <AppText variant="bodyStrong">{order.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')}</AppText>
-          <AppText variant="caption" color="textMuted">{`Đã thanh toán ${formatMoney(order.money.total)}`}</AppText>
+          <AppText variant="caption" color="textMuted">{`${order.paymentStatus === 'success' ? 'Đã thanh toán' : 'Trả tiền mặt tại quán'} ${formatMoney(order.money.total)}`}</AppText>
         </Card>
 
         <AppText variant="cardTitle">Cách nhận hàng</AppText>

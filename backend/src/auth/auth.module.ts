@@ -12,6 +12,7 @@ import {
   MailEmailCodeSender,
 } from './email-code-sender.js';
 import { EmailVerificationService } from './email-verification.service.js';
+import { RegistrationService } from './registration.service.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { EmailVerificationService } from './email-verification.service.js';
   providers: [
     AuthService,
     EmailVerificationService,
+    RegistrationService,
     {
       provide: EmailCodeSender,
       inject: [appConfig.KEY],

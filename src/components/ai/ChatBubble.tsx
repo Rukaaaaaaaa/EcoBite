@@ -1,51 +1,52 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, View } from 'react-native';
 
-import { AppText, Icon } from '@/components/common';
-import { Colors, FontSize, Spacing } from '@/constants';
+import { AppText } from '@/components/common';
+import { BubbleLift, Colors, FontSize } from '@/constants';
 import type { AiMessage } from '@/types/ai';
 
 interface ChatBubbleProps {
   message: Pick<AiMessage, 'role' | 'text'>;
 }
 
-/** Round EcoBite mark shown next to assistant turns (leaf on solid green). */
-function AiMark() {
-  return (
-    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="leaf" size={17} color={Colors.white} />
-    </View>
-  );
-}
+/** Bubble tail: the corner nearest the speaker is squared off (6 px), the others stay round (17 px). */
+const TAIL = 6;
+const ROUND = 17;
 
 /**
- * Chat bubble (reference `.tn`): compact, max 78% width. Assistant = white / very
- * light neutral on the left with a leaf mark and a squared 6 px tail corner, no
- * border or shadow — green stays for the avatar, price, check marks and CTA, not
- * the conversation itself. Customer = light pastel blue on the right, dark neutral
- * text, evenly rounded (no tail) — deliberately not EcoBite green or the
- * assistant's tone, so the two sides read as distinct people.
+ * Chat bubble (Figma 24:7820): max 78% width, no avatar. Customer = solid EcoBite green
+ * with white text on the right, tail bottom-right. Assistant = white on the left with
+ * the soft card lift, tail bottom-left. New bubbles fade and rise in.
  */
 export function ChatBubble({ message }: ChatBubbleProps) {
   const mine = message.role === 'user';
+  const [enter] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(enter, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+  }, [enter]);
   return (
-    <View style={{ flexDirection: 'row', alignSelf: mine ? 'flex-end' : 'flex-start', alignItems: 'flex-end', maxWidth: '78%', gap: Spacing.sm }}>
-      {!mine ? <AiMark /> : null}
+    <Animated.View
+      style={{
+        alignSelf: mine ? 'flex-end' : 'flex-start',
+        maxWidth: '78%',
+        opacity: enter,
+        transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
+      }}>
       <View
-        style={{
-          flexShrink: 1,
-          paddingVertical: 8,
-          paddingHorizontal: 12,
-          borderRadius: mine ? 18 : 16,
-          gap: Spacing.s6,
-          backgroundColor: mine ? Colors.tileBlue : Colors.neutralSoft,
-          ...(mine ? null : { borderBottomLeftRadius: 6 }),
-        }}>
-        <AppText color={mine ? 'text' : 'primaryText'} style={{ fontSize: FontSize.xs, lineHeight: 16 }}>
+        style={[
+          {
+            paddingVertical: 11,
+            paddingHorizontal: 14,
+            borderRadius: ROUND,
+            backgroundColor: mine ? Colors.primary : Colors.white,
+          },
+          mine ? { borderBottomRightRadius: TAIL } : [{ borderBottomLeftRadius: TAIL }, BubbleLift],
+        ]}>
+        <AppText color={mine ? 'white' : 'text'} style={{ fontSize: FontSize.small, lineHeight: 18.75 }}>
           {message.text}
         </AppText>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -70,11 +71,10 @@ function TypingDot({ delay }: { delay: number }) {
 /** Subtle "Đang trả lời…" placeholder while the mock reply is on its way. */
 export function TypingBubble() {
   return (
-    <View style={{ flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'flex-end', gap: Spacing.sm }}>
-      <AiMark />
+    <View style={{ alignSelf: 'flex-start' }}>
       <View
         accessibilityLabel="Trợ lý đang trả lời"
-        style={{ flexDirection: 'row', gap: 4, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 16, borderBottomLeftRadius: 6, backgroundColor: Colors.neutralSoft }}>
+        style={[{ flexDirection: 'row', gap: 4, paddingVertical: 12, paddingHorizontal: 14, borderRadius: ROUND, borderBottomLeftRadius: TAIL, backgroundColor: Colors.white }, BubbleLift]}>
         <TypingDot delay={0} />
         <TypingDot delay={150} />
         <TypingDot delay={300} />

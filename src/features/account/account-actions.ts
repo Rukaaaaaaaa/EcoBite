@@ -4,6 +4,7 @@ import { dispatchAuth, getAuthState } from '@/features/auth/auth-store';
 import { clearCart } from '@/features/cart/cart-actions';
 import { resetCheckoutStore } from '@/features/checkout/checkout-store';
 import { resetFavoritesStore } from '@/features/discovery/favorites-store';
+import { resetHomeCategory } from '@/features/discovery/home-category-store';
 import { api } from '@/services/api';
 import { authService } from '@/services/auth';
 import { AUTH_MESSAGES, isValidEmail, isValidName } from '@/utils/auth-validation';
@@ -57,7 +58,9 @@ export async function updateProfile(input: { name: string; areaId: string; email
  * Logout (reference 10.9). Clears everything that belongs to the session: the
  * auth session, the cart, and the temporary checkout / payment sessions. Orders
  * are server-side data of the account (they stay in the mock API and come back
- * when the customer logs in again). Returns the auth entry route to go to.
+ * when the customer logs in again), and so are the account's saved cart and
+ * favourites (D-32): only this device is emptied, the next login brings them back.
+ * Returns the auth entry route to go to.
  */
 export function signOut(): AuthRoute {
   authService.signOut(); // drops the backend access token
@@ -65,5 +68,6 @@ export function signOut(): AuthRoute {
   clearCart();
   resetCheckoutStore();
   resetFavoritesStore();
+  resetHomeCategory();
   return resolveAuthRoute(getAuthState());
 }

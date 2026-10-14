@@ -40,9 +40,9 @@ App /ai ── services/ai/http-ai.ts ──► Backend  POST /api/assistant/mes
 
 | Layer      | Path                          | Contents |
 |------------|-------------------------------|----------|
-| Routes     | `src/app/ai/`                 | `/ai` (chat), `/ai/history` (11.5, still a placeholder) |
+| Routes     | `src/app/ai/`                 | `/ai` (chat), `/ai/history` (11.5, conversation history: open, new, delete) |
 | Components | `src/components/ai/`          | `ChatBubble`, `ChatComposer`, `AiRecommendationCard`, `SuggestionList`, `ChatErrorNotice`, orb |
-| Feature    | `src/features/ai/`            | `useAiChat` (state, retry, new conversation, double-send guard), `chat-store` (messages + `conversationId`) |
+| Feature    | `src/features/ai/`            | `useAiChat` (state, retry, new conversation, double-send guard), `chat-store` (open conversation + history, kept per account by the account sync; each conversation also carries the real assistant's `assistantConversationId`), `delete-conversations` (deleting from the history also asks the backend to forget that conversation) |
 | Service    | `src/services/ai/`            | `AiService` interface, `http-ai.ts` (real), `mock-ai.ts` (mock), `errors.ts` (`AiServiceError` kinds) |
 | Mock data  | `src/data/ai/`                | mock replies, and the greeting/starter prompts of the real mode (user messages only, no answers) |
 | Types      | `src/types/ai/`               | `AiMessage`, `AiRecommendation`, … |
@@ -110,5 +110,5 @@ Leave `EXPO_PUBLIC_API_URL` unset (see root `.env.example`) and the app runs ent
 - Vegetarian / halal requests return nothing while bags carry no `ingredients` / `dietTags` (the safety filter treats unknown composition as unsafe for diets).
 - The seed's allergen flags are demo values; real use needs restaurant-verified data.
 - "Gần tôi" has no position data (no GPS by project rule); the AI treats it as a cheap-food request and the area comes from what the user says.
-- Conversation context is in memory (see above); the history screen (11.5) is not wired.
+- The server-side context is in memory with a 6 h TTL (see above). The app's history (11.5) is per account and outlives it: opening an old conversation whose context expired shows "cuộc trò chuyện đã hết hạn", the id is kept, nothing is silently resent into a new conversation, and the customer starts a new one and restates their constraints (allergies included). Restored history keeps the message text only; recommendation cards are not restored (their stock and prices would be stale).
 - Allergies are remembered only inside one conversation (no health profile collection yet).

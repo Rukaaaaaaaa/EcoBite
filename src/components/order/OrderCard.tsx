@@ -7,7 +7,7 @@ import type { Order } from '@/types';
 import { formatMoney } from '@/utils/format';
 
 interface OrderCardProps {
-  order: Pick<Order, 'orderCode' | 'status' | 'items' | 'money' | 'pickupSlot'>;
+  order: Pick<Order, 'orderCode' | 'status' | 'items' | 'money' | 'pickupSlot'> & Partial<Pick<Order, 'paymentMethod'>>;
   restaurantName: string;
   /** Right side of the footer line, e.g. "Hôm nay · nhận 18:30 – 19:00". */
   subtitle?: string;
@@ -27,7 +27,7 @@ export function OrderCard({ order, restaurantName, subtitle, onPress, children }
           <AppText variant="badge" color="textFaint" style={{ letterSpacing: 0.5 }}>
             {order.orderCode}
           </AppText>
-          <StatusBadge status={order.status} />
+          <StatusBadge status={order.status} paymentMethod={order.paymentMethod} />
         </View>
         <View style={{ gap: 3 }}>
           <AppText variant="rowTitle">{restaurantName}</AppText>

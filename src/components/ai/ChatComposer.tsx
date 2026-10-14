@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/common';
-import { BorderWidth, Colors, FontSize, Radius, Spacing } from '@/constants';
+import { BorderWidth, Colors, FontSize, Shadows, Spacing } from '@/constants';
 
 interface ChatComposerProps {
   value: string;
@@ -13,53 +13,54 @@ interface ChatComposerProps {
   placeholder?: string;
 }
 
-/** Message input row: rounded field (green ring on focus) + round green send button (disabled while empty or replying). */
+/**
+ * Message input (Figma 24:7741): one white rounded field with the green square send
+ * button inside it on the right; a green ring while typing. Send is disabled while
+ * the field is empty or a reply is on its way.
+ */
 export function ChatComposer({ value, onChangeText, onSend, disabled = false, placeholder = 'Nhập tin nhắn' }: ChatComposerProps) {
   const [focused, setFocused] = useState(false);
   const canSend = value.trim().length > 0 && !disabled;
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: Spacing.sm,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.s10,
-        backgroundColor: Colors.paper,
-        borderTopWidth: BorderWidth.hairline,
-        borderTopColor: Colors.divider,
-      }}>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        onSubmitEditing={canSend ? onSend : undefined}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        returnKeyType="send"
-        blurOnSubmit={false}
-        placeholder={placeholder}
-        placeholderTextColor={Colors.textFaint}
-        accessibilityLabel="Tin nhắn"
-        style={{
-          flex: 1,
-          height: 44,
-          paddingHorizontal: Spacing.md,
-          borderRadius: Radius.pill,
-          backgroundColor: Colors.white,
-          borderWidth: focused ? BorderWidth.ringStrong : BorderWidth.hairline,
-          borderColor: focused ? Colors.primary : Colors.border,
-          color: Colors.text,
-          fontSize: FontSize.small,
-        }}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Gửi"
-        disabled={!canSend}
-        onPress={onSend}
-        style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: canSend ? Colors.primary : Colors.disabledFill }}>
-        <Icon name="chevronRight" size={18} color={canSend ? Colors.white : Colors.disabledText} />
-      </Pressable>
+    <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.s10, paddingBottom: Spacing.s10, backgroundColor: Colors.paper }}>
+      <View
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            height: 50,
+            paddingLeft: Spacing.s14,
+            paddingRight: 8,
+            borderRadius: 16,
+            backgroundColor: Colors.white,
+            borderWidth: focused ? BorderWidth.ringStrong : BorderWidth.hairline,
+            borderColor: focused ? Colors.primary : Colors.border,
+          },
+          Shadows.card,
+        ]}>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          onSubmitEditing={canSend ? onSend : undefined}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          returnKeyType="send"
+          blurOnSubmit={false}
+          placeholder={placeholder}
+          placeholderTextColor={Colors.textFaint}
+          accessibilityLabel="Tin nhắn"
+          selectionColor={Colors.primary}
+          style={{ flex: 1, height: '100%', color: Colors.text, fontSize: FontSize.row }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Gửi"
+          disabled={!canSend}
+          onPress={onSend}
+          style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: canSend ? Colors.primary : Colors.disabledFill }}>
+          <Icon name="chevronRight" size={17} color={canSend ? Colors.white : Colors.disabledText} strokeWidth={2.6} />
+        </Pressable>
+      </View>
     </View>
   );
 }
