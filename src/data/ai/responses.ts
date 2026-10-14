@@ -1,14 +1,23 @@
 import type { AiConversationSummary, AiMockResponse } from '@/types/ai';
 
 /** Follows the reference `AI_MOCK`. AI references core entities by id only. */
-export const AI_GREETING =
-  'Chào Dương 👋\nHôm nay bạn đang thèm món gì?\n\nMình có thể tìm giúp bạn món ngon, giá hợp lý và gần chỗ bạn nè.';
 
-export const aiQuickPrompts: string[] = [
-  '🌶️ Đang thèm món cay',
-  '💰 Tìm món dưới 50k',
-  '🥗 Hôm nay ăn healthy',
+/** Tile tint of a conversation starter (the colours themselves live in `constants`). */
+export type AiPromptTone = 'violet' | 'rose' | 'mint' | 'blue';
+
+/**
+ * The four conversation starters of the empty chat (Figma 24:7741). Choosing one
+ * sends its label as the customer's first message. There is no scripted greeting:
+ * the conversation starts with what the customer says.
+ */
+export const aiPromptCards: readonly { label: string; emoji: string; tone: AiPromptTone }[] = [
+  { label: 'Hôm nay ăn gì?', emoji: '✨', tone: 'violet' },
+  { label: 'Món cay, giá rẻ?', emoji: '🌶', tone: 'rose' },
+  { label: 'Ăn healthy?', emoji: '🥗', tone: 'mint' },
+  { label: 'Gợi ý cho tôi', emoji: '❓', tone: 'blue' },
 ];
+
+export const aiQuickPrompts: string[] = aiPromptCards.map((p) => p.label);
 
 export const AI_DISCLAIMER =
   'AI trong bản này là GIAO DIỆN MÔ PHỎNG. Không gọi mô hình AI thật.';

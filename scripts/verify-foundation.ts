@@ -60,13 +60,15 @@ import {
 } from '../src/features/checkout/checkout-logic';
 import { getBusinessMinutes, setClock } from '../src/utils/clock';
 import { startAccountSync, toSavedCart, whenAccountSyncIdle } from '../src/features/account/account-sync';
+import { aiChatAccountChannel, restoreAiChat } from '../src/features/ai/chat-store';
 import { accountStateService, resetMockAccountState } from '../src/services/account-state';
 import { getPaymentSession, resetCheckoutStore } from '../src/features/checkout/checkout-store';
 import { classifyPickupError, confirmReceived, simulateStaffScan } from '../src/features/pickup/pickup-actions';
 import { getNextPickupStep, getOrderPosition, getPickupGate, getPickupStage, getPickupStatusText, PICKUP_INSTRUCTION_STEPS, resolvePickupRoute } from '../src/features/pickup/pickup-logic';
 import { calcImpact } from '../src/utils/impact';
 import { clampOrbPosition, defaultOrbPosition, isOrbDrag, ORB_MARGIN } from '../src/components/ai/orb-position';
-import { appendChatMessage, getChatMessages, resetChatStore } from '../src/features/ai/chat-store';
+import { appendChatMessage, deleteConversations, getChatMessages, getConversations, getCurrentConversationId, openConversation, resetChatStore, startNewConversation } from '../src/features/ai/chat-store';
+import { buildHistoryGroups } from '../src/features/ai/conversation-history';
 import {
   applySearchRefinements,
   countActiveFilters,
@@ -2114,7 +2116,7 @@ async function main() {
       resetFavoritesStore();
       resetMockAccountState();
     }
-    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(\)/);
+    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(ACCOUNT_CHANNELS\)/);
     // nothing of this is written to the device: the stores and the sync use no storage
     for (const rel of ['features/account/account-sync.ts', 'features/cart/cart-store.ts', 'features/discovery/favorites-store.ts', 'services/account-state/index.ts']) {
       assert.doesNotMatch(code(path.join(SRC, ...rel.split('/'))), /AsyncStorage|localStorage|SecureStore|services\/storage/, rel);
@@ -3716,6 +3718,143 @@ async function main() {
       assert.doesNotMatch(code(f), /#[0-9a-fA-F]{3,8}\b|rgba?\(|fontWeight|fontFamily/, f);
     }
     assert.match(read(path.join(APP, 'ai', 'index.tsx')), /@\/features\/ai/);
+  });
+
+  await test('AI chat redesign (Figma 24:7741 -> 24:7820): no scripted greeting, four starters, the orb flies into the header when the chat starts', async () => {
+    assert.deepEqual(aiQuickPrompts, ['Hôm nay ăn gì?', 'Món cay, giá rẻ?', 'Ăn healthy?', 'Gợi ý cho tôi']);
+    for (const prompt of aiQuickPrompts) assert.ok((await aiService.sendMessage({ text: prompt, history: [] })).text.length > 0, prompt);
+    const screen = code(path.join(APP, 'ai', 'index.tsx'));
+    for (const s of ['<AiHeroOrb', '<AiPromptCard', 'useOrbFlight(', 'Bạn muốn ăn gì hôm nay?', 'Hãy nhập câu hỏi của bạn nhé.', 'Ví dụ: món cay, rẻ, healthy…']) assert.ok(screen.includes(s), s);
+    assert.match(screen, /onPress=\{\(\) => submit\(card\.label\)\}/); // a starter is sent as the customer's own message
+    assert.match(screen, /void startTransition\(\);\s*void send\(value\);/); // typing or a starter both start the transition
+    for (const f of [path.join(APP, 'ai', 'index.tsx'), path.join(SRC, 'features', 'ai', 'use-ai-chat.ts'), path.join(SRC, 'data', 'ai', 'responses.ts')]) {
+      assert.doesNotMatch(code(f), /AI_GREETING|greeting|Chào Dương/, f);
+    }
+    const flight = code(path.join(SRC, 'components', 'ai', 'use-orb-flight.ts'));
+    assert.match(flight, /HERO_ORB_SIZE = 104/);
+    assert.match(flight, /HEADER_ORB_SIZE = 32/);
+    assert.match(flight, /measureInWindow/);
+    assert.match(flight, /HEADER_ORB_SIZE \/ HERO_ORB_SIZE/); // shrinks while it travels
+    const bubble = code(path.join(SRC, 'components', 'ai', 'ChatBubble.tsx'));
+    assert.match(bubble, /backgroundColor: mine \? Colors\.primary : Colors\.white/); // customer green, assistant white
+    assert.doesNotMatch(bubble, /AiMark/); // no avatar next to the assistant
+  });
+
+  await test('AI history (Figma 24:8050 / 74:186 / 74:617): every conversation is saved as it goes, kept after leaving, until a new one or an app restart; grouped by day; select and delete', async () => {
+    resetChatStore();
+    const msg = (id: string, role: 'user' | 'assistant', text: string, createdAt: string, suggestions?: { id: string; label: string }[]) =>
+      appendChatMessage({ id, role, text, createdAt, suggestions });
+    msg('a1', 'user', 'Hôm nay tôi muốn ăn cay và rẻ', '2026-09-14T10:28:00.000Z'); // 17:28 in Vietnam
+    msg('a2', 'assistant', 'Có ngay', '2026-09-14T10:28:05.000Z', [{ id: 's1', label: 'x' }, { id: 's2', label: 'y' }, { id: 's3', label: 'z' }]);
+    const first = getCurrentConversationId();
+    assert.ok(first);
+    assert.equal(getConversations().length, 1, 'saved while chatting, no explicit save');
+    // leaving the chat keeps it: the store is not touched by navigation; a new conversation keeps the old one in the history
+    startNewConversation();
+    assert.deepEqual(getChatMessages(), []);
+    assert.equal(getConversations().length, 1);
+    msg('b1', 'user', 'Có món chay nào dưới 40k không?', '2026-09-07T05:04:00.000Z');
+    assert.equal(getConversations().length, 2);
+    assert.equal(getConversations()[0].messages[0].text, 'Có món chay nào dưới 40k không?');
+    // reopen the first one from the history: the chat shows it again and carries on in it
+    assert.equal(openConversation(first!), true);
+    assert.equal(getChatMessages().length, 2);
+    assert.equal(openConversation('nope'), false);
+
+    const now = Date.parse('2026-09-14T12:00:00.000Z');
+    const groups = buildHistoryGroups(getConversations(), now);
+    assert.deepEqual(groups.map((g) => g.label), ['Hôm nay', 'Tuần trước']);
+    assert.deepEqual(groups[0].rows[0], { id: first, title: 'Hôm nay tôi muốn ăn cay và rẻ', emoji: '🌶', subtitle: '17:28 · gợi ý 3 túi', recent: true });
+    assert.equal(groups[1].rows[0].subtitle, '07/09');
+    assert.equal(groups[1].rows[0].recent, false);
+    assert.equal(groups[1].rows[0].emoji, '🥗');
+    assert.equal(buildHistoryGroups([{ id: 'x', startedAt: '2026-09-13T10:00:00.000Z', updatedAt: '2026-09-13T10:00:00.000Z', messages: [{ id: 'm', role: 'user', text: 'Tráng miệng?', createdAt: '2026-09-13T10:00:00.000Z' }] }], now)[0].label, 'Hôm qua');
+    assert.deepEqual(buildHistoryGroups([{ id: 'y', startedAt: 'x', updatedAt: '2026-09-14T10:00:00.000Z', messages: [] }], now), [], 'no customer message, no row');
+
+    // delete the open conversation: the chat empties too
+    deleteConversations([first!]);
+    assert.equal(getConversations().length, 1);
+    assert.deepEqual(getChatMessages(), []);
+    assert.equal(getCurrentConversationId(), null);
+    deleteConversations(getConversations().map((c) => c.id));
+    assert.equal(getConversations().length, 0);
+    resetChatStore();
+
+    const screen = code(path.join(APP, 'ai', 'history.tsx'));
+    assert.doesNotMatch(screen, /PlaceholderScreen/);
+    for (const s of ['useConversationHistory()', '<CollapsingActionButton', 'label="Hội thoại mới"', 'label="Xóa hội thoại"', '<HistoryRowCard', '<ConfirmDialog', 'confirmLabel="Có, xoá"', 'cancelLabel="Không"', 'onScroll', 'COLLAPSE_AT', 'deleteConversations([...selected])', 'startNewConversation()', 'openConversation(id)']) {
+      assert.ok(screen.includes(s), s);
+    }
+    assert.match(screen, /Chọn tất cả/); // select all
+    assert.match(screen, /opacity: deleteBar/); // the delete buttons fade in
+    assert.match(code(path.join(SRC, 'components', 'ai', 'CollapsingActionButton.tsx')), /outputRange: \[ACTION_WIDE, ACTION_SQUARE\]/); // shrinks to an icon button
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'ai', 'chat-store.ts')), /AsyncStorage|localStorage|SecureStore|services\/storage/); // nothing written to the device
+  });
+
+  await test('D-37: the AI chat and its history follow the account (saved as it goes, back after a reload or login, gone from the device at logout, never shown to another account)', async () => {
+    resetMockAccountState();
+    resetChatStore();
+    resetAuthStore();
+    const stop = startAccountSync([aiChatAccountChannel]);
+    const account = (id: string) => ({ id, phone: '0900000000', email: `${id}@email.com`, emailVerified: true });
+    const signIn = (id: string) => dispatchAuth({ type: 'login_succeeded', account: account(id) as never, name: 'Khách', area: null });
+    const say = (id: string, text: string) => appendChatMessage({ id, role: 'user', text, createdAt: '2026-09-14T10:00:00.000Z' });
+    try {
+      signIn('usr_ai');
+      await whenAccountSyncIdle();
+      say('m1', 'Món cay, giá rẻ?');
+      startNewConversation();
+      say('m2', 'Ăn healthy?');
+      await whenAccountSyncIdle();
+      const saved = (await accountStateService.load('usr_ai')).extras.aiConversations as { currentId: string; conversations: unknown[] };
+      assert.equal(saved.conversations.length, 2, 'both conversations saved for the account');
+      assert.equal(saved.currentId, getCurrentConversationId());
+
+      // logout: nothing of it stays on this device
+      signOut();
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 0);
+      assert.deepEqual(getChatMessages(), []);
+
+      // another account sees nothing of it
+      signIn('usr_other');
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 0);
+      signOut();
+      await whenAccountSyncIdle();
+
+      // back (same as reopening the app with the remembered login): history and the open chat return
+      signIn('usr_ai');
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 2);
+      assert.deepEqual(getChatMessages().map((m) => m.text), ['Ăn healthy?'], 'the conversation that was open is open again');
+
+      // deleting is saved too
+      deleteConversations([getConversations()[1].id]);
+      await whenAccountSyncIdle();
+      assert.equal(((await accountStateService.load('usr_ai')).extras.aiConversations as { conversations: unknown[] }).conversations.length, 1);
+    } finally {
+      stop();
+      resetAuthStore();
+      resetChatStore();
+      resetCartStore();
+      resetFavoritesStore();
+      resetMockAccountState();
+    }
+    // whatever the server sends is checked before it is shown
+    restoreAiChat({ currentId: 'c1', conversations: [
+      { id: 'c1', startedAt: 'a', updatedAt: 'b', messages: [{ id: 'x', role: 'user', text: 'Hi', createdAt: 'c' }, { id: 'y', role: 'system', text: 'no', createdAt: 'c' }, null] },
+      { id: 'c2', startedAt: 'a', updatedAt: 'b', messages: 'nope' },
+      'junk',
+    ] });
+    assert.equal(getConversations().length, 1);
+    assert.deepEqual(getChatMessages().map((m) => m.role), ['user']);
+    restoreAiChat(null);
+    assert.equal(getConversations().length, 0);
+    resetChatStore();
+    // the AI module stays independent: only the root layout connects it to the account sync
+    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(ACCOUNT_CHANNELS\)/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'account', 'account-sync.ts')), /features\/ai|aiConversations/);
   });
 
   // ---------- U1.8 Task 4: real restaurant & food images ----------

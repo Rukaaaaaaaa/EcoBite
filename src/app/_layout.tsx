@@ -12,11 +12,15 @@ import { useEffect } from 'react';
 import { WebMobileFrame } from '@/components/common';
 import { Colors } from '@/constants';
 import { useAccountSync } from '@/features/account';
+import { aiChatAccountChannel } from '@/features/ai';
 import { useAuthGate, useSessionRestored } from '@/features/auth';
 
 SplashScreen.preventAutoHideAsync();
 
 /** Development-only control panel (D-17). The require keeps it out of release bundles' render path. */
+/** Per-account data besides the cart and favourites (D-37). A constant list. */
+const ACCOUNT_CHANNELS = [aiChatAccountChannel];
+
 const DevMenu = __DEV__ ? require('@/components/dev/DevMenu').DevMenu : null;
 
 export default function RootLayout() {
@@ -31,8 +35,8 @@ export default function RootLayout() {
   const restored = useSessionRestored();
   const ready = (fontsLoaded || fontError) && restored;
   useAuthGate();
-  // The cart and favourites follow the account (D-32): loaded at login / launch, saved on every change.
-  useAccountSync();
+  // The cart, favourites and AI chat follow the account (D-32, D-37): loaded at login / launch, saved on every change.
+  useAccountSync(ACCOUNT_CHANNELS);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

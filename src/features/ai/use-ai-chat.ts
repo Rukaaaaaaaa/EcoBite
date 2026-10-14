@@ -1,13 +1,16 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
-import { AI_GREETING, aiQuickPrompts } from '@/data/ai';
+import { aiPromptCards } from '@/data/ai';
 import { aiService } from '@/services/ai';
 import type { AiMessage } from '@/types/ai';
 import { createId } from '@/utils/async';
 
 import { appendChatMessage, getChatMessages, subscribeChat } from './chat-store';
 
-/** Chat state for the AI Assistant screen. Mock replies only; the conversation lives in the session store. */
+/**
+ * Chat state for the AI Assistant screen. Mock replies only; the conversation lives in the
+ * session store. No scripted greeting: the chat starts with the customer's first message.
+ */
 export function useAiChat() {
   const messages = useSyncExternalStore(subscribeChat, getChatMessages, getChatMessages);
   const [isReplying, setIsReplying] = useState(false);
@@ -34,5 +37,5 @@ export function useAiChat() {
     [isReplying],
   );
 
-  return { messages, isReplying, send, greeting: AI_GREETING, quickPrompts: aiQuickPrompts };
+  return { messages, isReplying, send, promptCards: aiPromptCards };
 }

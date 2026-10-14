@@ -78,7 +78,12 @@ export default function AccountScreen() {
               icon="orders"
               title="Đơn hàng của tôi"
               subtitle={status === 'ready' && summary.activeCount > 0 ? `${summary.activeCount} đơn đang xử lý` : undefined}
-              trailing={status === 'ready' ? <AppText variant="rowTitle">{summary.orderCount}</AppText> : undefined}
+              trailing={
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.xs }}>
+                  {status === 'ready' ? <AppText variant="rowTitle">{summary.orderCount}</AppText> : null}
+                  <Icon name="chevronRight" size={16} color={Colors.textFaint} />
+                </View>
+              }
               onPress={() => router.navigate('/orders')}
             />
             <ListRow

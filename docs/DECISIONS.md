@@ -2,6 +2,39 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-37 — The AI chat and its history are kept per account
+
+**Context.** D-36 kept conversations only until the app was reopened. They should stay with the account until the customer deletes them, like the cart (D-32).
+
+**Decision.**
+- **Server:** the account's document in `accountstates` gains `extras` (named per-account data). `PUT /api/me/extras/aiConversations { value }` replaces the saved chat; `GET /api/me/state` returns it under `extras`. Only allow-listed names are accepted (`unknown_account_data`), the value must be an object or array, at most 300 kB as JSON (`account_data_too_large`); the backend's JSON body limit is raised to 400 kB for it.
+- **What is saved:** the history and which conversation is open (`{ currentId, conversations }`, at most 30 conversations and the latest 60 messages of each). So after a reload or a new login the history is back and the chat shows the conversation that was open; "+ Hội thoại mới" and deleting work as before and are saved too.
+- **Wiring without breaking module rules:** `features/account/account-sync.ts` gained generic channels (`AccountSyncChannel`: read / write / reset / subscribe) and knows nothing about AI. `features/ai` exports `aiChatAccountChannel` (plain functions over its own store) and imports no account or auth code. Only the root layout connects the two (`useAccountSync(ACCOUNT_CHANNELS)`).
+- **Logout** resets every channel, so the next account on the device never sees the previous one's chat. Restored data is validated field by field (`restoreAiChat`); malformed entries are dropped.
+- **Mock (no backend):** kept in memory per account (survives logout / login, not a reload).
+
+## D-36 — AI history: conversations kept for the session, select-to-delete
+
+**Context.** The history screen (11.5) was a placeholder and leaving the chat kept only one conversation. The design (Figma 24:8050, 74:186, 74:617) lists past conversations by day, with "+ Hội thoại mới" and "Xóa hội thoại".
+
+**Decision.**
+- **Saved as it goes, for this app session** (`features/ai/chat-store.ts`): every conversation with a message is in the history (`getConversations`); the current one stays in the chat after leaving it, until "+ Hội thoại mới" (the old one stays listed) or until the app is reopened, which starts empty. Nothing is written to the device or the backend (no real AI, and the AI module may not use the account or core services); the screen says so. A row opens that conversation in the chat to read or carry on.
+- **List** (`buildHistoryGroups`, pure): newest first, grouped Hôm nay / Hôm qua / Tuần trước / Trước đó in Vietnam days; title = the customer's first message, emoji from its words, "17:28 · gợi ý 3 túi" (older rows show the date and are dimmed). The earlier mock list of five fake conversations is no longer shown.
+- **Header actions** (`CollapsingActionButton`): labelled pills "Hội thoại mới" and "Xóa hội thoại" that shrink to the right into 36 px icon buttons once the list scrolls, with a line under the header.
+- **Delete:** the trash turns on selection; rows show red checkboxes, and two buttons fade in at the bottom right: select / unselect all, and confirm (enabled with at least one selected). Confirm asks "Xoá N hội thoại?" (or "Xoá tất cả hội thoại?") with "Có, xoá" / "Không". Deleting the open conversation also empties the chat.
+- *(Superseded by D-37: conversations are now kept per account and cleared from the device at logout.)*
+
+## D-35 — AI chat redesign: no scripted greeting, the orb flies into the header
+
+**Context.** The AI screen opened with a scripted "Chào Dương 👋 …" message and chips. The new design (Figma 24:7741 empty chat, 24:7820 conversation) starts from a big orb and four starters, and the customer's words open the conversation.
+
+**Decision.**
+- **Empty chat:** the orb (`AiHeroOrb`, 104 px, in the same EcoBite green as the floating `AiOrb`, not the design's pastel / purple sphere, so the assistant looks the same everywhere), "Bạn muốn ăn gì hôm nay?" / "Hãy nhập câu hỏi của bạn nhé.", four starter cards (`AiPromptCard`; `aiPromptCards` in `data/ai`: "Hôm nay ăn gì?", "Món cay, giá rẻ?", "Ăn healthy?", "Gợi ý cho tôi") and the new input ("Ví dụ: món cay, rẻ, healthy…", send button inside the field).
+- **No scripted greeting** (`AI_GREETING` removed): the first bubble is always the customer's.
+- **Transition** (`components/ai/use-orb-flight.ts`, purely visual): the first message, typed or a starter, makes the orb shrink from 104 to 32 px and fly to its place left of "EcoBite AI" in the header while the title and starters fade out (520 ms); then the conversation shows. A chosen starter is sent as the customer's own green bubble. Positions are measured on screen (`measureInWindow`); if that fails the screen switches without the flight. Returning to a conversation already in progress opens straight in the chat state.
+- **Bubbles:** customer = solid green with white text on the right; assistant = white with a soft lift on the left, no avatar; new bubbles fade and rise in.
+- The "Bản thử nghiệm: câu trả lời được mô phỏng" line is gone from the screen, as in the design; the replies are still the mock service (no real AI).
+
 ## D-34 — Account lists the design's rows; only "Nhà hàng đã lưu" gets a screen for now
 
 **Context.** The Account design (Figma 24:6758, reference 10.1) lists more rows than the app had: saved restaurants, wallet & cards, promo codes, notifications, settings, help, terms.

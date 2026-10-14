@@ -396,6 +396,11 @@ export interface AccountStateDoc {
   cart: SavedCartLine[];
   /** Favourite keys as the app builds them: `restaurant:res_02`, `food-bag:bag_04`. */
   favorites: string[];
+  /**
+   * Other per-account data the app keeps here, by name (D-37): `aiConversations` = the
+   * AI chat history and the open conversation. Stored as the app sends it.
+   */
+  extras: Record<string, unknown>;
   updatedAt: string;
 }
 export const AccountStateSchema = new Schema<AccountStateDoc>(
@@ -403,6 +408,7 @@ export const AccountStateSchema = new Schema<AccountStateDoc>(
     _id: String,
     cart: { type: [{ _id: false, foodBagId: String, quantity: Number, ownBox: Boolean }], default: [] },
     favorites: { type: [String], default: [] },
+    extras: { type: Schema.Types.Mixed, default: {} },
     updatedAt: String,
   },
   options,

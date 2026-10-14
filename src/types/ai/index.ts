@@ -34,6 +34,15 @@ export interface AiRequest {
   history: AiMessage[];
 }
 
+/** A saved conversation of this session (history list, screen 11.5). */
+export interface AiConversation {
+  id: string;
+  startedAt: string;
+  /** Last message time: the list is sorted and grouped by it. */
+  updatedAt: string;
+  messages: AiMessage[];
+}
+
 /** One row of the conversation history list (screen 11.5). */
 export interface AiConversationSummary {
   id: string;

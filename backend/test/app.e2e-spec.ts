@@ -761,6 +761,7 @@ describe('EcoBite API (e2e)', () => {
       expect((await authed('get', '/me/state').expect(200)).body).toEqual({
         cart: [],
         favorites: [],
+        extras: {},
       });
       const saved = (
         await http()
@@ -786,7 +787,40 @@ describe('EcoBite API (e2e)', () => {
       expect((await authed('get', '/me/state').expect(200)).body).toEqual({
         cart: [{ foodBagId: 'bag_01', quantity: 2, ownBox: true }],
         favorites: ['restaurant:res_02'],
+        extras: {},
       });
+
+      // D-37: named extras (the AI chat): kept as sent, unknown names and huge values refused
+      const chat = { currentId: 'conv_1', conversations: [{ id: 'conv_1', startedAt: 'a', updatedAt: 'b', messages: [{ id: 'm1', role: 'user', text: 'Món cay?', createdAt: 'c' }] }] };
+      await http()
+        .put('/api/me/extras/aiConversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ value: chat })
+        .expect(200);
+      expect((await authed('get', '/me/state').expect(200)).body.extras).toEqual({ aiConversations: chat });
+      await http()
+        .put('/api/me/extras/somethingElse')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ value: {} })
+        .expect(400);
+      await http()
+        .put('/api/me/extras/aiConversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ value: 'text' })
+        .expect(400);
+      await http()
+        .put('/api/me/extras/aiConversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ value: { big: 'x'.repeat(300_001) } })
+        .expect(400)
+        .expect((res) => expect(res.body.code).toBe('account_data_too_large'));
+      // a large but allowed history still fits through the JSON body limit
+      await http()
+        .put('/api/me/extras/aiConversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ value: { big: 'x'.repeat(200_000) } })
+        .expect(200);
+      await http().put('/api/me/extras/aiConversations').send({ value: {} }).expect(401);
 
       // malformed input is refused, nothing changes
       await http()

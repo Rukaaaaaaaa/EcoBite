@@ -18,7 +18,27 @@ import type { Cart } from '@/types';
  *  - signing out only empties this device: the saved copy stays for the next login.
  *
  * The stores themselves stay plain session stores; nothing is written to the device.
+ *
+ * Other modules can have their own per-account data kept the same way by passing a
+ * channel (`AccountSyncChannel`, D-37): the AI chat history does, without this file
+ * knowing anything about AI.
  */
+
+/** A session store whose content is kept per account on the server (D-37). */
+export interface AccountSyncChannel {
+  /** Name of the stored value (`PUT /api/me/extras/:name`). */
+  name: string;
+  /** A JSON-able snapshot of the store. */
+  read(): unknown;
+  /** Loads the account's saved value into the store (the store checks it). */
+  write(value: unknown): void;
+  /** Empties the store (logout: the next account must not see it). */
+  reset(): void;
+  subscribe(listener: () => void): () => void;
+}
+
+let channels: readonly AccountSyncChannel[] = [];
+const savedExtras = new Map<string, string>();
 let userId: string | null = null;
 /** While the saved state is being loaded the stores change, but that is not the customer's edit. */
 let restoring = false;
@@ -68,6 +88,22 @@ const saveFavoritesIfChanged = (): void => {
   });
 };
 
+const saveChannelIfChanged = (channel: AccountSyncChannel): void => {
+  const owner = userId;
+  if (!owner || restoring) return;
+  const value = channel.read();
+  const next = JSON.stringify(value);
+  if (next === savedExtras.get(channel.name)) return;
+  savedExtras.set(channel.name, next);
+  enqueue(async () => {
+    try {
+      await accountStateService.saveExtra(owner, channel.name, value);
+    } catch {
+      if (savedExtras.get(channel.name) === next) savedExtras.delete(channel.name); // the next change sends it again
+    }
+  });
+};
+
 /**
  * Loads the account's saved cart and favourites into the session stores. Cart lines
  * go through the normal add rules against today's catalog: a bag that is gone or sold
@@ -88,6 +124,10 @@ async function restore(owner: string): Promise<void> {
       const quantity = Math.min(line.quantity, bag.left - inCart);
       if (quantity > 0) dispatchCart({ type: 'add', bag, quantity, ownBox: line.ownBox });
     }
+    for (const channel of channels) {
+      if (Object.hasOwn(state.extras, channel.name)) channel.write(state.extras[channel.name]);
+      savedExtras.set(channel.name, JSON.stringify(Object.hasOwn(state.extras, channel.name) ? channel.read() : null));
+    }
     savedCart = JSON.stringify(state.cart);
     savedFavorites = JSON.stringify([...state.favorites].sort());
   } catch {
@@ -100,6 +140,7 @@ async function restore(owner: string): Promise<void> {
       // lines dropped or reduced by today's stock, or added while loading: bring the saved copy in line
       saveCartIfChanged();
       saveFavoritesIfChanged();
+      channels.forEach(saveChannelIfChanged);
     }
   }
 }
@@ -107,19 +148,31 @@ async function restore(owner: string): Promise<void> {
 const onAuthChange = (): void => {
   const next = getAuthState().account?.id ?? null;
   if (next === userId) return;
+  const previous = userId;
   userId = next;
   restoring = false;
+  savedExtras.clear();
+  // signed out or another account: what the previous account had must not stay on screen
+  if (previous) channels.forEach((channel) => channel.reset());
   if (next) enqueue(() => restore(next));
 };
 
-/** Starts following the auth, cart and favourites stores. Returns the function that stops it. */
-export function startAccountSync(): () => void {
-  const stops = [subscribeAuth(onAuthChange), subscribeCart(saveCartIfChanged), subscribeFavorites(saveFavoritesIfChanged)];
+/** Starts following the auth, cart and favourites stores (and the given channels). Returns the function that stops it. */
+export function startAccountSync(extra: readonly AccountSyncChannel[] = []): () => void {
+  channels = extra;
+  const stops = [
+    subscribeAuth(onAuthChange),
+    subscribeCart(saveCartIfChanged),
+    subscribeFavorites(saveFavoritesIfChanged),
+    ...extra.map((channel) => channel.subscribe(() => saveChannelIfChanged(channel))),
+  ];
   onAuthChange();
   return () => {
     stops.forEach((stop) => stop());
     userId = null;
     restoring = false;
+    channels = [];
+    savedExtras.clear();
   };
 }
 
@@ -132,7 +185,9 @@ export async function whenAccountSyncIdle(): Promise<void> {
   }
 }
 
-/** Mounted once in the root layout. */
-export function useAccountSync(): void {
-  useEffect(() => startAccountSync(), []);
+/** Mounted once in the root layout; `extra` must be a constant list. */
+export function useAccountSync(extra: readonly AccountSyncChannel[] = NO_CHANNELS): void {
+  useEffect(() => startAccountSync(extra), [extra]);
 }
+
+const NO_CHANNELS: readonly AccountSyncChannel[] = [];
