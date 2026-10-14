@@ -66,6 +66,15 @@ export const appConfig = registerAs('app', () => {
         'pending'
       >,
     },
+    /**
+     * The AI service (`ai-assistant/service/server.py`). Empty URL = the assistant answers "unavailable"; there is no fallback to canned replies.
+     * The key is shared with that service and never committed.
+     */
+    ai: {
+      serviceUrl: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''),
+      serviceKey: process.env.AI_SERVICE_KEY || '',
+      timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 6000),
+    },
     bank: {
       bank: process.env.BANK_NAME || 'Vietcombank (demo)',
       accountName: process.env.BANK_ACCOUNT_NAME || 'CTY TNHH ECOBITE',

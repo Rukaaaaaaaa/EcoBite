@@ -10,6 +10,18 @@ export const aiQuickPrompts: string[] = [
   '🥗 Hôm nay ăn healthy',
 ];
 
+/** Greeting for the REAL assistant (the mock keeps `AI_GREETING`). Neutral: it makes no claim the assistant cannot keep. */
+export const AI_ASSISTANT_GREETING =
+  'Chào bạn 👋\nHôm nay bạn đang thèm món gì?\n\nMình có thể tìm túi đồ ăn đang còn tại EcoBite theo ngân sách, khu vực và khẩu vị. Nếu bạn dị ứng hay cần tránh món nào, cứ nói với mình trước nhé.';
+
+/** Conversation starters for the REAL assistant. They are only user messages that get sent: nothing here is an answer. */
+export const aiAssistantPrompts: string[] = [
+  'Tìm Mystery Bag giá rẻ gần tôi',
+  'Tôi muốn món ăn cay',
+  'Gợi ý đồ ăn chay cho tôi',
+  'Tìm món ăn phù hợp với ngân sách của tôi',
+];
+
 export const AI_DISCLAIMER =
   'AI trong bản này là GIAO DIỆN MÔ PHỎNG. Không gọi mô hình AI thật.';
 

@@ -14,12 +14,44 @@ export interface AiSuggestion {
   reasons?: string[];
 }
 
+/**
+ * A bag recommended by the REAL assistant. Every value comes from the backend's live catalog record
+ * (never from the AI model); the UI opens `/food-bag/[bagId]` for the details.
+ */
+export interface AiRecommendation {
+  bagId: string;
+  restaurantId: string;
+  name: string;
+  restaurantName: string;
+  price: number;
+  originalPrice: number;
+  discountPercent: number;
+  left: number;
+  pickupLabel: string;
+  art: string;
+  /** Short lines built from the bag's data. */
+  reasons: string[];
+  safety: {
+    /** Avoided items the restaurant's data explicitly says the bag does not contain. */
+    verified: string[];
+    /** Avoided items the data cannot settle (shown only for a taste avoidance). */
+    unverified: string[];
+  };
+}
+
 export interface AiMessage {
   id: string;
   role: AiMessageRole;
   text: string;
   createdAt: string;
+  /** Mock assistant only: loosely coupled references resolved against a presentation mock. */
   suggestions?: AiSuggestion[];
+  /** Real assistant only. */
+  conversationId?: string;
+  recommendations?: AiRecommendation[];
+  /** Appended AFTER the recommendations (health-context sentence from the AI policy). */
+  warningText?: string;
+  notices?: string[];
 }
 
 export interface AiMockResponse {
@@ -32,6 +64,8 @@ export interface AiMockResponse {
 export interface AiRequest {
   text: string;
   history: AiMessage[];
+  /** Real assistant: omitted on the first message of a conversation. */
+  conversationId?: string;
 }
 
 /** One row of the conversation history list (screen 11.5). */

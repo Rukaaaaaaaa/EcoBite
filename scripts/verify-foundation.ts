@@ -67,6 +67,9 @@ import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario 
 import { canRetryPayment, derivePaymentPhase, holdSecondsLeft } from '../src/features/payment/payment-phase';
 import { settlePayment } from '../src/features/payment/settle-payment';
 import { aiService } from '../src/services/ai';
+import { AiServiceError } from '../src/services/ai/errors';
+import { parseAssistantReply, toServiceError } from '../src/services/ai/http-ai';
+import { ApiError } from '../src/services/http/client';
 import { detectIntents } from '../src/services/ai/intent-detector';
 import { understandAiQuery } from '../src/services/ai/query-understanding';
 import { generateReply } from '../src/services/ai/response-generator';
@@ -688,6 +691,34 @@ async function main() {
     const r = await aiService.sendMessage({ text: 'zzzz', history: [] });
     assert.ok(r.text.length > 0);
     assert.equal(r.suggestions, undefined);
+  });
+  await test('AI real service: without a backend the app uses the labelled mock (never presents canned replies as the real assistant)', () => {
+    assert.equal(aiService.kind, 'mock');
+  });
+  await test('AI real service: a reply is accepted only with text + conversation id; half-filled recommendations are dropped', () => {
+    assert.equal(parseAssistantReply(null), null);
+    assert.equal(parseAssistantReply({ text: 'x' }), null);
+    assert.equal(parseAssistantReply({ text: '  ', conversationId: 'c' }), null);
+    const rec = { bagId: 'bag_01', restaurantId: 'res_01', name: 'Túi cơm', restaurantName: 'Bếp', price: 45000, originalPrice: 90000, discountPercent: 50, left: 3, pickupLabel: '17:30', art: 'rice', reasons: ['a'], safety: { verified: ['PEANUT'], unverified: [] } };
+    const reply = parseAssistantReply({ text: 'Có 1 túi', conversationId: 'cnv_1', recommendations: [rec, { name: 'no id', price: 1 }, { bagId: 'x', name: 'no price' }, 'junk'], warningText: '', notices: ['PICKUP_ONLY', 5] });
+    assert.ok(reply);
+    assert.equal(reply.conversationId, 'cnv_1');
+    assert.deepEqual(reply.recommendations?.map((r) => r.bagId), ['bag_01']);
+    assert.equal(reply.warningText, undefined);
+    assert.deepEqual(reply.notices, ['PICKUP_ONLY']);
+  });
+  await test('AI real service: failures become a kind the UI can act on, and a lost conversation is never silently restarted', () => {
+    const kind = (e: unknown) => toServiceError(e).kind;
+    assert.equal(kind(new ApiError(401, 'unauthorized', 'x')), 'unauthorized');
+    assert.equal(kind(new ApiError(404, 'conversation_not_found', 'x')), 'expired');
+    assert.equal(kind(new ApiError(409, 'assistant_busy', 'x')), 'busy');
+    const limited = toServiceError(new ApiError(429, 'rate_limited', 'x', { retryAfterSeconds: 12 }));
+    assert.deepEqual([limited.kind, limited.retryAfterSeconds], ['rate_limited', 12]);
+    assert.equal(kind(new ApiError(502, 'assistant_unavailable', 'x')), 'unavailable');
+    assert.equal(kind(new TypeError('Network request failed')), 'unavailable');
+    const same = new AiServiceError('busy', 'b');
+    assert.equal(toServiceError(same), same);
+    assert.ok(!/cơm|dị ứng đậu/i.test(toServiceError(new Error('tìm cơm')).message), 'no user text in the error');
   });
   await test('AI: conversation history (11.5) mock', async () => {
     const list = await aiService.listConversations();
