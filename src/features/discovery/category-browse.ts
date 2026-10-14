@@ -38,7 +38,8 @@ export interface CategoryBrowseItem {
   subtitle: string;
 }
 
-const subtitleOf = (listing: RestaurantListing): string => {
+/** The second line of a restaurant row: stock, distance and the earliest pickup window. */
+export const getRestaurantSubtitle = (listing: RestaurantListing): string => {
   const distance = formatDistance(listing.restaurant.distanceKm);
   if (listing.soldOut) return `${listing.categoryName} · ${distance}`;
   const window = listing.pickupWindowLabel ? ` · nhận ${listing.pickupWindowLabel}` : '';
@@ -64,7 +65,7 @@ export function getCategoryRestaurants(
     options.filters,
     options.sort,
   );
-  return refined.map(({ listing }) => ({ listing, subtitle: subtitleOf(listing) }));
+  return refined.map(({ listing }) => ({ listing, subtitle: getRestaurantSubtitle(listing) }));
 }
 
 /** "7 nhà hàng · sắp xếp theo khoảng cách". */

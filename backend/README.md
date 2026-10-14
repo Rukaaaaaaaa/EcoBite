@@ -125,6 +125,7 @@ src/
 | `GET me`, `PATCH me { name?, areaId?, email? }` (a new email resets `emailVerified`; `409 email_taken`) | `updateName`, `saveArea`, `updateEmail` |
 | `GET areas`, `categories`, `restaurants?q=`, `restaurants/:id`, `food-bags?restaurantId=`, `food-bags/:id`, `pickup-locations/:id`, `promos` (public) | `api.list*` / `api.get*` |
 | `GET restaurants/:id/pickup-slots` (public) | `api.listPickupSlots` (today, real capacity) |
+| `GET me/state`, `PUT me/cart`, `PUT me/favorites` | `accountStateService`: the account's saved cart and favourites (collection `accountstates`, D-32) |
 | `POST checkout { cart }` → `{ checkoutId, orders }` | `api.checkout` |
 | `GET orders`, `GET orders/:id` | `api.listOrders`, `api.getOrder` |
 | `POST orders/:id/cancel { reason }` | `api.cancelOrder` |

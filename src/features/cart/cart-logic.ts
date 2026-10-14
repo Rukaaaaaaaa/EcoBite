@@ -78,6 +78,12 @@ export const addToCart = (cart: Cart, bag: FoodBag, quantity = 1, ownBox = false
 };
 
 /** Sets a line quantity (clamped to `maxQuantity`); a quantity of 0 removes the line. */
+/** "Mang hộp riêng" ticked or unticked on a cart line (the per-bag discount follows in `utils/order-pricing`). */
+export const setItemOwnBox = (cart: Cart, foodBagId: string, ownBox: boolean): Cart => ({
+  ...cart,
+  items: cart.items.map((i) => (i.foodBagId === foodBagId ? { ...i, ownBox } : i)),
+});
+
 export const setItemQuantity = (
   cart: Cart,
   foodBagId: string,

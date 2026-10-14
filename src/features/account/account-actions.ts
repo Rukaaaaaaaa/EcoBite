@@ -58,7 +58,9 @@ export async function updateProfile(input: { name: string; areaId: string; email
  * Logout (reference 10.9). Clears everything that belongs to the session: the
  * auth session, the cart, and the temporary checkout / payment sessions. Orders
  * are server-side data of the account (they stay in the mock API and come back
- * when the customer logs in again). Returns the auth entry route to go to.
+ * when the customer logs in again), and so are the account's saved cart and
+ * favourites (D-32): only this device is emptied, the next login brings them back.
+ * Returns the auth entry route to go to.
  */
 export function signOut(): AuthRoute {
   authService.signOut(); // drops the backend access token

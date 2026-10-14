@@ -22,6 +22,7 @@ import {
   type CartItem,
   type CheckoutResult,
   DomainError,
+  confirmCashOrder,
   expireOrder,
   type FoodBag,
   formatOrderCode,
@@ -75,7 +76,12 @@ export class OrdersService {
    * the bags' pickup window and capacity, and stock is reserved atomically
    * (released again if the order expires or is cancelled).
    */
-  async checkout(userId: string, input: CheckoutInput, now = new Date()): Promise<CheckoutResult> {
+  async checkout(
+    userId: string,
+    input: CheckoutInput,
+    now = new Date(),
+    paymentMethod: 'bank_qr' | 'cash' = 'bank_qr',
+  ): Promise<CheckoutResult> {
     if (input.items.length === 0) throw new DomainError('cart_empty', 'Cart is empty', 400);
 
     const bags = await this.catalog.findFoodBags([...new Set(input.items.map((i) => i.foodBagId))]);
@@ -119,7 +125,7 @@ export class OrdersService {
       const holdUntil = toBusinessIso(addMinutes(now, PAYMENT_HOLD_MINUTES));
       const created: Order[] = [];
       for (const { draft, restaurant, slot } of prepared) {
-        const order: Order = {
+        const placed: Order = {
           id: createId('ord'),
           orderCode: formatOrderCode(now, await this.nextSequence('order')),
           checkoutId,
@@ -138,6 +144,9 @@ export class OrdersService {
           statusHistory: { placed: iso },
           createdAt: iso,
         };
+        // Cash (D-33): no payment session; the order is confirmed now and paid at the counter.
+        const order =
+          paymentMethod === 'cash' ? confirmCashOrder(placed, this.issuePickupQr(placed, now), now) : placed;
         const { id, ...fields } = order;
         await this.orders.create({ _id: id, ...fields, holdUntil });
         created.push(order);
@@ -215,6 +224,18 @@ export class OrdersService {
     );
   }
 
+  /** The PICKUP QR of an order. Opaque and unguessable: not the order id, not the order code. */
+  private issuePickupQr(order: Pick<Order, 'id' | 'orderCode'>, at: Date): NonNullable<Order['pickupQr']> {
+    return {
+      kind: 'pickup',
+      orderId: order.id,
+      orderCode: order.orderCode,
+      token: createSecretToken('pk'),
+      issuedAt: toBusinessIso(at),
+      verifiedAt: null,
+    };
+  }
+
   /** Payment succeeded: placed -> paid, and the PICKUP QR is issued. Idempotent. */
   async markPaid(orderId: string, at = new Date()): Promise<Order> {
     // Raw load: money that arrives just as the hold ends still pays a not-yet-swept order.
@@ -226,15 +247,7 @@ export class OrdersService {
       {
         ...paid,
         paymentStatus: 'success',
-        pickupQr: {
-          kind: 'pickup',
-          orderId,
-          orderCode: before.orderCode,
-          // Opaque and unguessable: not the order id, not the order code.
-          token: createSecretToken('pk'),
-          issuedAt: toBusinessIso(at),
-          verifiedAt: null,
-        },
+        pickupQr: this.issuePickupQr({ id: orderId, orderCode: before.orderCode }, at),
       },
       null,
     );

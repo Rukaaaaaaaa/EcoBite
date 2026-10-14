@@ -39,7 +39,6 @@ export default function HomeScreen() {
           </View>
           <SearchBar
             placeholder="Tìm kiếm món ăn, nhà hàng..."
-            rightIcon="filter"
             onPress={openSearch}
             style={{ marginHorizontal: HomeLayout.gutter, marginTop: 14, borderRadius: Radius.pill }}
           />
@@ -60,7 +59,7 @@ export default function HomeScreen() {
 
           <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
             <View style={{ paddingHorizontal: HomeLayout.gutter, gap: 3 }}>
-              <HomeSectionHeader title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress={openSearch} />
+              <HomeSectionHeader title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress={() => router.navigate('/nearby')} />
               <View accessibilityLabel={`Khu vực: ${area?.name ?? APP_CITY}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Icon name="pin" size={12} color={Colors.primary} />
                 <AppText variant="caption" color="textMuted" style={{ fontSize: 11 }}>
@@ -122,7 +121,7 @@ export default function HomeScreen() {
           {status === 'ready' && popularBags.length > 0 ? (
             <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
               <View style={{ paddingHorizontal: HomeLayout.gutter }}>
-                <HomeSectionHeader title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress={openSearch} />
+                <HomeSectionHeader title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress={() => router.navigate('/popular')} />
               </View>
               <ScrollView
                 horizontal
@@ -139,8 +138,6 @@ export default function HomeScreen() {
                     image={getFoodBagImage(bag.id)}
                     price={bag.price}
                     originalPrice={bag.originalPrice}
-                    favorite={favorites.isFavorite('food-bag', bag.id)}
-                    onToggleFavorite={() => favorites.toggle('food-bag', bag.id)}
                     onPress={() => openBag(bag.id)}
                   />
                 ))}

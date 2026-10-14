@@ -6,13 +6,14 @@ import { AppText, BottomActionBar, Button, Card, EmptyState, ErrorState, Header,
 import { PaymentMethodRow } from '@/components/order';
 import { Radius, Spacing } from '@/constants';
 import { CHECKOUT_ROUTE, placeCheckout, SUMMARY_ROUTE, useCheckout } from '@/features/checkout';
+import type { PaymentMethodId } from '@/types';
 import { useBack } from '@/hooks';
 
 /**
- * Payment Method (reference 6.8). QR bank transfer is the ONLY enabled method
- * (D-4); the others are shown disabled with "Sắp có". "Tiếp tục thanh toán"
- * creates one Order per restaurant, clears the cart and opens the first Payment
- * QR (`placeCheckout`).
+ * Payment Method (reference 6.8). Two methods (D-33): QR bank transfer, chosen by
+ * default, and cash at the restaurant. The button creates one Order per restaurant
+ * and clears the cart (`placeCheckout`): a bank transfer opens the first Payment QR,
+ * cash goes straight to the confirmation, the money is handed over at pickup.
  */
 export default function PaymentMethodScreen() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function PaymentMethodScreen() {
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [choice, setChoice] = useState<PaymentMethodId | null>(null);
   const header = <Header title="Chọn cách thanh toán" onBack={goBack} />;
 
   // Orders are being created (reference 6.9): the cart is cleared as soon as they are committed, so do not flash the empty state.
@@ -66,9 +68,10 @@ export default function PaymentMethodScreen() {
     );
   }
 
-  const recommended = methods.filter((m) => m.enabled);
+  const enabled = methods.filter((m) => m.enabled);
   const others = methods.filter((m) => !m.enabled);
-  const selected = recommended[0]?.id;
+  const selected = enabled.find((m) => m.id === choice)?.id ?? enabled[0]?.id;
+  const cash = selected === 'cash';
 
   const pay = async () => {
     if (!selected) return;
@@ -93,28 +96,28 @@ export default function PaymentMethodScreen() {
               {error}
             </AppText>
           ) : null}
-          <Button label="Tiếp tục thanh toán" loading={busy} disabled={!selected} onPress={pay} />
+          <Button label={cash ? 'Đặt đơn · trả tiền mặt tại quán' : 'Tiếp tục thanh toán'} loading={busy} disabled={!selected} onPress={pay} />
         </BottomActionBar>
       }>
       <View style={{ gap: Spacing.s10, paddingBottom: Spacing.lg }}>
-        <AppText variant="label" color="textMuted">
-          Khuyên dùng
-        </AppText>
-        {recommended.map((m) => (
-          <PaymentMethodRow key={m.id} method={m} selected={m.id === selected} />
+        {enabled.map((m) => (
+          <PaymentMethodRow key={m.id} method={m} selected={m.id === selected} onPress={() => setChoice(m.id)} />
         ))}
-        <AppText variant="label" color="textMuted" style={{ marginTop: Spacing.xs }}>
-          Khác
-        </AppText>
         {others.map((m) => (
           <PaymentMethodRow key={m.id} method={m} selected={false} />
         ))}
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
-          <IconTile name="lock" size="sm" iconSize={16} />
-          <AppText variant="caption" color="textMuted" style={{ flex: 1, lineHeight: 17 }}>
-            EcoBite không lưu thông tin thẻ. Mọi số tài khoản hiển thị trong bản này là{' '}
-            <AppText variant="label">số giả lập cho demo</AppText>.
-          </AppText>
+          <IconTile name={cash ? 'box' : 'lock'} size="sm" iconSize={16} />
+          {cash ? (
+            <AppText variant="caption" color="textMuted" style={{ flex: 1, lineHeight: 17 }}>
+              Quán giữ túi cho bạn ngay. Bạn <AppText variant="label">trả tiền mặt cho nhân viên khi tới lấy túi</AppText>, nhớ tới đúng giờ đã chọn nhé.
+            </AppText>
+          ) : (
+            <AppText variant="caption" color="textMuted" style={{ flex: 1, lineHeight: 17 }}>
+              EcoBite không lưu thông tin thẻ. Mọi số tài khoản hiển thị trong bản này là{' '}
+              <AppText variant="label">số giả lập cho demo</AppText>.
+            </AppText>
+          )}
         </Card>
       </View>
     </Screen>

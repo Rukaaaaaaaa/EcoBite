@@ -18,7 +18,8 @@ import { ICONS } from '../src/components/common/icons/icon-data';
 import { Colors } from '../src/constants/colors';
 import { ButtonStyles, CardStyles, ChipStyles, DialogStyles, HeaderStyles, SheetStyles, StepperStyles, TabBarStyles, TimelineStyles } from '../src/constants/component-styles';
 import { Sizes } from '../src/constants/layout';
-import { ORDER_EXCEPTION_STATUSES, ORDER_STATUS_LABEL, ORDER_STATUS_SEQUENCE, ORDER_STATUS_TONE } from '../src/constants/order-status';
+import { ORDER_EXCEPTION_STATUSES, ORDER_STATUS_LABEL, ORDER_STATUS_SEQUENCE, ORDER_STATUS_TONE, getOrderStatusLabel } from '../src/constants/order-status';
+import { isOrderConfirmed } from '../src/utils/order-lifecycle';
 import { Radius } from '../src/constants/spacing';
 import { TAB_ITEMS } from '../src/constants/tabs';
 import { FontFamily, FontSize, Typography } from '../src/constants/typography';
@@ -26,15 +27,25 @@ import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, form
 import { getTimelineSteps } from '../src/utils/order-timeline';
 import { AI_FALLBACK_RESPONSE, aiConversationHistory, aiMockResponses, aiQuickPrompts } from '../src/data/ai';
 import { mockAreas, mockOrders, mockPaymentMethods, mockRestaurants } from '../src/data/mock';
-import { getCategoryIcon, getCategoryOverview, getHomeCategories, getHomeView, getPopularBags, swapHomeRestaurants } from '../src/features/discovery/home-logic';
+import {
+  getAllPopularBags,
+  getCategoryIcon,
+  getCategoryOverview,
+  getHomeCategories,
+  getHomeView,
+  getPopularBagSubtitle,
+  getPopularBags,
+  swapHomeRestaurants,
+} from '../src/features/discovery/home-logic';
 import { getHomeCategoryId, resetHomeCategory, setHomeCategoryId } from '../src/features/discovery/home-category-store';
 import { CATEGORY_DEFAULT_SORT, CATEGORY_SORT_OPTIONS, findCategory, getCategoryCountLine, getCategoryRestaurants } from '../src/features/discovery/category-browse';import { favoriteKey, getFavorites, resetFavoritesStore, toggleFavorite } from '../src/features/discovery/favorites-store';
+import { getSavedRestaurants } from '../src/features/discovery/use-saved-restaurants';
 import { addRecentSearch, MAX_RECENT_SEARCHES, removeRecentSearch } from '../src/features/discovery/search-history';
 import { getPrimaryBag, orderBagsForDetail } from '../src/features/restaurant/restaurant-logic';
 import { buildRestaurantListings, findListing } from '../src/utils/restaurant-listing';
 import { normalizeSearchText, searchListings } from '../src/utils/search';
 import { addToCart, buildOrderDrafts, EMPTY_CART, getAddableQuantity, getCartCount, getLineTotal, priceCartGroups, sumOrderMoney, getCartTotal, groupCartByRestaurant, isReadyForCheckout, removeFromCart, setItemQuantity, setPickupSlot, setPromoCode, tryAddToCart } from '../src/features/cart/cart-logic';
-import { addBagToCart, CART_ROUTE, clearCart, removeCartItem, setCartItemQuantity, setRestaurantPickupSlot } from '../src/features/cart/cart-actions';
+import { addBagToCart, CART_ROUTE, clearCart, removeCartItem, setCartItemOwnBox, setCartItemQuantity, setRestaurantPickupSlot } from '../src/features/cart/cart-actions';
 import { cartReducer } from '../src/features/cart/cart-reducer';
 import { dispatchCart, getCart, resetCartStore } from '../src/features/cart/cart-store';
 import { ensurePaymentSession, PAYMENT_METHOD_ROUTE, paymentRoute, paymentSuccessRoute, pickupQrRoute, placeCheckout, retryOrderPayment, selectPickupSlot, CHECKOUT_MESSAGES, CHECKOUT_ROUTE, PICKUP_TIME_ROUTE, SUMMARY_ROUTE } from '../src/features/checkout/checkout-actions';
@@ -48,6 +59,8 @@ import {
   listSlotsInWindow,
 } from '../src/features/checkout/checkout-logic';
 import { getBusinessMinutes, setClock } from '../src/utils/clock';
+import { startAccountSync, toSavedCart, whenAccountSyncIdle } from '../src/features/account/account-sync';
+import { accountStateService, resetMockAccountState } from '../src/services/account-state';
 import { getPaymentSession, resetCheckoutStore } from '../src/features/checkout/checkout-store';
 import { classifyPickupError, confirmReceived, simulateStaffScan } from '../src/features/pickup/pickup-actions';
 import { getNextPickupStep, getOrderPosition, getPickupGate, getPickupStage, getPickupStatusText, PICKUP_INSTRUCTION_STEPS, resolvePickupRoute } from '../src/features/pickup/pickup-logic';
@@ -165,19 +178,19 @@ async function main() {
   const patterns = routeFiles.map((f) => routePattern(f)!);
   const EXPECTED = [
     '/', '/onboarding', '/welcome', '/login', '/register', '/otp', '/create-profile', '/location-permission', '/select-location',
-    '/home', '/orders', '/cart', '/account', '/categories', '/category/:',
+    '/home', '/orders', '/cart', '/account', '/categories', '/category/:', '/nearby', '/popular',
     '/search', '/search/results',
     '/restaurant/:', '/food-bag/:', '/food-bag/:/add-to-cart',
     '/order/checkout', '/order/pickup-time', '/order/summary', '/order/payment-method',
     '/order/:', '/order/:/status',
     '/order/:/payment', '/order/:/payment-success', '/order/:/pickup-qr',
     '/order/:/pickup-instructions', '/order/:/ready', '/order/:/arrived',
-    '/order/:/verified', '/order/:/completed', '/account/edit',
+    '/order/:/verified', '/order/:/completed', '/account/edit', '/account/saved',
     '/ai', '/ai/history',
   ];
 
-  await test('37 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2) + Danh mục món ăn and category (D-27)', () => {
-    assert.equal(patterns.length, 37, `found ${patterns.length}`);
+  await test('40 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2) + Danh mục món ăn and category (D-27) + Nhà hàng gần bạn and Phổ biến hôm nay (D-31) + Nhà hàng đã lưu (D-34)', () => {
+    assert.equal(patterns.length, 40, `found ${patterns.length}`);
     assert.deepEqual([...patterns].sort(), [...EXPECTED].sort());
   });
   await test('no duplicate route URLs', () => {
@@ -206,7 +219,7 @@ async function main() {
     // screens with `href: null` are hidden routes of the navigator ("Danh mục món ăn"), not tabs
     const names = [...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ title:/g)].map((m) => m[1]);
     assert.deepEqual(names, ['home', 'orders', 'cart', 'account']);
-    assert.deepEqual([...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ href: null \}\}/g)].map((m) => m[1]), ['categories', 'category/[id]']);
+    assert.deepEqual([...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ href: null \}\}/g)].map((m) => m[1]), ['categories', 'category/[id]', 'nearby', 'popular']);
     for (const n of names) assert.ok(fs.existsSync(path.join(APP, '(main)', n + '.tsx')), n);
     assert.ok(!fs.existsSync(path.join(APP, '(main)', 'search.tsx')));
   });
@@ -478,11 +491,10 @@ async function main() {
   await test('payment: unknown id rejects', async () => {
     await assert.rejects(paymentService.getPaymentStatus('nope'));
   });
-  await test('D-4/D-10: only QR bank transfer is enabled; others disabled with "Sắp có"', async () => {
+  await test('D-33: two payment methods, both enabled (QR bank transfer, cash at the restaurant); cash never gets a payment session', async () => {
     const methods = await paymentService.listPaymentMethods();
-    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr']);
-    for (const m of methods.filter((x) => !x.enabled)) assert.equal(m.badge, 'Sắp có');
-    assert.equal(mockPaymentMethods.length, 4);
+    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr', 'cash']);
+    assert.equal(mockPaymentMethods.length, 2);
     await assert.rejects(paymentService.createPayment({ orderId: 'x', orderCode: 'EB-2409-999', amount: 1, method: 'cash' }), /not available/);
   });
   await test('D-6: single-route phases derive from the session', () => {
@@ -1579,7 +1591,7 @@ async function main() {
     assert.match(code(path.join(COMMON, 'auth', 'OnboardingIllustration.tsx')), /width: 250/);
     assert.match(code(path.join(COMMON, 'auth', 'BrandMark.tsx')), /tileSize \* 0\.31/);
     assert.match(code(path.join(APP, 'index.tsx')), /width: 132,\s*height: 4/);
-    assert.match(code(path.join(COMMON, 'common', 'Checkbox.tsx')), /size === 18 \? 6 : 7/);
+    assert.match(code(path.join(COMMON, 'common', 'Checkbox.tsx')), /RADIUS = \{ 18: 6, 22: 7, 26: 9 \}/); // 26 px = the cart line's button size
   });
 
   // ---------- U1.3: Home + Search + Restaurant discovery ----------
@@ -1922,6 +1934,20 @@ async function main() {
     assert.equal(view.money.bagSavings, (56000 - 45000) * 2 + (30000 - 25000));
     assert.equal(view.money.ownBoxDiscount, 2000 * 2);
     assert.equal(view.money.total, view.money.subtotal - 4000);
+    // "Mang hộp riêng" can be ticked and unticked on the cart line itself: the price and the totals follow
+    setCartItemOwnBox('bag_06', true);
+    let toggled = buildCartView(getCart(), await api.listFoodBags(), await api.listRestaurants());
+    assert.equal(toggled.money.ownBoxDiscount, 2000 * 3);
+    assert.deepEqual(toggled.groups.flatMap((g) => g.items.map((i) => i.unitPayable)), [43000, 23000]);
+    setCartItemOwnBox('bag_06', false);
+    setCartItemOwnBox('bag_unknown', true); // not in the cart: nothing changes
+    toggled = buildCartView(getCart(), await api.listFoodBags(), await api.listRestaurants());
+    assert.equal(toggled.money.ownBoxDiscount, 2000 * 2);
+    assert.equal(toggled.count, 3, 'quantities untouched');
+    assert.match(code(path.join(APP, '(main)', 'cart.tsx')), /onChangeOwnBox=\{\(next\) => setCartItemOwnBox\(entry\.item\.foodBagId, next\)\}/);
+    assert.match(code(path.join(SRC, 'components', 'cart', 'CartItem.tsx')), /<Checkbox checked=\{item\.ownBox\}/);
+    // Checkout and Order Summary no longer state a payment method: it is chosen on its own screen (D-33)
+    for (const rel of ['checkout.tsx', 'summary.tsx']) assert.doesNotMatch(code(path.join(APP, 'order', rel)), /Cách thanh toán<|Chuyển khoản QR ngân hàng/, rel);
     // the cart line shows what one bag costs with the own-box discount (43.000đ, not 45.000đ)
     assert.deepEqual(view.groups.flatMap((g) => g.items.map((i) => i.unitPayable)), [43000, 25000]);
     assert.match(code(path.join(SRC, 'components', 'cart', 'CartItem.tsx')), /price=\{unitPayable \?\? item\.unitPrice\}/);
@@ -2016,6 +2042,83 @@ async function main() {
     assert.match(hook, /useBusinessMinutes\(\)/);
     assert.match(hook, /listSlotsInWindow\(slots, window, nowMinutes\)/);
     assert.match(code(path.join(SRC, 'features', 'checkout', 'use-checkout.ts')), /useBusinessMinutes\(\)/);
+  });
+  await test('D-32: cart and favourites follow the account — saved on change, kept after logout, back at the next login, never mixed between accounts', async () => {
+    resetMockAccountState();
+    resetCartStore();
+    resetFavoritesStore();
+    resetAuthStore();
+    const stop = startAccountSync();
+    const account = (id: string) => ({ id, phone: '0900000000', email: `${id}@email.com`, emailVerified: true });
+    const signIn = (id: string) => dispatchAuth({ type: 'login_succeeded', account: account(id) as never, name: 'Khách', area: null });
+    try {
+      signIn('usr_a');
+      await whenAccountSyncIdle();
+      await addBagToCart({ foodBagId: 'bag_01', quantity: 2, ownBox: true });
+      await addBagToCart({ foodBagId: 'bag_06', quantity: 1 });
+      toggleFavorite('restaurant', 'res_02');
+      await whenAccountSyncIdle();
+      assert.deepEqual((await accountStateService.load('usr_a')).cart, [
+        { foodBagId: 'bag_01', quantity: 2, ownBox: true },
+        { foodBagId: 'bag_06', quantity: 1, ownBox: false },
+      ]);
+      assert.deepEqual((await accountStateService.load('usr_a')).favorites, ['restaurant:res_02']);
+
+      // logout empties the device, not the account
+      signOut();
+      await whenAccountSyncIdle();
+      assert.equal(getCart().items.length, 0);
+      assert.equal(getFavorites().size, 0);
+      assert.equal((await accountStateService.load('usr_a')).cart.length, 2);
+
+      // another account starts empty and saves its own
+      signIn('usr_b');
+      await whenAccountSyncIdle();
+      assert.equal(getCart().items.length, 0);
+      await addBagToCart({ foodBagId: 'bag_04', quantity: 1 });
+      await whenAccountSyncIdle();
+      signOut();
+
+      // back as the first account (same as reopening the app with the remembered login)
+      signIn('usr_a');
+      await whenAccountSyncIdle();
+      assert.deepEqual(toSavedCart(getCart()), [
+        { foodBagId: 'bag_01', quantity: 2, ownBox: true },
+        { foodBagId: 'bag_06', quantity: 1, ownBox: false },
+      ]);
+      assert.equal(getCart().items[0].unitPrice, (await bagOf('bag_01')).price, 'prices come from today\'s catalog');
+      assert.deepEqual(getCart().pickupSlots, {}, 'pickup times are chosen again');
+      assert.ok(getFavorites().has(favoriteKey('restaurant', 'res_02')));
+      assert.deepEqual((await accountStateService.load('usr_b')).cart, [{ foodBagId: 'bag_04', quantity: 1, ownBox: false }]);
+
+      // restoring respects today's stock: an unknown bag is dropped, too many are reduced, and the saved copy follows
+      signOut();
+      const left = (await bagOf('bag_01')).left;
+      await accountStateService.saveCart('usr_c', [
+        { foodBagId: 'bag_gone', quantity: 1, ownBox: false },
+        { foodBagId: 'bag_01', quantity: left + 5, ownBox: false },
+      ]);
+      signIn('usr_c');
+      await whenAccountSyncIdle();
+      assert.deepEqual(toSavedCart(getCart()), [{ foodBagId: 'bag_01', quantity: left, ownBox: false }]);
+      assert.deepEqual((await accountStateService.load('usr_c')).cart, [{ foodBagId: 'bag_01', quantity: left, ownBox: false }]);
+
+      // removing everything is saved too (also what a completed checkout does)
+      clearCart();
+      await whenAccountSyncIdle();
+      assert.deepEqual((await accountStateService.load('usr_c')).cart, []);
+    } finally {
+      stop();
+      resetAuthStore();
+      resetCartStore();
+      resetFavoritesStore();
+      resetMockAccountState();
+    }
+    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(\)/);
+    // nothing of this is written to the device: the stores and the sync use no storage
+    for (const rel of ['features/account/account-sync.ts', 'features/cart/cart-store.ts', 'features/discovery/favorites-store.ts', 'services/account-state/index.ts']) {
+      assert.doesNotMatch(code(path.join(SRC, ...rel.split('/'))), /AsyncStorage|localStorage|SecureStore|services\/storage/, rel);
+    }
   });
   await test('add-to-cart sheet state: ready / limit reached / sold out follow the session cart', async () => {
     resetCartStore();
@@ -2269,17 +2372,14 @@ async function main() {
     const first = await api.getOrder(three.orders[0].id);
     assert.equal(first?.status, 'placed');
   });
-  await test('payment methods: only QR bank transfer is enabled, the rest are disabled with "Sắp có"', async () => {
+  await test('payment methods: QR bank transfer and cash are the two choices; e-wallet and card are not offered', async () => {
     const methods = await paymentService.listPaymentMethods();
-    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr']);
-    for (const m of methods.filter((x) => x.id !== 'bank_qr')) {
-      assert.equal(m.enabled, false, m.id);
-      assert.equal(m.badge, 'Sắp có', m.id);
-    }
-    assert.deepEqual(methods.map((m) => m.id).sort(), ['bank_qr', 'card', 'cash', 'e_wallet']);
+    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr', 'cash']);
+    assert.deepEqual(methods.map((m) => m.id), ['bank_qr', 'cash'], 'exactly two methods are listed');
+    assert.deepEqual(methods.map((m) => m.label), ['Chuyển khoản QR ngân hàng', 'Tiền mặt tại quán']);
     await startCheckout(['bag_01']);
     const before = await orderCount();
-    for (const id of ['card', 'e_wallet', 'cash'] as const) {
+    for (const id of ['card', 'e_wallet'] as const) {
       const r = await placeCheckout({ method: id });
       assert.ok(!r.ok && r.reason === 'method_unavailable', id);
     }
@@ -2290,7 +2390,61 @@ async function main() {
     assert.match(screen, /PaymentMethodRow/);
     assert.match(screen, /m\.enabled/);
     assert.match(screen, /Tiếp tục thanh toán/);
+    assert.match(screen, /onPress=\{\(\) => setChoice\(m\.id\)\}/); // the customer picks between the two
+    assert.match(screen, /Đặt đơn · trả tiền mặt tại quán/);
     resetCartStore();
+  });
+  await test('D-33 cash: orders are confirmed at checkout with their pickup QR, paid when the bags are received; no payment QR, no refund on cancel', async () => {
+    await startCheckout(['bag_01', 'bag_04']); // two restaurants
+    const result = await placeCheckout({ method: 'cash' });
+    assert.ok(result.ok);
+    if (!result.ok) return;
+    assert.equal(result.session, null, 'no payment session');
+    assert.equal(result.route, paymentSuccessRoute(result.orders[0].id), 'straight to the confirmation, not the payment QR');
+    assert.equal(getCart().items.length, 0, 'cart cleared');
+    assert.equal(result.orders.length, 2);
+    for (const o of result.orders) {
+      assert.equal(o.status, 'paid', 'lifecycle stays linear: placed -> paid (= confirmed)');
+      assert.equal(o.paymentMethod, 'cash');
+      assert.equal(o.paymentStatus, 'pending', 'money is not collected yet');
+      assert.equal(o.pickupQr?.kind, 'pickup');
+      assert.ok(o.statusHistory.placed && o.statusHistory.paid);
+      assert.equal(isOrderConfirmed(o), true);
+      assert.equal(getOrderStatusLabel(o.status, o.paymentMethod), 'Đã xác nhận đơn');
+      await assert.rejects(() => paymentService.createPayment({ orderId: o.id, orderCode: o.orderCode, amount: o.money.total, method: 'cash' }), /not available/);
+    }
+    assert.notEqual(result.orders[0].pickupQr!.token, result.orders[1].pickupQr!.token);
+    const progress = getCheckoutProgress(await api.listOrders(), result.checkoutId, result.orders[0].id);
+    assert.equal(progress.nextToPay, null, 'nothing left to pay online');
+    assert.equal(progress.paid.length, 2);
+    assert.equal(resolveOrderRoute(result.orders[0]), `/order/${result.orders[0].id}/status`);
+
+    // first order: restaurant prepares, staff scans, customer receives -> paid in cash
+    const [first, second] = result.orders;
+    await api.simulateRestaurantProgress(first.id);
+    await api.simulateRestaurantProgress(first.id);
+    await api.verifyPickupQr(first.id, first.pickupQr!.token);
+    const verified = (await api.getOrder(first.id))!;
+    assert.equal(verified.status, 'qr_verified');
+    assert.equal(verified.paymentStatus, 'pending');
+    const done = await api.completePickup(first.id);
+    assert.equal(done.status, 'picked_up');
+    assert.equal(done.paymentStatus, 'success', 'cash handed over at pickup');
+
+    // second order: cancelled before the restaurant starts -> nothing to refund
+    const cancelled = await api.cancelOrder(second.id, 'Tôi đổi ý');
+    assert.equal(cancelled.status, 'cancelled');
+    assert.equal(cancelled.cancellation?.refund.status, 'none');
+    assert.equal(cancelled.cancellation?.refund.amount, 0);
+
+    // a bank-transfer order is untouched by all this
+    assert.equal(getOrderStatusLabel('paid', 'bank_qr'), 'Đã thanh toán');
+    assert.equal(getTimelineSteps('paid', { placed: 'x', paid: 'y' }, 'cash')[1].label, 'Đã xác nhận đơn');
+    assert.equal(getTimelineSteps('paid', { placed: 'x', paid: 'y' })[1].label, 'Đã thanh toán');
+    const success = code(path.join(APP, 'order', '[orderId]', 'payment-success.tsx'));
+    assert.match(success, /Đặt đơn thành công/);
+    assert.match(success, /Tiền mặt tại quán/);
+    assert.match(code(path.join(SRC, 'features', 'checkout', 'use-payment-success.ts')), /isOrderConfirmed\(found\)/);
   });
   await test('failed checkout (bag no longer available) keeps the cart and creates no order', async () => {
     await startCheckout(['bag_01'], 1);
@@ -3235,7 +3389,7 @@ async function main() {
     assert.match(code(path.join(APP, 'account', 'edit.tsx')), /router\.back\(\)/); // save → back to Account
     assert.match(read(path.join(APP, '_layout.tsx')), /<Stack\.Screen name="account" \/>/);
     // unsupported reference screens were not added just to grow the route count
-    for (const missing of ['wallet', 'impact', 'notification-settings', 'settings', 'help', 'support', 'legal', 'saved']) {
+    for (const missing of ['wallet', 'impact', 'notification-settings', 'settings', 'help', 'support', 'legal', 'promo']) {
       assert.ok(!fs.existsSync(path.join(APP, 'account', `${missing}.tsx`)), missing);
     }
     assert.ok(!fs.existsSync(path.join(APP, 'order', '[orderId]', 'review.tsx')));
@@ -3720,6 +3874,70 @@ async function main() {
     assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|<AiOrb|<DraggableAiOrb/);
     assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'category-browse.ts')), /@\/data|@\/services|expo-router/);
   });
+  await test('"Nhà hàng gần bạn": Home\'s "Xem tất cả" opens the full list with favourite hearts; thin hidden-tab route', async () => {
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress=\{\(\) => router\.navigate\('\/nearby'\)\}/);
+    const screen = code(path.join(APP, '(main)', 'nearby.tsx'));
+    assert.match(screen, /useNearbyRestaurants\(\)/);
+    assert.match(screen, /favorites\.toggle\('restaurant', listing\.restaurant\.id\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    assert.match(screen, /router\.navigate\('\/home'\)/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|<AiOrb|<DraggableAiOrb/);
+    const hook = code(path.join(SRC, 'features', 'discovery', 'use-nearby-restaurants.ts'));
+    assert.match(hook, /swapHomeRestaurants\(getHomeView\(listings, area\)\.restaurants\)/); // all categories, Home's order
+    const card = code(path.join(SRC, 'components', 'restaurant', 'RestaurantListCard.tsx'));
+    assert.match(card, /onToggleFavorite \?/);
+    assert.doesNotMatch(card, /@\/features|@\/services|expo-router|#[0-9A-Fa-f]{6}/);
+    // the heart is the same session favourite as Home's cards
+    resetFavoritesStore();
+    toggleFavorite('restaurant', 'res_02');
+    assert.ok(getFavorites().has(favoriteKey('restaurant', 'res_02')));
+    resetFavoritesStore();
+  });
+  await test('"Phổ biến hôm nay": Home\'s "Xem tất cả" opens the full bag list; bags have no favourite heart', async () => {
+    const listings = await catalog();
+    const all = getAllPopularBags(listings);
+    const buyable = listings.reduce((n, l) => n + l.bags.filter((b) => b.left > 0).length, 0);
+    assert.equal(all.length, buyable, 'every bag that can still be bought, no cap');
+    assert.ok(all.every((p) => p.bag.left > 0));
+    assert.deepEqual(all.slice(0, 6).map((p) => p.bag.id), getPopularBags(listings).map((p) => p.bag.id), 'same order as Home');
+    assert.match(getPopularBagSubtitle(all[0]), /^.+ · Còn \d+ túi · nhận /);
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress=\{\(\) => router\.navigate\('\/popular'\)\}/);
+    assert.doesNotMatch(home, /'food-bag', bag\.id/);
+    const screen = code(path.join(APP, '(main)', 'popular.tsx'));
+    assert.match(screen, /usePopularBags\(\)/);
+    assert.match(screen, /pathname: '\/food-bag\/\[id\]'/);
+    assert.match(screen, /router\.navigate\('\/home'\)/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|onToggleFavorite|<AiOrb|<DraggableAiOrb/);
+    assert.doesNotMatch(code(path.join(SRC, 'components', 'food-bag', 'PopularBagCard.tsx')), /FavoriteButton|onToggleFavorite/);
+  });
+  await test('D-34 Account rows: "Nhà hàng đã lưu" is real (the account\'s hearts); the rows without a screen are marked "Sắp có" and not tappable', async () => {
+    const listings = await catalog();
+    resetFavoritesStore();
+    assert.deepEqual(getSavedRestaurants(listings, getFavorites()), []);
+    toggleFavorite('restaurant', 'res_04');
+    toggleFavorite('restaurant', 'res_02');
+    toggleFavorite('restaurant', 'res_not_in_catalog');
+    assert.deepEqual(getSavedRestaurants(listings, getFavorites()).map((l) => l.restaurant.id), ['res_02', 'res_04'], 'catalog order, unknown ids ignored');
+    assert.equal(JSON.stringify(await catalog()), JSON.stringify(listings));
+    resetFavoritesStore();
+    const account = code(path.join(APP, '(main)', 'account.tsx'));
+    assert.match(account, /title="Nhà hàng đã lưu"/);
+    assert.match(account, /router\.push\('\/account\/saved'\)/);
+    assert.match(account, /saved\.restaurants\.length/);
+    for (const title of ['Ví & thẻ thanh toán', 'Mã giảm giá của tôi', 'Thông báo', 'Cài đặt chung', 'Trợ giúp', 'Điều khoản & bảo mật']) assert.match(account, new RegExp(title), title);
+    assert.match(account, /disabled trailing=\{<Badge label="Sắp có" tone="gray" \/>\}/);
+    assert.doesNotMatch(account, /walletBalance|128\.000/); // no made-up wallet balance or voucher count
+    const screen = code(path.join(APP, 'account', 'saved.tsx'));
+    assert.match(screen, /useSavedRestaurants\(\)/);
+    assert.match(screen, /favorites\.toggle\('restaurant', listing\.restaurant\.id\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|#[0-9A-Fa-f]{6}/);
+  });
   await test('"Danh mục món ăn": Home links to it; the screen is thin, hidden from the tab bar and has loading / error states', () => {
     const home = code(path.join(APP, '(main)', 'home.tsx'));
     assert.match(home, /<HomeLink label="Danh mục món ăn" onPress=\{\(\) => router\.navigate\('\/categories'\)\}/);
@@ -3752,12 +3970,12 @@ async function main() {
     // restaurants of the bags are the real owners
     for (const p of popular) assert.equal(p.bag.restaurantId, p.restaurant.id);
   });
-  await test('Favourites (heart buttons): session toggle, per kind and id, cleared by logout; no persistence', async () => {
+  await test('Favourites (restaurant hearts): toggle per restaurant, cleared from the device by logout', async () => {
     resetFavoritesStore();
     assert.equal(getFavorites().size, 0);
     assert.equal(toggleFavorite('restaurant', 'res_01'), true);
-    assert.equal(toggleFavorite('food-bag', 'res_01'), true); // same id, other kind
-    assert.deepEqual([...getFavorites()].sort(), [favoriteKey('food-bag', 'res_01'), favoriteKey('restaurant', 'res_01')].sort());
+    assert.equal(toggleFavorite('restaurant', 'res_02'), true);
+    assert.deepEqual([...getFavorites()].sort(), [favoriteKey('restaurant', 'res_01'), favoriteKey('restaurant', 'res_02')]);
     assert.equal(toggleFavorite('restaurant', 'res_01'), false);
     assert.equal(getFavorites().size, 1);
     signOut();
@@ -3771,7 +3989,7 @@ async function main() {
     assert.ok(order.every((i) => i >= 0), 'all sections present: ' + order.join(','));
     assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in reference order');
     assert.match(home, /placeholder="Tìm kiếm món ăn, nhà hàng\.\.\."/);
-    assert.match(home, /rightIcon="filter"/);
+    assert.doesNotMatch(home, /rightIcon=/); // the search bar has no filter icon
     assert.match(home, /router\.push\('\/search'\)/);
     assert.match(home, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(home, /pathname: '\/food-bag\/\[id\]'/);

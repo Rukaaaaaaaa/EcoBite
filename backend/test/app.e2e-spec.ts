@@ -757,6 +757,59 @@ describe('EcoBite API (e2e)', () => {
       expect(await bagLeft('bag_04')).toBe(2);
     });
 
+    it('D-32: an account keeps its cart and favourites; another account never sees them', async () => {
+      expect((await authed('get', '/me/state').expect(200)).body).toEqual({
+        cart: [],
+        favorites: [],
+      });
+      const saved = (
+        await http()
+          .put('/api/me/cart')
+          .set('Authorization', `Bearer ${token}`)
+          .send({
+            // the app sends its whole cart: extra fields are dropped
+            items: [
+              { foodBagId: 'bag_01', quantity: 2, ownBox: true, name: 'x', unitPrice: 1 },
+            ],
+            pickupSlots: {},
+          })
+          .expect(200)
+      ).body;
+      expect(saved.cart).toEqual([
+        { foodBagId: 'bag_01', quantity: 2, ownBox: true },
+      ]);
+      await http()
+        .put('/api/me/favorites')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ favorites: ['restaurant:res_02', 'restaurant:res_02'] })
+        .expect(200);
+      expect((await authed('get', '/me/state').expect(200)).body).toEqual({
+        cart: [{ foodBagId: 'bag_01', quantity: 2, ownBox: true }],
+        favorites: ['restaurant:res_02'],
+      });
+
+      // malformed input is refused, nothing changes
+      await http()
+        .put('/api/me/cart')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ items: [{ foodBagId: 'bag_01', quantity: 0, ownBox: false }] })
+        .expect(400);
+      await http()
+        .put('/api/me/favorites')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ favorites: ['<script>'] })
+        .expect(400);
+      await http().get('/api/me/state').expect(401);
+
+      // emptying is saved too
+      await http()
+        .put('/api/me/cart')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ items: [] })
+        .expect(200);
+      expect((await authed('get', '/me/state').expect(200)).body.cart).toEqual([]);
+    });
+
     it('real time: pickup times the clock has reached are not offered and cannot be ordered', async () => {
       const morning = todayAt('10:00');
       try {
@@ -874,10 +927,80 @@ describe('EcoBite API (e2e)', () => {
       await authed('post', `/orders/${order.id}/payments`).send({}).expect(409);
     });
 
-    it('only QR bank transfer is enabled', async () => {
+    it('only a QR bank transfer has a payment session (card is not offered, cash is paid at the counter)', async () => {
       const order = await placeOrder();
       await authed('post', `/orders/${order.id}/payments`)
         .send({ method: 'card' })
+        .expect(400);
+      await authed('post', `/orders/${order.id}/payments`)
+        .send({ method: 'cash' })
+        .expect(400);
+      const methods = (await http().get('/api/payment-methods').expect(200))
+        .body as { id: string; enabled: boolean }[];
+      expect(methods.map((m) => [m.id, m.enabled])).toEqual([
+        ['bank_qr', true],
+        ['cash', true],
+      ]);
+    });
+
+    it('D-33 cash: confirmed at checkout with a pickup QR, paid when the bags are received, nothing to refund on cancel', async () => {
+      const left = await bagLeft('bag_01');
+      const { orders } = (
+        await authed('post', '/checkout')
+          .send({
+            ...cart(
+              [
+                { foodBagId: 'bag_01', quantity: 1 },
+                { foodBagId: 'bag_04', quantity: 1 },
+              ],
+              { res_01: '18:30', res_03: '18:00' },
+            ),
+            paymentMethod: 'cash',
+          })
+          .expect(201)
+      ).body;
+      expect(orders).toHaveLength(2);
+      for (const o of orders) {
+        expect(o).toMatchObject({
+          status: 'paid',
+          paymentMethod: 'cash',
+          paymentStatus: 'pending',
+          pickupQr: { kind: 'pickup', verifiedAt: null },
+        });
+        expect(Object.keys(o.statusHistory)).toEqual(['placed', 'paid']);
+        // no payment QR for a cash order
+        await authed('post', `/orders/${o.id}/payments`).send({}).expect(409);
+      }
+      expect(await bagLeft('bag_01')).toBe(left - 1);
+
+      const [first, second] = orders;
+      await http().post(`/api/dev/orders/${first.id}/advance`).expect(200);
+      await http().post(`/api/dev/orders/${first.id}/advance`).expect(200);
+      await http()
+        .post(`/api/dev/orders/${first.id}/staff-scan`)
+        .send({})
+        .expect(200);
+      const done = (
+        await authed('post', `/orders/${first.id}/confirm-received`).expect(200)
+      ).body;
+      expect(done).toMatchObject({ status: 'picked_up', paymentStatus: 'success' });
+
+      // a cash order waits for its pickup time: it is never swept as an unpaid hold
+      const cancelled = (
+        await authed('post', `/orders/${second.id}/cancel`)
+          .send({ reason: 'Tôi đổi ý' })
+          .expect(200)
+      ).body;
+      expect(cancelled).toMatchObject({
+        status: 'cancelled',
+        cancellation: { refund: { status: 'none', amount: 0 } },
+      });
+
+      await authed('post', '/checkout')
+        .send({
+          ...cart([{ foodBagId: 'bag_01', quantity: 1 }], { res_01: '18:30' }),
+          paymentMethod: 'card',
+        })
         .expect(400);
     });
 

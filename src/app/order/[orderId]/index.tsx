@@ -116,7 +116,7 @@ export default function OrderDetailScreen() {
               </AppText>
             ) : null}
           </View>
-          <StatusBadge status={order.status} />
+          <StatusBadge status={order.status} paymentMethod={order.paymentMethod} />
         </Card>
 
         <Card style={{ gap: Spacing.s10 }}>

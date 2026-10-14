@@ -2,6 +2,48 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-34 — Account lists the design's rows; only "Nhà hàng đã lưu" gets a screen for now
+
+**Context.** The Account design (Figma 24:6758, reference 10.1) lists more rows than the app had: saved restaurants, wallet & cards, promo codes, notifications, settings, help, terms.
+
+**Decision.**
+- **Account shows all of them**, in the design's two cards. "Đơn hàng của tôi" (count) and **"Nhà hàng đã lưu"** (count) are real. The six rows whose screens do not exist (wallet & cards, promo codes, notifications, settings, help, terms) are **shown dimmed with a "Sắp có" badge and are not tappable**: no dead buttons, no invented numbers (the design's wallet balance and voucher count are not shown). Each becomes tappable when its screen is built.
+- **"Nhà hàng đã lưu" = `/account/saved`** (`app/account/saved.tsx`, reference 3.10; 40 routes): the catalog restaurants the account gave a heart (`getSavedRestaurants`, `useSavedRestaurants`), i.e. the favourites saved per account (D-32). A heart there removes the restaurant from the list; the empty state leads to "Nhà hàng gần bạn".
+- The rows "Thông tin cá nhân" and "Khu vực mặc định" were removed, as in the design: both are in Edit Profile, opened by "Sửa". The header gear and the impact card's "Xem chi tiết" are not added (no settings / impact-detail screen).
+- Icons for the new rows are the reference's own paths (`wallet`, `ticket`, `settings`, `help`, `terms`).
+
+## D-33 — Cash at the restaurant is a real payment method (two methods only)
+
+**Context.** The payment method screen listed four methods with only QR bank transfer enabled (D-4, D-10). The product now offers exactly two, both usable: QR bank transfer and cash at the restaurant. E-wallet and card are not listed.
+
+**Decision.**
+- **A cash order skips the payment QR.** Checkout with `paymentMethod: 'cash'` (`api.checkout`, `POST /api/checkout`) creates the orders already confirmed: `placed -> paid` in the same step, with their pickup QR, `paymentMethod: 'cash'` and **`paymentStatus: 'pending'`**. The lifecycle stays linear and gains no state (D-2): for a cash order `paid` means "confirmed", and the app labels it "Đã xác nhận đơn" (`getOrderStatusLabel`) instead of "Đã thanh toán". Pure rule `confirmCashOrder` in `utils/order-lifecycle.ts`, copied in `backend/src/domain/order-lifecycle.ts`.
+- **The money is collected at pickup.** `picked_up` ("Tôi đã nhận đủ túi") sets a cash order's `paymentStatus` to `success` (`transitionOrder`). Until then the screens say "Trả tiền mặt tại quán", never "Đã thanh toán".
+- **No payment session, no hold timer.** `createPayment` refuses `cash` (only a bank transfer has a QR); the 10-minute hold and the expiry sweep only concern `placed` orders, so a cash order waits for its pickup time. A multi-restaurant cash checkout confirms every order at once (the sequential payment of D-18 does not apply) and goes to the confirmation screen ("Đặt đơn thành công"), then Pickup QR as usual (D-3).
+- **Cancelling** a cash order follows the same rule as any order (only before `preparing`); there is nothing to refund (`refund.status: 'none'`).
+- **Known trade-off:** a cash order holds its bags without any money paid, so a customer who never comes costs the restaurant those bags. Nothing limits this yet (no deposit, no cap per account, no automatic release after the pickup time).
+
+## D-32 — The cart and the favourites belong to the account (saved on the server)
+
+**Context.** The cart and the hearts lived in memory only: reloading the app, or logging out and in again, lost them. The product should behave like a real app: what an account added or saved is still there when it comes back.
+
+**Decision.**
+- **Saved per account on the backend**, not on the device: collection `accountstates` (`_id` = user id, `cart` = lines `{ foodBagId, quantity, ownBox }`, `favorites` = keys like `restaurant:res_02`). Routes (JWT): `GET /api/me/state`, `PUT /api/me/cart { items }`, `PUT /api/me/favorites { favorites }`. Nothing is added to the shared `users` documents. D-15 still holds: only the login token is kept on the device.
+- **App:** `features/account/account-sync.ts` (started once in the root layout) follows the auth, cart and favourites stores. Signing in, or the remembered login at launch (D-26), loads the account's state; every later change is saved; **logout only empties the device**, the saved copy comes back at the next login, on any device. Two accounts on one phone never see each other's cart.
+- **A restored cart is re-validated against today's catalog** through the normal add rules: a bag that no longer exists or is sold out is dropped, a quantity above what is left is reduced, name and prices are today's; the saved copy is then brought in line. **Pickup times are not saved** (they are today's and are chosen at checkout, D-30). A completed checkout empties the saved cart with the local one.
+- **Mock (no backend):** the same service kept in memory per account, so it survives logout / login but not a reload; real persistence needs the backend.
+
+## D-31 — "Nhà hàng gần bạn": the full list behind Home's "Xem tất cả" (Figma 41:7)
+
+**Context.** "Xem tất cả" of Home's "Nhà hàng gần bạn" section opened Search. The design gives it its own list.
+
+**Decision.**
+- **Route `/nearby`** (`app/(main)/nearby.tsx`), a hidden screen of the tab navigator like `/categories` (`href: null`, not a tab; tabs and AI orb stay). 38 routes. Back returns to Home; a row opens Restaurant Detail.
+- It lists **every restaurant** in the order of Home's row (selected area first, `useNearbyRestaurants`), whatever category Home is filtered by, with the same row as Search (`RestaurantListCard`).
+- Each row has a **heart** (`RestaurantListCard.favorite` / `onToggleFavorite`): the same session favourite as the hearts on Home's cards (`favorites-store`, no persistence). There is still no "saved restaurants" screen, so the design's hint was reworded to "Chạm biểu tượng trái tim để lưu quán bạn yêu thích."
+- **"Phổ biến hôm nay" has the same kind of list** (added later): "Xem tất cả" of that section opens `/popular` (`app/(main)/popular.tsx`, hidden screen; 39 routes): every bag that can still be bought, in Home's order without the cap of six (`getAllPopularBags`, `usePopularBags`), one row per bag ("quán · Còn N túi · nhận …"); a row opens Food Bag Detail.
+- **Bags have no favourite heart any more**: only restaurants can be saved (`FavoriteKind = 'restaurant'`). The heart was removed from Home's bag cards.
+
 ## D-30 — Pickup times follow the real clock
 
 **Context.** Every pickup time of the day was offered whatever the time: at 17:32 a customer could still choose 16:30.

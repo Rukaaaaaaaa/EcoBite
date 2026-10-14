@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { appConfig, type AppConfig } from '../config/app.config.js';
 import {
+  AccountStateSchema,
   AreaSchema,
   BankTransactionSchema,
   CategorySchema,
@@ -47,6 +48,7 @@ const features = MongooseModule.forFeature([
   { name: Models.Order, schema: OrderSchema },
   { name: Models.Payment, schema: PaymentSchema },
   { name: Models.BankTransaction, schema: BankTransactionSchema },
+  { name: Models.AccountState, schema: AccountStateSchema },
   { name: Models.Counter, schema: CounterSchema },
 ]);
 

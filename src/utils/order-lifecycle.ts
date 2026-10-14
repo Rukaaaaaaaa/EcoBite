@@ -36,9 +36,31 @@ export const transitionOrder = (order: Order, to: OrderStatus, at = new Date()):
   return {
     ...order,
     status: to,
+    // Cash is handed over at the counter: receiving the bags is the moment the order is paid (D-33).
+    paymentStatus: to === 'picked_up' && isCashOrder(order) ? 'success' : order.paymentStatus,
     statusHistory: { ...order.statusHistory, [to]: at.toISOString() },
   };
 };
+
+/** The customer pays cash at the restaurant when collecting (D-33). */
+export const isCashOrder = (order: Pick<Order, 'paymentMethod'>): boolean => order.paymentMethod === 'cash';
+
+/**
+ * The restaurant has the order: it was paid (bank transfer) or confirmed as a cash
+ * order. Everything after `placed` in the main sequence; never `cancelled` / `expired`.
+ */
+export const isOrderConfirmed = (order: Pick<Order, 'status'>): boolean => isMainStatus(order.status) && order.status !== 'placed';
+
+/**
+ * A cash order skips the payment QR: `placed -> paid` at checkout, where `paid` means
+ * "confirmed" and `paymentStatus` stays `pending` until the bags are received. The
+ * caller supplies the pickup QR it issued.
+ */
+export const confirmCashOrder = (order: Order, pickupQr: NonNullable<Order['pickupQr']>, at = new Date()): Order => ({
+  ...transitionOrder({ ...order, paymentMethod: 'cash' }, 'paid', at),
+  paymentStatus: 'pending',
+  pickupQr,
+});
 
 /** A customer may cancel only before the restaurant starts preparing (`placed` / `paid`). */
 export const canCancel = (order: Pick<Order, 'status'>): boolean =>

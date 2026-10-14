@@ -7,18 +7,21 @@ import { Spacing } from '@/constants';
 import { paymentRoute, pickupQrRoute, usePaymentSuccess } from '@/features/checkout';
 import { formatDateVN, formatKg, formatMoney, formatTimeVN } from '@/utils/format';
 import { calcImpact, countBags } from '@/utils/impact';
+import { isCashOrder } from '@/utils/order-lifecycle';
 
 /**
  * 16 Payment Success (reference 7.3). Shows the paid order. When the checkout
  * has more orders waiting for payment (multi-restaurant, D-18) the main button
  * continues to the next payment; once every order is paid it goes straight to
  * Pickup QR (8.3) of the first active order, with no extra step in between (D-3).
+ * A cash order (D-33) lands here too: it is confirmed, not paid, and says so.
  */
 export default function PaymentSuccessScreen() {
   const router = useRouter();
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const { order, restaurant, progress, status } = usePaymentSuccess(orderId);
-  const header = <Header title="Thanh toán" />;
+  const cash = order ? isCashOrder(order) : false;
+  const header = <Header title={cash ? 'Đặt đơn' : 'Thanh toán'} />;
 
   if (status === 'loading') {
     return (
@@ -63,12 +66,15 @@ export default function PaymentSuccessScreen() {
         </BottomActionBar>
       }>
       <View style={{ gap: Spacing.md, paddingBottom: Spacing.lg }}>
-        <PaymentSuccessHero title="Thanh toán thành công" message="Quán đã nhận đơn của bạn và bắt đầu chuẩn bị túi." />
+        <PaymentSuccessHero
+          title={cash ? 'Đặt đơn thành công' : 'Thanh toán thành công'}
+          message={cash ? 'Quán đã nhận đơn và giữ túi cho bạn. Bạn trả tiền mặt khi tới lấy túi.' : 'Quán đã nhận đơn của bạn và bắt đầu chuẩn bị túi.'}
+        />
 
         {multi && progress ? (
           <Card variant="mint">
             <AppText variant="bodyStrong" color="primaryText" style={{ fontSize: 12.5 }}>
-              {`Đã thanh toán ${progress.paid.length}/${progress.orders.length} đơn`}
+              {`${cash ? 'Đã xác nhận' : 'Đã thanh toán'} ${progress.paid.length}/${progress.orders.length} đơn`}
             </AppText>
             <AppText variant="caption" color="primaryText" style={{ fontSize: 11 }}>
               {next ? 'Còn đơn của quán khác cần thanh toán. Mỗi quán có mã QR nhận hàng riêng.' : 'Bạn sẽ có một mã QR nhận hàng riêng cho từng quán.'}
@@ -78,8 +84,8 @@ export default function PaymentSuccessScreen() {
 
         <Card style={{ gap: 2 }}>
           <PriceRow label="Mã đơn" value={order.orderCode} />
-          <PriceRow label="Đã thanh toán" value={formatMoney(order.money.total)} />
-          <PriceRow label="Cách thanh toán" value="Chuyển khoản QR" />
+          <PriceRow label={cash ? 'Trả tại quán' : 'Đã thanh toán'} value={formatMoney(order.money.total)} />
+          <PriceRow label="Cách thanh toán" value={cash ? 'Tiền mặt tại quán' : 'Chuyển khoản QR'} />
           {order.statusHistory.paid ? <PriceRow label="Lúc" value={`${formatTimeVN(order.statusHistory.paid)} · ${formatDateVN(order.statusHistory.paid)}`} /> : null}
         </Card>
 

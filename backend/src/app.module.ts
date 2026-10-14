@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 
 import { AppController } from './app.controller.js';
+import { AccountStateModule } from './account-state/account-state.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { appConfig } from './config/app.config.js';
@@ -24,6 +25,7 @@ const devRoutes = appConfig().devRoutes;
     AuthModule,
     CatalogModule,
     OrdersModule,
+    AccountStateModule,
     PaymentsModule,
     ...(devRoutes ? [DevModule] : []),
   ],

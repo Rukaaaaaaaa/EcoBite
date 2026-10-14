@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 
 import { WebMobileFrame } from '@/components/common';
 import { Colors } from '@/constants';
+import { useAccountSync } from '@/features/account';
 import { useAuthGate, useSessionRestored } from '@/features/auth';
 
 SplashScreen.preventAutoHideAsync();
@@ -30,6 +31,8 @@ export default function RootLayout() {
   const restored = useSessionRestored();
   const ready = (fontsLoaded || fontError) && restored;
   useAuthGate();
+  // The cart and favourites follow the account (D-32): loaded at login / launch, saved on every change.
+  useAccountSync();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

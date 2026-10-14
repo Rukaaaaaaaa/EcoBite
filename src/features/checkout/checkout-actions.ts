@@ -69,7 +69,7 @@ export async function retryOrderPayment(orderId: string): Promise<PaymentSession
 export const paymentRoute = (orderId: string) => `/order/${orderId}/payment` as const;
 
 export type PlaceCheckoutResult =
-  | { ok: true; checkoutId: string; orders: Order[]; session: PaymentSession | null; route: ReturnType<typeof paymentRoute> }
+  | { ok: true; checkoutId: string; orders: Order[]; session: PaymentSession | null; route: ReturnType<typeof paymentRoute> | ReturnType<typeof paymentSuccessRoute> }
   | { ok: false; reason: keyof typeof CHECKOUT_MESSAGES; message: string };
 
 /**
@@ -78,6 +78,8 @@ export type PlaceCheckoutResult =
  * the orders are committed (never earlier, never on failure), then creates the
  * payment session of the FIRST order. The other orders are paid afterwards, one
  * QR at a time (D-18); their sessions are created when their turn comes.
+ * With `method: 'cash'` (D-33) the orders come back confirmed and the customer
+ * goes straight to the confirmation screen: no payment session, no QR.
  */
 export async function placeCheckout(input: { method?: PaymentMethodId } = {}): Promise<PlaceCheckoutResult> {
   const method = input.method ?? 'bank_qr';
@@ -93,13 +95,15 @@ export async function placeCheckout(input: { method?: PaymentMethodId } = {}): P
 
   let created;
   try {
-    created = await api.checkout({ cart, userId: getAuthState().account?.id });
+    created = await api.checkout({ cart, userId: getAuthState().account?.id, paymentMethod: method === 'cash' ? 'cash' : 'bank_qr' });
   } catch {
     return fail('unavailable');
   }
   clearCart(); // orders are committed: the cart must not still hold them
 
   const [first] = created.orders;
+  // Cash (D-33): every order is already confirmed with its pickup QR; there is no payment QR to show.
+  if (method === 'cash') return { ok: true, checkoutId: created.checkoutId, orders: created.orders, session: null, route: paymentSuccessRoute(first.id) };
   let session: PaymentSession | null = null;
   try {
     session = await ensurePaymentSession(first, method);
