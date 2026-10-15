@@ -7,7 +7,7 @@ import { AppText, BottomActionBar, Button, Card, ConfirmDialog, EmptyState, Erro
 import { CartItem, CartRestaurantSection, CartSummary } from '@/components/cart';
 import { Colors, Radius, Spacing } from '@/constants';
 import { APP_CITY } from '@/constants/policy';
-import { removeCartItem, setCartItemQuantity, useCartView, type CartViewItem } from '@/features/cart';
+import { CART_MESSAGES, removeCartItem, setCartItemOwnBox, setCartItemQuantity, useCartView, type CartViewItem } from '@/features/cart';
 import { useAuth } from '@/features/auth';
 import { formatMoney } from '@/utils/format';
 
@@ -83,8 +83,11 @@ export default function CartScreen() {
                   art={entry.art}
                   image={getFoodBagImage(entry.item.foodBagId)}
                   summary={entry.summary}
+                  unitPayable={entry.unitPayable}
+                  ownBoxHint={CART_MESSAGES.ownBoxHint}
                   maxQuantity={entry.maxQuantity}
                   onChangeQuantity={(next) => setCartItemQuantity(entry.item.foodBagId, next, entry.maxQuantity)}
+                  onChangeOwnBox={(next) => setCartItemOwnBox(entry.item.foodBagId, next)}
                   onRemove={() => setPendingRemove({ entry, restaurantName: group.restaurantName })}
                 />
               ))}

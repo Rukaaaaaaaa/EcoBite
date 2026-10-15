@@ -16,6 +16,7 @@ import type { AiService } from './types';
  * falls through to the generic fallback.
  */
 export const mockAiService: AiService = {
+  kind: 'mock',
   async sendMessage({ text }) {
     await delay(600);
 

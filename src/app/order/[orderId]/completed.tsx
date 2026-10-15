@@ -75,7 +75,7 @@ export default function OrderCompletedScreen() {
         <Card style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 4 }}>
             <AppText variant="cardTitle">Đơn hàng</AppText>
-            <StatusBadge status={order.status} />
+            <StatusBadge status={order.status} paymentMethod={order.paymentMethod} />
           </View>
           <PriceRow label="Mã đơn" value={order.orderCode} />
           <PriceRow label="Nhà hàng" value={restaurant?.name ?? 'Nhà hàng'} />

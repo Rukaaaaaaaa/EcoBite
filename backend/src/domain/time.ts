@@ -36,6 +36,12 @@ export const toMinutes = (time: TimeOfDay): number => {
 export const fromMinutes = (minutes: number): TimeOfDay =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
+/** Minutes since midnight in business time (17:32 -> 1052). */
+export const toBusinessMinutes = (at: Date): number => {
+  const p = parts(at);
+  return Number(p.hour) * 60 + Number(p.minute);
+};
+
 export const addMinutes = (at: Date, minutes: number): Date => new Date(at.getTime() + minutes * 60_000);
 
 /** Vietnam is UTC+7 all year (no daylight saving). */

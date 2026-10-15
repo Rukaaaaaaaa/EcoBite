@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { AppText, BottomActionBar, Button, Card, Header, LoadingState, PriceRow, Screen } from '@/components/common';
 import { PickupGateState, PickupQrCard } from '@/components/order';
 import { Colors, Spacing } from '@/constants';
-import { ORDER_STATUS_LABEL } from '@/constants/order-status';
+import { getOrderStatusLabel } from '@/constants/order-status';
 import { getOrderPosition, getPickupStage, pickupRoutes, usePickupScreen } from '@/features/pickup';
 import { useBack } from '@/hooks';
 
@@ -96,7 +96,7 @@ export default function PickupQrScreen() {
           <PriceRow label="Nhà hàng" value={restaurantName} />
           <PriceRow label="Túi" value={order.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')} />
           <PriceRow label="Khung giờ" value={order.pickupSlot.label} />
-          <PriceRow label="Trạng thái" value={ORDER_STATUS_LABEL[order.status]} />
+          <PriceRow label="Trạng thái" value={getOrderStatusLabel(order.status, order.paymentMethod)} />
         </Card>
 
         <Card variant="outline">

@@ -1,4 +1,4 @@
-import { ORDER_STATUS_LABEL, ORDER_STATUS_SEQUENCE } from '@/constants/order-status';
+import { ORDER_STATUS_SEQUENCE, getOrderStatusLabel } from '@/constants/order-status';
 import type { IsoDateString, OrderState, OrderStatus } from '@/types';
 
 export type TimelineStepState = 'done' | 'current' | 'pending';
@@ -19,6 +19,8 @@ export interface TimelineStep {
 export const getTimelineSteps = (
   status: OrderState,
   history: Partial<Record<OrderState, IsoDateString>>,
+  /** A cash order's second step reads "Đã xác nhận đơn" (D-33). */
+  paymentMethod?: string,
 ): TimelineStep[] => {
   const terminalException = status === 'cancelled' || status === 'expired';
   const currentStatus = terminalException
@@ -28,6 +30,6 @@ export const getTimelineSteps = (
     const reachedAt = history[step];
     const state: TimelineStepState =
       reachedAt !== undefined ? 'done' : step === currentStatus ? 'current' : 'pending';
-    return { status: step, label: ORDER_STATUS_LABEL[step], state, reachedAt };
+    return { status: step, label: getOrderStatusLabel(step, paymentMethod), state, reachedAt };
   });
 };

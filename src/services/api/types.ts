@@ -38,7 +38,13 @@ export interface EcoBiteApi {
    * order (status `placed`) per restaurant, all sharing one `checkoutId`.
    * Rejects if a bag is unavailable or a restaurant has no pickup slot.
    */
-  checkout(input: { cart: Cart; /** Signed-in account that owns the orders (default: the demo user). */ userId?: string }): Promise<CheckoutResult>;
+  checkout(input: {
+    cart: Cart;
+    /** Signed-in account that owns the orders (default: the demo user). */
+    userId?: string;
+    /** `cash`: the orders are confirmed at once, with their pickup QR, and paid at the restaurant (D-33). Default `bank_qr`. */
+    paymentMethod?: 'bank_qr' | 'cash';
+  }): Promise<CheckoutResult>;
   /** All orders, newest first; `userId` limits them to one account (Order History). */
   listOrders(filter?: { userId?: string }): Promise<Order[]>;
   getOrder(id: string): Promise<Order | null>;

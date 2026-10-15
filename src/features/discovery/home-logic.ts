@@ -106,7 +106,7 @@ export interface PopularBag {
  * "Phổ biến hôm nay": bags that can still be bought (never a sold-out one), best-rated
  * restaurant first, then the biggest discount, then catalog order. Pure; no new data.
  */
-export function getPopularBags(listings: readonly RestaurantListing[], limit = 6): PopularBag[] {
+export function getPopularBags(listings: readonly RestaurantListing[], limit: number = 6): PopularBag[] {
   const all = listings.flatMap(({ restaurant, bags }) =>
     bags
       .filter((bag) => bag.left > 0)
@@ -122,6 +122,13 @@ export function getPopularBags(listings: readonly RestaurantListing[], limit = 6
     .slice(0, limit)
     .map(({ entry }) => entry);
 }
+
+/** Every popular bag (no cap), for the "Phổ biến hôm nay" list behind Home's "Xem tất cả". */
+export const getAllPopularBags = (listings: readonly RestaurantListing[]): PopularBag[] => getPopularBags(listings, Number.POSITIVE_INFINITY);
+
+/** The second line of a bag row: "Bếp Nhà Lá · Còn 3 túi · nhận 17:30 – 19:30". */
+export const getPopularBagSubtitle = ({ bag, restaurant }: PopularBag): string =>
+  `${restaurant.name} · Còn ${bag.left} túi · nhận ${bag.pickupWindow.label}`;
 
 /**
  * Home-only display order: "Bếp Nhà Lá" (res_01) and "Cơm Niêu Quê" (res_04) trade

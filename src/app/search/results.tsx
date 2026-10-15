@@ -18,6 +18,11 @@ import {
   TOP_RATED_MIN,
   countActiveFilters,
   emptySearchFilters,
+  formatPriceInput,
+  getPriceRangeError,
+  matchPriceRange,
+  setPriceBound,
+  setPriceRange,
   type SearchFilters,
   type SearchSort,
 } from '@/utils/search-refine';
@@ -161,12 +166,17 @@ export default function SearchResultsScreen() {
         visible={sheet === 'filter'}
         priceOptions={PRICE_OPTIONS}
         distanceOptions={DISTANCE_OPTIONS}
-        price={filters.priceRange}
+        price={matchPriceRange(filters)}
+        minPriceText={formatPriceInput(filters.minPrice)}
+        maxPriceText={formatPriceInput(filters.maxPrice)}
+        priceError={getPriceRangeError(filters)}
         distanceKm={filters.maxDistanceKm}
         topRatedOnly={filters.topRatedOnly}
         topRatedLabel={`Đánh giá từ ${TOP_RATED_MIN.toString().replace('.', ',')} sao`}
         resultCount={results.length}
-        onPrice={(priceRange) => setFilters((f) => ({ ...f, priceRange }))}
+        onPrice={(key) => setFilters((f) => setPriceRange(f, key))}
+        onMinPriceText={(text) => setFilters((f) => setPriceBound(f, 'minPrice', text))}
+        onMaxPriceText={(text) => setFilters((f) => setPriceBound(f, 'maxPrice', text))}
         onDistance={(maxDistanceKm) => setFilters((f) => ({ ...f, maxDistanceKm }))}
         onTopRated={(topRatedOnly) => setFilters((f) => ({ ...f, topRatedOnly }))}
         onReset={() => setFilters(emptySearchFilters)}

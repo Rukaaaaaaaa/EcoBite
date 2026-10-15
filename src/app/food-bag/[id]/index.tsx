@@ -23,7 +23,7 @@ import { BagContentsList, BagImpactTiles, FoodBagPrice } from '@/components/food
 import { RestaurantListCard } from '@/components/restaurant';
 import { Radius, Sizes, Spacing } from '@/constants';
 import { IMPACT_PER_BAG } from '@/constants/policy';
-import { useCartNotice } from '@/features/cart';
+import { clearCartNotice, useCartNotice } from '@/features/cart';
 import { getBagAvailability, getStockLabel, summarizeAllergens, useFoodBag } from '@/features/food-bag';
 import { useBack } from '@/hooks';
 import { calcDiscountPercent, formatDistance, formatKg, formatMoney } from '@/utils/format';
@@ -130,7 +130,17 @@ export default function FoodBagDetailScreen() {
         <View>
           {/* Zero-height anchor: the confirmation floats just above the action bar. */}
           <View style={{ height: 0 }}>
-            <Toast message={cartNotice} bottom={Spacing.md} />
+            <Toast
+              message={cartNotice}
+              bottom={Spacing.md}
+              action={{
+                label: 'Xem giỏ hàng',
+                onPress: () => {
+                  clearCartNotice();
+                  router.dismissTo('/cart');
+                },
+              }}
+            />
           </View>
           <BottomActionBar>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>

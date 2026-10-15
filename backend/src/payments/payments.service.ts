@@ -61,7 +61,8 @@ export class PaymentsService {
    * one (also the retry after a failure). Only `placed` orders can be paid.
    */
   async createPayment(userId: string, orderId: string, method: PaymentMethodId = 'bank_qr'): Promise<PaymentSession> {
-    if (!PAYMENT_METHODS.find((m) => m.id === method)?.enabled) {
+    // Cash is paid at the counter (D-33): only a bank transfer has a payment session and a QR.
+    if (method !== 'bank_qr' || !PAYMENT_METHODS.find((m) => m.id === method)?.enabled) {
       throw new DomainError('payment_method_unavailable', `Payment method not available: ${method}`, 400);
     }
     const order = await this.orders.getOrder(userId, orderId);

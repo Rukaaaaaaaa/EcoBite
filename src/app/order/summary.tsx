@@ -78,7 +78,7 @@ export default function OrderSummaryScreen() {
         {view.orderCount > 1 ? (
           <Card variant="warning">
             <AppText variant="caption" style={{ color: Colors.warningNote, lineHeight: 18 }}>
-              {`Bạn đang đặt ${view.orderCount} đơn riêng, mỗi quán một đơn. Bạn sẽ thanh toán lần lượt từng đơn bằng mã QR riêng, sau đó nhận ${view.orderCount} mã QR nhận hàng.`}
+              {`Bạn đang đặt ${view.orderCount} đơn riêng, mỗi quán một đơn. Bạn sẽ nhận ${view.orderCount} mã QR nhận hàng, mỗi quán một mã.`}
             </AppText>
           </Card>
         ) : null}
@@ -126,18 +126,6 @@ export default function OrderSummaryScreen() {
             </Card>
           </View>
         ))}
-
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md }}>
-          <IconTile name="qr" size="md" iconSize={18} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText variant="bodyStrong" style={{ fontSize: 12.5 }}>
-              Cách thanh toán
-            </AppText>
-            <AppText variant="caption" color="textMuted">
-              Chuyển khoản QR ngân hàng
-            </AppText>
-          </View>
-        </Card>
 
         <OrderPriceBreakdown money={view.money} promoCode={view.groups.find((g) => g.promoCode)?.promoCode} showSavings />
 

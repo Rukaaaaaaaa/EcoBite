@@ -1,10 +1,12 @@
 import type { Cart, CartItem, FoodArt, FoodBag, Money, OrderMoney, Restaurant } from '@/types';
-import { computeOrderMoney, groupCartByRestaurant } from '@/utils/order-pricing';
+import { computeOrderMoney, getUnitPayable, groupCartByRestaurant } from '@/utils/order-pricing';
 
 export interface CartViewItem {
   item: CartItem;
   art: FoodArt;
   summary?: string;
+  /** Price of one bag as the customer pays it (own-box discount applied). */
+  unitPayable: Money;
   /** Stepper upper bound: what the restaurant has left (the line quantity if the bag is unknown). */
   maxQuantity: number;
 }
@@ -45,6 +47,7 @@ export function buildCartView(cart: Cart, bags: FoodBag[], restaurants: Restaura
           item,
           art: bag?.art ?? restaurant?.art ?? 'rice',
           summary: bag?.summary,
+          unitPayable: getUnitPayable(item),
           maxQuantity: bag?.left ?? item.quantity,
         };
       }),

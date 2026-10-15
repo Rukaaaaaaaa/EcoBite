@@ -63,7 +63,7 @@ export const httpApi: EcoBiteApi = {
   listPromos: () => request<Promo[]>('GET', '/promos'),
 
   /** The orders belong to the signed-in account (from the token); `userId` is not sent. */
-  checkout: ({ cart }) => request<CheckoutResult>('POST', '/checkout', { cart }),
+  checkout: ({ cart, paymentMethod }) => request<CheckoutResult>('POST', '/checkout', { cart, paymentMethod }),
   listOrders: () => request<Order[]>('GET', '/orders'),
   getOrder: (id) => getOrNull<Order>(`/orders/${seg(id)}`),
 

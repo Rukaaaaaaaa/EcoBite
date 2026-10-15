@@ -28,6 +28,13 @@ export const isSlotWithinWindow = (
 ): boolean =>
   window !== null && toMinutes(slot.start) >= toMinutes(window.start) && toMinutes(slot.end) <= toMinutes(window.end);
 
+/**
+ * A pickup time has passed once the business clock reaches it (at 17:32, 16:30 and
+ * 17:30 are gone). Same rule as the app's `isSlotPassed`.
+ */
+export const isSlotPassed = (slot: Pick<PickupSlot, 'start'>, nowMinutes: number): boolean =>
+  toMinutes(slot.start) <= nowMinutes;
+
 /** Every pickup time of a day (`start === end === label`, "18:30"), before capacity is applied. */
 export const buildDaySlots = (date: DateString, used: Map<string, number> = new Map()): PickupSlotOption[] => {
   const slots: PickupSlotOption[] = [];

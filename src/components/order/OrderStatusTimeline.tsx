@@ -12,6 +12,8 @@ interface OrderStatusTimelineProps {
   history: Partial<Record<OrderState, IsoDateString>>;
   /** Hint under the current step, e.g. "Chờ nhân viên quét". */
   currentHint?: string;
+  /** A cash order's second step reads "Đã xác nhận đơn" (D-33). */
+  paymentMethod?: string;
 }
 
 /**
@@ -19,8 +21,8 @@ interface OrderStatusTimelineProps {
  * filled green with a time; the current step is a hollow green ring; the rest
  * are grey. Step states come from `getTimelineSteps` (utils).
  */
-export function OrderStatusTimeline({ status, history, currentHint }: OrderStatusTimelineProps) {
-  const steps = getTimelineSteps(status, history);
+export function OrderStatusTimeline({ status, history, currentHint, paymentMethod }: OrderStatusTimelineProps) {
+  const steps = getTimelineSteps(status, history, paymentMethod);
   const { dot, line, column } = TimelineStyles;
 
   return (

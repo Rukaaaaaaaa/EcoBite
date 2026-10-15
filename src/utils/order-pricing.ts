@@ -45,6 +45,10 @@ export const calcPromoDiscount = (promo: Promo | null | undefined, subtotal: Mon
 
 type PricedItem = Pick<CartItem, 'unitPrice' | 'originalPrice' | 'quantity' | 'ownBox'>;
 
+/** What one bag of a cart line costs the customer: the bag price minus the own-box discount when they bring a box. */
+export const getUnitPayable = (item: Pick<CartItem, 'unitPrice' | 'ownBox'>): Money =>
+  Math.max(0, item.unitPrice - (item.ownBox ? OWN_BOX_DISCOUNT_PER_BAG : 0));
+
 /** total = subtotal - promoDiscount - ownBoxDiscount. There is no delivery fee. */
 export const computeOrderMoney = (items: PricedItem[], promo?: Promo | null): OrderMoney => {
   const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);

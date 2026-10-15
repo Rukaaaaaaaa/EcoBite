@@ -83,7 +83,7 @@ export default function CheckoutScreen() {
         {view.orderCount > 1 ? (
           <Card variant="warning">
             <AppText variant="caption" style={{ color: Colors.warningNote, lineHeight: 18 }}>
-              {`${view.orderCount} quán = ${view.orderCount} đơn riêng. Mỗi quán có giờ nhận, mã QR thanh toán và mã QR nhận hàng riêng.`}
+              {`${view.orderCount} quán = ${view.orderCount} đơn riêng. Mỗi quán có giờ nhận và mã QR nhận hàng riêng.`}
             </AppText>
           </Card>
         ) : null}
@@ -116,18 +116,6 @@ export default function CheckoutScreen() {
             </Card>
           </View>
         ))}
-
-        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md }}>
-          <IconTile name="qr" size="md" iconSize={18} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText variant="bodyStrong" style={{ fontSize: 12.5 }}>
-              Cách thanh toán
-            </AppText>
-            <AppText variant="caption" color="textMuted">
-              Chuyển khoản QR ngân hàng
-            </AppText>
-          </View>
-        </Card>
 
         <OrderPriceBreakdown money={view.money} showSavings />
       </View>

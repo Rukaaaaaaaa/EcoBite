@@ -40,9 +40,11 @@ export default function MainLayout() {
         <Tabs.Screen name="orders" options={{ title: 'Đơn hàng' }} />
         <Tabs.Screen name="cart" options={{ title: 'Giỏ hàng' }} />
         <Tabs.Screen name="account" options={{ title: 'Tài khoản' }} />
-        {/* Not tabs: "Danh mục món ăn" and a category's restaurants are opened from Home and keep the tab bar and the orb. */}
+        {/* Not tabs: "Danh mục món ăn", a category's restaurants and "Nhà hàng gần bạn" are opened from Home and keep the tab bar and the orb. */}
         <Tabs.Screen name="categories" options={{ href: null }} />
         <Tabs.Screen name="category/[id]" options={{ href: null }} />
+        <Tabs.Screen name="nearby" options={{ href: null }} />
+        <Tabs.Screen name="popular" options={{ href: null }} />
       </Tabs>
       <DraggableAiOrb onPress={() => router.push('/ai')} reservedTop={insets.top} reservedBottom={tabBarHeight} />
     </View>

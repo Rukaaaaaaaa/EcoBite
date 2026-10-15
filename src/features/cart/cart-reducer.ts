@@ -1,10 +1,11 @@
 import type { Cart, FoodBag, PickupSlot } from '@/types';
 
-import { EMPTY_CART, removeFromCart, setItemQuantity, setPickupSlot, setPromoCode, tryAddToCart } from './cart-logic';
+import { EMPTY_CART, removeFromCart, setItemOwnBox, setItemQuantity, setPickupSlot, setPromoCode, tryAddToCart } from './cart-logic';
 
 export type CartAction =
   | { type: 'add'; bag: FoodBag; quantity: number; ownBox: boolean }
   | { type: 'set_quantity'; foodBagId: string; quantity: number; maxQuantity: number }
+  | { type: 'set_own_box'; foodBagId: string; ownBox: boolean }
   | { type: 'remove'; foodBagId: string }
   | { type: 'clear' }
   | { type: 'set_pickup_slot'; restaurantId: string; slot: PickupSlot }
@@ -23,6 +24,8 @@ export function cartReducer(cart: Cart, action: CartAction): Cart {
     }
     case 'set_quantity':
       return setItemQuantity(cart, action.foodBagId, action.quantity, action.maxQuantity);
+    case 'set_own_box':
+      return setItemOwnBox(cart, action.foodBagId, action.ownBox);
     case 'remove':
       return removeFromCart(cart, action.foodBagId);
     case 'clear':

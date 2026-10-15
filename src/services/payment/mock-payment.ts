@@ -90,7 +90,8 @@ export const mockPaymentService: PaymentService = {
   async createPayment({ orderId, orderCode, amount, method = 'bank_qr' }) {
     await delay(200);
     const definition = mockPaymentMethods.find((m) => m.id === method);
-    if (!definition?.enabled) throw new Error(`Payment method not available: ${method}`);
+    // Cash is paid at the counter (D-33): only a bank transfer has a payment session and a QR.
+    if (!definition?.enabled || method !== 'bank_qr') throw new Error(`Payment method not available: ${method}`);
     return createSession({ orderId, orderCode, amount, method });
   },
 

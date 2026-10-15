@@ -8,9 +8,15 @@ export interface AiRecommendationItem {
   key: string;
   label: string;
   image?: ImageSourcePropType;
+  subtitle?: string;
   price?: string;
+  originalPrice?: string;
+  discountLabel?: string;
   rating?: string;
+  meta?: string;
   reasons?: string[];
+  maxReasons?: number;
+  caution?: string;
   onPress: () => void;
 }
 
@@ -21,7 +27,7 @@ interface SuggestionListProps {
 }
 
 /**
- * Recommendations inside an assistant turn: at most 3 compact `AiRecommendationCard`s,
+ * Recommendations inside an assistant turn: compact `AiRecommendationCard`s,
  * stacked vertically so they keep scrolling with the rest of the conversation.
  */
 export function SuggestionList({ items }: SuggestionListProps) {
@@ -29,8 +35,8 @@ export function SuggestionList({ items }: SuggestionListProps) {
 
   return (
     <View style={{ gap: Spacing.sm }}>
-      {items.map((item) => (
-        <AiRecommendationCard key={item.key} label={item.label} image={item.image} price={item.price} rating={item.rating} reasons={item.reasons} onPress={item.onPress} />
+      {items.map(({ key, ...card }) => (
+        <AiRecommendationCard key={key} {...card} />
       ))}
     </View>
   );

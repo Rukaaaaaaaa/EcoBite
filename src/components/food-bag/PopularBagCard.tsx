@@ -1,7 +1,6 @@
 import { Pressable, View, type ImageSourcePropType } from 'react-native';
 
 import { AppText, FoodImage, Icon } from '@/components/common';
-import { FavoriteButton } from '@/components/home';
 import { BorderWidth, Colors, HomeLayout, Radius, Shadows } from '@/constants';
 import type { FoodArt, Money } from '@/types';
 import { formatMoney } from '@/utils/format';
@@ -16,13 +15,11 @@ interface PopularBagCardProps {
   image?: ImageSourcePropType;
   price: Money;
   originalPrice: Money;
-  favorite: boolean;
-  onToggleFavorite: () => void;
   onPress?: () => void;
 }
 
-/** "Phổ biến hôm nay" card (reference 1): small photo with heart, name, description, price / struck price, star rating. */
-export function PopularBagCard({ name, summary, restaurantName, rating, art, image, price, originalPrice, favorite, onToggleFavorite, onPress }: PopularBagCardProps) {
+/** "Phổ biến hôm nay" card (reference 1): small photo, name, description, price / struck price, star rating. Bags have no favourite heart. */
+export function PopularBagCard({ name, summary, restaurantName, rating, art, image, price, originalPrice, onPress }: PopularBagCardProps) {
   return (
     <View
       style={[
@@ -57,7 +54,6 @@ export function PopularBagCard({ name, summary, restaurantName, rating, art, ima
           </View>
         </View>
       </Pressable>
-      <FavoriteButton active={favorite} onToggle={onToggleFavorite} label={`Yêu thích ${name}`} />
     </View>
   );
 }
