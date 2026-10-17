@@ -206,3 +206,33 @@ describe('AssistantService', () => {
     expect(store.size()).toBe(1);
   });
 });
+
+describe('AssistantService: impressions (what was really shown)', () => {
+  const makeTracked = (ai: FakeAi, tracker: { recordShown: (input: unknown) => Promise<number> }) => {
+    const store = new ConversationStore();
+    const clock = { now: () => NOW } as AssistantClock;
+    return new AssistantService(ai as unknown as AiServiceClient, catalog(), store, clock, tracker as never);
+  };
+
+  it('records only the bags the safety filter let through, with ids and closed-list codes (never the user text)', async () => {
+    const tracker = { recordShown: vi.fn(async (_input: unknown) => 1) };
+    const ai = new FakeAi(searchResult({ hardConstraints: constraints(['PEANUT']) }), { kept: ['b1'], unverified: {} });
+    const reply = await makeTracked(ai, tracker).handleMessage('u1', { message: 'dị ứng đậu phộng, tìm cơm' });
+    expect(tracker.recordShown).toHaveBeenCalledTimes(1);
+    const call = (tracker.recordShown as ReturnType<typeof vi.fn>).mock.calls[0][0] as { userId: string; surface: string; requestId: string; items: { bagId: string; restaurantId: string; reasonCodes: string[] }[] };
+    expect(call).toMatchObject({ userId: 'u1', surface: 'ai_assistant', requestId: `${reply.conversationId}:1` });
+    expect(call.items).toEqual([{ bagId: 'b1', restaurantId: 'r1', reasonCodes: ['ai_match', 'allergen_verified'] }]);
+    expect(JSON.stringify(call)).not.toMatch(/đậu phộng|tìm cơm/); // no chat text reaches tracking
+  });
+
+  it('records nothing when nothing was recommended (no match, product question, filter removed all)', async () => {
+    const tracker = { recordShown: vi.fn(async (_input: unknown) => 0) };
+    await makeTracked(new FakeAi(searchResult({ hardConstraints: constraints(['PEANUT']) }), { kept: [], unverified: {} }), tracker).handleMessage('u1', { message: 'x' });
+    expect(tracker.recordShown).not.toHaveBeenCalled();
+  });
+
+  it('works without a tracker, and a tracker that throws would not be a reason to fail (it swallows its own errors)', async () => {
+    const reply = await make(new FakeAi()).svc.handleMessage('u1', { message: 'x' });
+    expect(reply.recommendations).toHaveLength(3);
+  });
+});

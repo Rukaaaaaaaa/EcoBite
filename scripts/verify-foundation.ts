@@ -66,6 +66,10 @@ import { tickCountdown } from '../src/utils/countdown';
 import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario } from '../src/features/dev/dev-actions';
 import { canRetryPayment, derivePaymentPhase, holdSecondsLeft } from '../src/features/payment/payment-phase';
 import { settlePayment } from '../src/features/payment/settle-payment';
+import { createEventTracker, makeEventId } from '../src/services/events/event-tracker';
+import { parseForYouFeed } from '../src/services/personalization/http-personalization';
+import { personalizationService } from '../src/services/personalization';
+import { getForYouCopy, getReasonLabel, resolveForYouCards } from '../src/features/personalization/for-you-logic';
 import { aiService } from '../src/services/ai';
 import { AiServiceError } from '../src/services/ai/errors';
 import { parseAssistantReply, toServiceError } from '../src/services/ai/http-ai';
@@ -3556,6 +3560,112 @@ async function main() {
     assert.match(decisions, /D-23/);
     assert.match(decisions, /D-24/);
     assert.match(decisions, /D-1 … D-17/);
+  });
+
+  await test('AI data events: the tracker is off on mocks, sends ids only (no user id, no text) and never lets a failure out', async () => {
+    const sent: Record<string, unknown>[][] = [];
+    const off = createEventTracker({ enabled: false, send: async (e) => void sent.push(e) });
+    off.track({ type: 'BAG_VIEWED', bagId: 'bag_01' });
+    await off.flush();
+    assert.equal(off.pending(), 0);
+    assert.equal(sent.length, 0);
+
+    let clock = 1_000_000_000_000;
+    const on = createEventTracker({ enabled: true, send: async (e) => void sent.push(e), now: () => new Date(clock), setTimer: () => undefined, random: () => 0.123456 });
+    on.track({ type: 'BAG_VIEWED', bagId: 'bag_01', restaurantId: 'res_01' });
+    on.track({ type: 'BAG_VIEWED', bagId: 'bag_01', restaurantId: 'res_01' }); // a re-render: same event inside the window
+    clock += 30_000;
+    on.track({ type: 'ADDED_TO_CART', bagId: 'bag_01', restaurantId: 'res_01', quantity: 2 });
+    assert.equal(on.pending(), 2);
+    await on.flush();
+    assert.equal(sent.length, 1);
+    const [view, cart] = sent[0];
+    assert.match(String(view.eventId), /^[A-Za-z0-9_-]{8,64}$/); // the pattern the backend accepts
+    assert.notEqual(view.eventId, cart.eventId);
+    assert.deepEqual(cart.props, { quantity: 2 });
+    const allowed = ['eventId', 'type', 'occurredAt', 'bagId', 'restaurantId', 'surface', 'props', 'ref'];
+    for (const e of sent[0]) assert.deepEqual(Object.keys(e).filter((k) => !allowed.includes(k)), []);
+
+    // a failing backend: one retry, then the event is dropped; nothing throws
+    let attempts = 0;
+    const failing = createEventTracker({ enabled: true, send: async () => { attempts += 1; throw new Error('down'); }, setTimer: () => undefined });
+    failing.track({ type: 'RESTAURANT_VIEWED', restaurantId: 'res_01' });
+    await failing.flush();
+    await failing.flush();
+    await failing.flush();
+    assert.equal(attempts, 2);
+    assert.equal(failing.pending(), 0);
+  });
+  await test('AI data events: only the detail screens track, the mocks stay silent, and nothing is persisted on the device', () => {
+    assert.match(code(path.join(SRC, 'features', 'food-bag', 'use-food-bag.ts')), /trackView/);
+    assert.match(code(path.join(SRC, 'app', 'food-bag', '[id]', 'index.tsx')), /trackView: true/);
+    assert.match(code(path.join(SRC, 'features', 'food-bag', 'use-add-to-cart.ts')), /type: 'ADDED_TO_CART'/);
+    assert.match(code(path.join(SRC, 'features', 'restaurant', 'use-restaurant.ts')), /RESTAURANT_VIEWED/);
+    const tracker = code(path.join(SRC, 'services', 'events', 'event-tracker.ts'));
+    assert.doesNotMatch(tracker, /AsyncStorage|SecureStore|localStorage|userId|message:|query:/);
+    assert.match(code(path.join(SRC, 'services', 'events', 'index.ts')), /enabled: isBackendEnabled/);
+  });
+
+  await test('Dành cho bạn: the feed reply is parsed strictly (half-filled items dropped, unknown mode is cold start, a non-feed is null)', () => {
+    const item = { rank: 1, bagId: 'bag_06', restaurantId: 'res_06', restaurantName: 'Chè', name: 'Túi tráng miệng', price: 25000, originalPrice: 50000, left: 3, reasons: ['taste_match', 7], impressionId: 'personalized_feed:rec_1:bag_06' };
+    const feed = parseForYouFeed({ requestId: 'rec_1', mode: 'personalized', items: [item, { ...item, impressionId: undefined }, { ...item, bagId: 5 }, { ...item, price: 'x' }, null, 'x'] });
+    assert.equal(feed?.items.length, 1);
+    assert.deepEqual(feed?.items[0].reasons, ['taste_match']);
+    assert.equal(feed?.mode, 'personalized');
+    assert.equal(parseForYouFeed({ requestId: 'r', mode: 'whatever', items: [] })?.mode, 'cold_start');
+    assert.equal(parseForYouFeed({ items: [] }), null);
+    assert.equal(parseForYouFeed({ requestId: 'r' }), null);
+    assert.equal(parseForYouFeed('nope'), null);
+  });
+  await test('Dành cho bạn: honest wording (AI / personalized only when the backend says so) and one reason label, most specific first', () => {
+    assert.match(getForYouCopy('personalized').pill, /AI CÁ NHÂN HÓA/);
+    assert.ok(getForYouCopy('personalized').footer);
+    const cold = getForYouCopy('cold_start');
+    assert.doesNotMatch(`${cold.pill} ${cold.title} ${cold.subtitle}`, /AI|dành riêng/i);
+    assert.equal(cold.footer, null);
+    assert.equal(getReasonLabel(['cold_start']), null);
+    assert.equal(getReasonLabel(['good_value', 'taste_match']), 'Hợp sở thích');
+    assert.equal(getReasonLabel(['taste_match', 'explore']), 'Thử món mới');
+    assert.equal(getReasonLabel([]), null);
+  });
+  await test('Dành cho bạn: cards come from the catalog, in feed order; a bag the catalog lacks or that sold out is dropped', async () => {
+    const listings = buildRestaurantListings(await api.listRestaurants(), await api.listFoodBags(), await api.listCategories());
+    const all = listings.flatMap((l) => l.bags);
+    const live = all.filter((b) => b.left > 0).slice(0, 3);
+    const gone = all.find((b) => b.left === 0);
+    const mk = (bagId: string, n: number) => ({ rank: n, bagId, restaurantId: '', restaurantName: '', name: '', price: 1, originalPrice: 1, left: 1, reasons: ['your_area'], impressionId: `imp_${n}` });
+    const feed = { requestId: 'rec', mode: 'personalized' as const, items: [mk(live[1].id, 1), mk('bag_missing', 2), ...(gone ? [mk(gone.id, 3)] : []), mk(live[0].id, 4), mk(live[2].id, 5)] };
+    const cards = resolveForYouCards(feed, listings, 6);
+    assert.deepEqual(cards.map((c) => c.bag.id), [live[1].id, live[0].id, live[2].id]);
+    assert.equal(cards[0].impressionId, 'imp_1');
+    assert.equal(cards[0].restaurant.id, cards[0].bag.restaurantId);
+    assert.equal(cards[0].reason, 'Khu vực của bạn');
+    assert.equal(resolveForYouCards(feed, listings, 2).length, 2);
+    assert.deepEqual(resolveForYouCards({ requestId: 'r', mode: 'cold_start', items: [] }, listings), []);
+  });
+  await test('Dành cho bạn: the card tap carries impressionId into the bag view event; the mock has no feed; nothing personal is sent', async () => {
+    const sent: Record<string, unknown>[][] = [];
+    const t = createEventTracker({ enabled: true, send: async (e) => void sent.push(e), setTimer: () => undefined });
+    t.track({ type: 'BAG_VIEWED', bagId: 'bag_01', restaurantId: 'res_01', surface: 'home', impressionId: 'personalized_feed:rec_1:bag_01' });
+    await t.flush();
+    assert.deepEqual(sent[0][0].ref, { impressionId: 'personalized_feed:rec_1:bag_01' });
+    assert.equal(sent[0][0].surface, 'home');
+    assert.equal(await personalizationService.getForYou(), null); // mock mode: no feed, nothing canned
+    const http = code(path.join(SRC, 'services', 'personalization', 'http-personalization.ts'));
+    assert.match(http, /\/ai-data\/recommendations\?limit=/);
+    assert.doesNotMatch(http, /userId|avoid=|maxPrice|AsyncStorage|SecureStore/);
+    assert.match(code(path.join(SRC, 'services', 'personalization', 'index.ts')), /isBackendEnabled \? httpPersonalizationService : mockPersonalizationService/);
+  });
+  await test('Dành cho bạn: Home keeps every existing section, the new block sits between the categories and "Nhà hàng gần bạn", and the UI holds no data imports or colour literals', () => {
+    const home = code(path.join(SRC, 'app', '(main)', 'home.tsx'));
+    for (const s of ['<HeroBanner', '<SearchBar', '<CategoryButton', 'Nhà hàng gần bạn', '<NearbyRestaurantCard', 'Phổ biến hôm nay', '<PopularBagCard', '<ImpactBanner']) assert.ok(home.includes(s), `Home lost ${s}`);
+    assert.ok(home.indexOf('<CategoryButton') < home.indexOf('<ForYouSection') && home.indexOf('<ForYouSection') < home.indexOf('title="Nhà hàng gần bạn"'));
+    assert.doesNotMatch(home, /from '@\/services|from '@\/data/);
+    assert.match(home, /params: \{ id, imp: impressionId \}/);
+    const section = code(path.join(SRC, 'components', 'home', 'ForYouSection.tsx'));
+    assert.doesNotMatch(section, /#[0-9A-Fa-f]{3,8}\b|rgba?\(|from '@\/(services|features|data)/);
+    assert.match(section, /PopularBagCard/); // reuses the existing bag card
+    assert.match(code(path.join(SRC, 'app', 'food-bag', '[id]', 'index.tsx')), /impressionId: imp/);
   });
 
   console.log(`\nRESULT: ${passed} passed, ${failures.length} failed`);

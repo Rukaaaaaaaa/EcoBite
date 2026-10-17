@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '@/services/api';
+import { eventTracker } from '@/services/events';
 import type { RestaurantListing } from '@/types';
 import { buildRestaurantListings } from '@/utils/restaurant-listing';
 
@@ -8,6 +9,7 @@ export type RestaurantStatus = 'loading' | 'ready' | 'not_found' | 'error';
 
 /** Loads one restaurant (with its bags) by route id. Unknown id → `not_found`. */
 export function useRestaurant(id: string | undefined) {
+  const tracked = useRef<string | null>(null);
   const [listing, setListing] = useState<RestaurantListing | null>(null);
   const [status, setStatus] = useState<RestaurantStatus>('loading');
 
@@ -23,6 +25,10 @@ export function useRestaurant(id: string | undefined) {
       const [bags, categories] = await Promise.all([api.listFoodBags(restaurant.id), api.listCategories()]);
       setListing(buildRestaurantListings([restaurant], bags, categories)[0]);
       setStatus('ready');
+      if (tracked.current !== restaurant.id) {
+        tracked.current = restaurant.id;
+        eventTracker.track({ type: 'RESTAURANT_VIEWED', restaurantId: restaurant.id });
+      }
     } catch {
       setStatus('error');
     }

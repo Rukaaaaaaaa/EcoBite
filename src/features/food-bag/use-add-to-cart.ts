@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { eventTracker } from '@/services/events';
 import { addBagToCart, computeOrderMoney, getAddableQuantity, getBagQuantityInCart, useCart } from '@/features/cart';
 import type { Cart, FoodBag } from '@/types';
 
@@ -44,6 +45,7 @@ export function useAddToCart(foodBagId: string | undefined) {
     const result = await addBagToCart({ foodBagId: bag.id, quantity, ownBox });
     setBusy(false);
     if (!result.ok) setError(result.message);
+    else eventTracker.track({ type: 'ADDED_TO_CART', bagId: bag.id, restaurantId: bag.restaurantId, quantity });
     return result;
   };
 

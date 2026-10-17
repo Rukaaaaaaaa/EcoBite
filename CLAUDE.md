@@ -30,6 +30,40 @@ Read before large changes: `docs/ARCHITECTURE.md`, `docs/MVP.md`, `docs/AI-FLOW.
 - **Light theme only (D-11).** No dark palette, no `useColorScheme`.
 - Follow the approved 24-screen MVP flow in `docs/MVP.md`. Do not invent screens outside the approved product flow.
 
+## Working rules (codebase, data, notifications)
+
+Rule 1 — Protect the existing codebase
+- Never rewrite the project. Do not change architecture, libraries, package versions or folder structure unless truly necessary (and then explain and get agreement first).
+- Do not create a file, module, service, model, collection or API that duplicates one that exists; reuse current code, components, services, models and conventions.
+- Before editing, state the relevant files, the purpose and what may be affected. Never overwrite code you have not read or understood.
+- Never claim something is done unless it was actually implemented and checked.
+
+Rule 2 — MongoDB and data
+- MongoDB only stores data; it never sends push notifications itself. It may hold push tokens, notification preferences, notification history/status, user behaviour events and other data confirmed as needed by the business.
+- Inspect schemas, collections and existing data first. Prefer adding fields to an existing schema/model; create a new collection only when nothing fits and its purpose is defined. No fields/collections "just in case"; no duplicated data when a safe reference exists.
+- Keep compatibility with old data, validation, indexes, uniqueness and security. Never delete real data, reset the database or bulk-modify user data without permission (the shared `users` collection rules in Scope rules still apply).
+- Before a schema change, state which field, its type, its purpose and why the current schema is not enough.
+
+Rule 3 — One-off data scripts
+- Prefer existing migration/seed mechanisms; create a temporary script only when really needed, run it in a clearly identified environment, then re-read the data to verify.
+- After successful verification delete the one-off script and confirm via git diff / file list. Never delete migrations, regularly used seeds, test scripts or app code; keep the script if the run failed or was not verified. Never claim data was added without evidence. No destructive operations on your own initiative.
+
+Rule 4 — Push notifications
+- Backend decides recipients, conditions, content, timing, de-duplication and error handling. The push service only relays to the platform push infrastructure. The mobile app/OS registers the token, asks permission, displays the notification and handles the tap.
+- Direction is Firebase Cloud Messaging (FCM); verify the integration against the real Expo SDK 57 / React Native setup first (iOS: APNs through FCM). Do not run Expo Push Service and direct FCM for the same flow without a clear architectural reason.
+- Notification payloads carry only the minimum (e.g. `bagId` + target screen), never sensitive data. Do not call the whole notification module "AI"; ML is only built with a defined problem, data, labels, baseline and evaluation.
+
+Rule 5 — Honest reporting
+- After each phase report: files read and changed, what was implemented, test commands run, real results, what is unfinished, and credentials/manual steps still needed. Never fake success; never treat "backend sent the request" as "the notification reached a device"; never claim push works on a real device without testing on one.
+
+Rule 6 — Notification architecture (AI Notification)
+- Separate module, existing conventions. Backend: `backend/src/notifications/` (Nest module like `orders/`), app: `src/features/notifications/` (+ `src/services/api` for HTTP). Responsibilities stay split: controller/DTO (API + validation), notification business logic, FCM integration (one provider file, swappable, no business rules), reminder scheduler (`@nestjs/schedule`, already installed), behaviour tracking (own service/module, no sending logic), future prediction/optimisation (own boundary, never mixed with sending).
+- One file = one concrete responsibility; no catch-all file, no files created only to look tidy. Follow the repo's naming (`x.module.ts`, `x.service.ts`, `x.controller.ts`, `x.dto.ts`, colocated `*.spec.ts`, e2e in `backend/test`).
+- AI Assistant (`ai-assistant/`, `src/features/ai`, `src/services/ai`, `src/app/ai`) is NOT modified by this work; notification code does not import it and it does not import notification code. Core ordering code only emits events / calls the notification public export; it never depends on FCM internals.
+- Prediction/optimisation (future) lives behind its own interface and only reads tracked data; it never calls FCM and never decides delivery rules.
+- Database: reuse existing models/collections. Do not create collections, databases or schema fields on our own: the schema change is proposed, then decided and applied by Hùng (the team member in charge of the database). Never touch the shared `users` collection.
+- Do not modify unrelated modules unless a technical reason is stated first; reuse existing services (`OrdersService`, `CatalogService`, `JwtAuthGuard`) instead of duplicating them.
+
 ## Scope rules
 
 - **No real payment integration** (PayOS, Casso, SePay, …) unless explicitly requested. Payment is simulated in `services/payment`.

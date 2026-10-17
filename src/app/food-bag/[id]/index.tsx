@@ -37,8 +37,8 @@ const CAPTION_UPPER = { letterSpacing: 0.6, textTransform: 'uppercase' } as cons
 export default function FoodBagDetailScreen() {
   const router = useRouter();
   const goBack = useBack('/home');
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { bag, restaurant, alternatives, status, reload } = useFoodBag(id);
+  const { id, imp } = useLocalSearchParams<{ id: string; imp?: string }>();
+  const { bag, restaurant, alternatives, status, reload } = useFoodBag(id, { trackView: true, ...(imp ? { impressionId: imp, surface: 'home' as const } : {}) });
 
   if (status === 'not_found' || status === 'error') {
     return (

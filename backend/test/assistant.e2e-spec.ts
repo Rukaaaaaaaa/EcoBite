@@ -2,10 +2,14 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import type { INestApplication } from '@nestjs/common';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
+import type { Model } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
+import { AiModels } from '../src/ai-data/ai-data.constants.js';
+import type { ImpressionDoc } from '../src/ai-data/ai-data.schemas.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { AssistantClock } from '../src/assistant/assistant.clock.js';
@@ -159,6 +163,26 @@ describe('AI Assistant (e2e)', () => {
     const second = await send({ conversationId: first.body.conversationId, message: 'tìm bún nữa' }).expect(200);
     expect(calls[0].body.context).toMatchObject({ turn: 1, persistent_avoid: ['PEANUT'] });
     expect(second.body.recommendations.map((r: { bagId: string }) => r.bagId)).toEqual(['bag_04']); // still filtered by the remembered allergy
+  });
+
+  it('IMPRESSIONS: only bags that passed the safety filter and were shown are recorded (ids and codes, never the user text)', async () => {
+    const impressions = app.get<Model<ImpressionDoc>>(getModelToken(AiModels.Impression));
+    await impressions.deleteMany({});
+    await send({ message: 'Mình dị ứng đậu phộng, tìm cơm' }).expect(200); // the filter removes every rice bag: nothing is shown
+    expect(await impressions.countDocuments()).toBe(0);
+
+    const noodles = await send({ message: 'Mình dị ứng đậu phộng, tìm bún' }).expect(200);
+    const shown = noodles.body.recommendations.map((r: { bagId: string }) => r.bagId);
+    expect(shown).toEqual(['bag_04']);
+    const rows = await impressions.find().lean();
+    expect(rows.map((r) => r.bagId)).toEqual(shown);
+    expect(rows[0]).toMatchObject({ surface: 'ai_assistant', requestId: `${noodles.body.conversationId}:1`, reasonCodes: ['ai_match', 'allergen_verified'], orderId: null });
+    expect(JSON.stringify(rows)).not.toMatch(/đậu phộng|tìm bún/);
+
+    // the same request recorded again (a replay) creates nothing new, and a failing AI service records nothing
+    aiDown = true;
+    await send({ message: 'tìm bún nữa' }).expect(502);
+    expect(await impressions.countDocuments()).toBe(1);
   });
 
   it('answers a product question only from the catalog record', async () => {

@@ -1,5 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { ASSISTANT_ALGO_VERSION } from '../ai-data/ai-data.constants.js';
+import { ImpressionsService } from '../ai-data/impressions.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { createId } from '../common/ids.js';
 import { DomainError, type FoodBag, toBusinessIso } from '../domain/index.js';
@@ -45,6 +47,8 @@ export class AssistantService {
     private readonly catalog: CatalogService,
     private readonly store: ConversationStore,
     private readonly clock: AssistantClock,
+    /** Records which bags were really shown. Optional: tracking must never be a reason the assistant cannot answer. */
+    @Optional() private readonly impressions?: ImpressionsService,
   ) {}
 
   async handleMessage(userId: string, input: { conversationId?: string; message: string }): Promise<AssistantReply> {
@@ -63,6 +67,7 @@ export class AssistantService {
       const turn = await this.resolveTurn(result, lastShown, input.message, now);
       const context: AiContext = turn.searched ? { ...result.context, results_shown: turn.recommendations.length > 0 } : result.context;
       this.store.save(conversationId, { userId, context, lastShownBagIds: turn.searched ? turn.recommendations.map((r) => r.bagId) : lastShown });
+      await this.recordImpressions(userId, conversationId, context, turn.recommendations, now);
       return {
         conversationId,
         action: result.responseAction,
@@ -74,6 +79,24 @@ export class AssistantService {
     } finally {
       this.busy.delete(conversationId);
     }
+  }
+
+  /** The bags the safety filter let through and the user was actually shown. Stores ids and closed-list codes only, never the user's words. */
+  private async recordImpressions(userId: string, conversationId: string, context: AiContext, shown: AssistantRecommendation[], now: Date): Promise<void> {
+    if (!this.impressions || shown.length === 0) return;
+    const turn = Number(context.turn);
+    await this.impressions.recordShown({
+      userId,
+      surface: 'ai_assistant',
+      requestId: `${conversationId}:${Number.isInteger(turn) ? turn : now.getTime()}`,
+      algoVersion: ASSISTANT_ALGO_VERSION,
+      now,
+      items: shown.map((r) => ({
+        bagId: r.bagId,
+        restaurantId: r.restaurantId,
+        reasonCodes: ['ai_match', ...(r.safety.verified.length > 0 ? ['allergen_verified'] : []), ...(r.safety.unverified.length > 0 ? ['allergen_unverified'] : [])],
+      })),
+    });
   }
 
   /** Forgets a conversation (and the allergies in it). Idempotent. */

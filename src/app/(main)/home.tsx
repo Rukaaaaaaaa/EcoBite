@@ -3,11 +3,12 @@ import { ScrollView, View } from 'react-native';
 
 import { AppText, EmptyState, ErrorState, Icon, Screen, SearchBar, Skeleton } from '@/components/common';
 import { PopularBagCard } from '@/components/food-bag';
-import { HomeHeader, HomeSectionHeader, ImpactBanner } from '@/components/home';
+import { ForYouSection, HomeHeader, HomeSectionHeader, ImpactBanner } from '@/components/home';
 import { CategoryButton, HeroBanner, NearbyRestaurantCard } from '@/components/restaurant';
 import { Colors, HomeLayout, Radius, Spacing } from '@/constants';
 import { APP_CITY } from '@/constants/policy';
 import { useFavorites, useHome } from '@/features/discovery';
+import { getForYouCopy, useForYou } from '@/features/personalization';
 import { getFoodBagImage, getHomeHeroImage, getRestaurantImage } from '@/media/images';
 import { ALL_CATEGORY_ID } from '@/utils/restaurant-listing';
 
@@ -21,11 +22,14 @@ const ROW_GAP = 12;
  */
 export default function HomeScreen() {
   const router = useRouter();
-  const { area, homeCategories, categoryId, setCategoryId, restaurants, popularBags, status, reload } = useHome();
+  const { area, homeCategories, categoryId, setCategoryId, restaurants, popularBags, listings, status, reload } = useHome();
   const favorites = useFavorites();
+  const forYou = useForYou(listings);
+  const forYouCopy = getForYouCopy(forYou.mode);
 
   const openRestaurant = (id: string) => router.push({ pathname: '/restaurant/[id]', params: { id } });
   const openBag = (id: string) => router.push({ pathname: '/food-bag/[id]', params: { id } });
+  const openForYouBag = (id: string, impressionId: string) => router.push({ pathname: '/food-bag/[id]', params: { id, imp: impressionId } });
   const openSearch = () => router.push('/search');
 
   return (
@@ -54,6 +58,32 @@ export default function HomeScreen() {
               </View>
             ))}
           </ScrollView>
+
+          {forYou.status === 'loading' || forYou.status === 'ready' ? (
+            <ForYouSection
+              loading={forYou.status === 'loading'}
+              pill={forYouCopy.pill}
+              title={forYouCopy.title}
+              subtitle={forYouCopy.subtitle}
+              footer={forYouCopy.footer}
+              onSeeAll={openSearch}
+              cards={forYou.cards.map(({ impressionId, bag, restaurant, reason }) => ({
+                key: impressionId,
+                name: bag.name,
+                summary: bag.summary,
+                restaurantName: restaurant.name,
+                rating: restaurant.rating,
+                art: bag.art,
+                image: getFoodBagImage(bag.id),
+                price: bag.price,
+                originalPrice: bag.originalPrice,
+                reason,
+                favorite: favorites.isFavorite('food-bag', bag.id),
+                onToggleFavorite: () => favorites.toggle('food-bag', bag.id),
+                onPress: () => openForYouBag(bag.id, impressionId),
+              }))}
+            />
+          ) : null}
 
           <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
             <View style={{ paddingHorizontal: HomeLayout.gutter, gap: 3 }}>

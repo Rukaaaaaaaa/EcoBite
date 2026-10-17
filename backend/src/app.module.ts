@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 
 import { AppController } from './app.controller.js';
+import { AiDataDevModule } from './ai-data/ai-data-dev.module.js';
+import { AiDataModule } from './ai-data/ai-data.module.js';
 import { AssistantModule } from './assistant/assistant.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
@@ -27,7 +29,8 @@ const devRoutes = appConfig().devRoutes;
     OrdersModule,
     PaymentsModule,
     AssistantModule,
-    ...(devRoutes ? [DevModule] : []),
+    AiDataModule,
+    ...(devRoutes ? [DevModule, AiDataDevModule] : []),
   ],
   controllers: [AppController],
 })

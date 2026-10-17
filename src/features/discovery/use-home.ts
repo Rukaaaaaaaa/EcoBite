@@ -15,5 +15,5 @@ export function useHome() {
   const homeCategories = useMemo(() => getHomeCategories(categories), [categories]);
   const popularBags = useMemo(() => getPopularBags(listings), [listings]);
   const restaurants = useMemo(() => swapHomeRestaurants(view.restaurants), [view.restaurants]);
-  return { ...view, restaurants, categories, homeCategories, popularBags, status, reload, setCategoryId };
+  return { ...view, restaurants, categories, homeCategories, popularBags, listings, status, reload, setCategoryId };
 }
