@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Session-level favourites for the heart buttons on Home (module singleton, no
- * persistence, resets on reload and on logout). There is no saved-restaurants
- * screen yet (reference 3.10 is not built): this only remembers the taps.
+ * The favourites behind the heart buttons (module singleton, emptied on logout).
+ * The store itself holds no persistence: `features/account/account-sync` saves it
+ * for the signed-in account and loads it back at login (D-32). There is no
+ * saved-restaurants screen yet (reference 3.10 is not built).
  */
-export type FavoriteKind = 'restaurant' | 'food-bag';
+/** Only restaurants have a heart (bags lost theirs). */
+export type FavoriteKind = 'restaurant';
 
 let favorites: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
@@ -27,6 +29,12 @@ export function toggleFavorite(kind: FavoriteKind, id: string): boolean {
   favorites = next;
   listeners.forEach((l) => l());
   return on;
+}
+
+/** Replaces the favourites (the account's saved ones, loaded at login). */
+export function setFavorites(keys: Iterable<string>): void {
+  favorites = new Set(keys);
+  listeners.forEach((l) => l());
 }
 
 export function resetFavoritesStore() {

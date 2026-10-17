@@ -31,7 +31,12 @@ export const appConfig = registerAs('app', () => {
   };
   const mailConfigured = Boolean(mail.user && mail.pass);
   if (isProduction && !mailConfigured)
-    throw new Error('Set SMTP_USER and SMTP_PASS: verification emails cannot be sent');
+    throw new Error(
+      'Set SMTP_USER and SMTP_PASS: verification emails cannot be sent',
+    );
+
+  /** SePay webhook key (D-29): set = real bank confirmation, the simulator never resolves a payment by itself. */
+  const sepayWebhookKey = process.env.SEPAY_WEBHOOK_KEY?.trim() || '';
 
   return {
     isProduction,
@@ -39,9 +44,10 @@ export const appConfig = registerAs('app', () => {
     /** Empty outside production = start a throwaway in-memory MongoDB. */
     mongodbUri: isProduction
       ? required('MONGODB_URI', '')
-      : (process.env.MONGODB_URI || ''),
+      : process.env.MONGODB_URI || '',
     jwtSecret: required('JWT_SECRET', 'dev-only-secret-change-me'),
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    /** How long a login is remembered; renewed on every app launch (`POST /auth/refresh`). */
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
     /** Where verification emails go out (Mailtrap in development). Not configured = the code is only written to the server log. */
     mail: { ...mail, configured: mailConfigured },
     /**
@@ -57,10 +63,12 @@ export const appConfig = registerAs('app', () => {
      * (0 = stays pending until `/api/dev/payments/:id/resolve`). No real provider is integrated.
      */
     paymentSimulator: {
-      resolveAfterMs: Number(
-        process.env.PAYMENT_SIMULATOR_RESOLVE_AFTER_MS ||
-          (isProduction ? 0 : 4000),
-      ),
+      resolveAfterMs: sepayWebhookKey
+        ? 0
+        : Number(
+            process.env.PAYMENT_SIMULATOR_RESOLVE_AFTER_MS ||
+              (isProduction ? 0 : 60_000),
+          ),
       outcome: (process.env.PAYMENT_SIMULATOR_OUTCOME || 'success') as Exclude<
         PaymentStatus,
         'pending'
@@ -81,6 +89,17 @@ export const appConfig = registerAs('app', () => {
       accountNumber: process.env.BANK_ACCOUNT_NUMBER || '0000 1234 5678',
       isDemo: !process.env.BANK_ACCOUNT_NUMBER,
     },
+    /**
+     * NAPAS BIN of the receiving bank (970422 = MB Bank). Set together with
+     * BANK_ACCOUNT_NUMBER to put a real, scannable VietQR on the payment screen;
+     * otherwise the QR holds a mock string. The bank's answer is still simulated.
+     */
+    bankBin: process.env.BANK_ACCOUNT_NUMBER ? process.env.BANK_BIN?.trim() || '' : '',
+    /**
+     * Real bank confirmation through SePay (D-29): `POST /api/payments/webhook/sepay`
+     * with `Authorization: Apikey <key>`. Empty = the route answers 404.
+     */
+    sepay: { webhookKey: sepayWebhookKey },
   };
 });
 

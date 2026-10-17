@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { AppText, BottomActionBar, Button, Card, Header, LoadingState, PriceRow, Screen } from '@/components/common';
 import { OrderStatusBanner, PickupGateState, PickupInfo } from '@/components/order';
 import { Spacing } from '@/constants';
-import { ORDER_STATUS_LABEL } from '@/constants/order-status';
+import { getOrderStatusLabel } from '@/constants/order-status';
 import { getPickupStage, getPickupStatusText, openDirections, pickupRoutes, usePickupScreen } from '@/features/pickup';
 import { useBack } from '@/hooks';
 
@@ -80,7 +80,7 @@ export default function OrderReadyScreen() {
         <Card style={{ gap: 2 }}>
           <PriceRow label="Mã đơn" value={order.orderCode} />
           <PriceRow label="Khung giờ" value={order.pickupSlot.label} />
-          <PriceRow label="Trạng thái" value={ORDER_STATUS_LABEL[order.status]} />
+          <PriceRow label="Trạng thái" value={getOrderStatusLabel(order.status, order.paymentMethod)} />
         </Card>
       </View>
     </Screen>

@@ -1,14 +1,15 @@
-import { Tabs, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Tabs, useRouter } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DraggableAiOrb } from '@/components/ai';
-import { BottomTabBar } from '@/components/common';
-import { TAB_ITEMS, type TabKey } from '@/constants';
-import { useCartCount } from '@/features/cart';
+import { DraggableAiOrb } from "@/components/ai";
+import { BottomTabBar } from "@/components/common";
+import { TAB_ITEMS, type TabKey } from "@/constants";
+import { useCartCount } from "@/features/cart";
 
-const isTabKey = (name: string): name is TabKey => TAB_ITEMS.some((t) => t.key === name);
+const isTabKey = (name: string): name is TabKey =>
+  TAB_ITEMS.some((t) => t.key === name);
 
 /**
  * Bottom tabs (D-14): Home · Orders · Cart · Account. Search is NOT a tab.
@@ -27,21 +28,31 @@ export default function MainLayout() {
         tabBar={(props) => {
           const active = props.state.routes[props.state.index].name;
           return (
-            <View onLayout={(e) => setTabBarHeight(e.nativeEvent.layout.height)}>
+            <View
+              onLayout={(e) => setTabBarHeight(e.nativeEvent.layout.height)}
+            >
               <BottomTabBar
-                activeKey={isTabKey(active) ? active : 'home'}
+                activeKey={isTabKey(active) ? active : "home"}
                 cartCount={cartCount}
                 onSelect={(key) => props.navigation.navigate(key)}
               />
             </View>
           );
-        }}>
-        <Tabs.Screen name="home" options={{ title: 'Trang chủ' }} />
-        <Tabs.Screen name="orders" options={{ title: 'Đơn hàng' }} />
-        <Tabs.Screen name="cart" options={{ title: 'Giỏ hàng' }} />
-        <Tabs.Screen name="account" options={{ title: 'Tài khoản' }} />
+        }}
+      >
+        <Tabs.Screen name="home" options={{ title: "Trang chủ" }} />
+        <Tabs.Screen name="orders" options={{ title: "Đơn hàng" }} />
+        <Tabs.Screen name="cart" options={{ title: "Giỏ hàng" }} />
+        <Tabs.Screen name="account" options={{ title: "Tài khoản" }} />
+        {/* Not tabs: "Danh mục món ăn" and a category's restaurants are opened from Home and keep the tab bar and the orb. */}
+        <Tabs.Screen name="categories" options={{ href: null }} />
+        <Tabs.Screen name="category/[id]" options={{ href: null }} />
       </Tabs>
-      <DraggableAiOrb onPress={() => router.push('/ai')} reservedTop={insets.top} reservedBottom={tabBarHeight} />
+      <DraggableAiOrb
+        onPress={() => router.push("/ai")}
+        reservedTop={insets.top}
+        reservedBottom={tabBarHeight}
+      />
     </View>
   );
 }

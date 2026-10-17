@@ -19,8 +19,6 @@ export interface ForYouCard {
   originalPrice: Money;
   /** Short reason chip under the card (e.g. "Hợp sở thích"); none when there is nothing honest to claim. */
   reason: string | null;
-  favorite: boolean;
-  onToggleFavorite: () => void;
   onPress: () => void;
 }
 
@@ -86,8 +84,6 @@ export function ForYouSection({ loading, pill, title, subtitle, footer, cards, o
                   image={card.image}
                   price={card.price}
                   originalPrice={card.originalPrice}
-                  favorite={card.favorite}
-                  onToggleFavorite={card.onToggleFavorite}
                   onPress={card.onPress}
                 />
                 {card.reason ? (

@@ -4,12 +4,14 @@ import { api } from '@/services/api';
 import { eventTracker } from '@/services/events';
 import type { RestaurantListing } from '@/types';
 import { buildRestaurantListings } from '@/utils/restaurant-listing';
+import { useDistanceOrigin } from '@/features/location/use-distance-origin';
 
 export type RestaurantStatus = 'loading' | 'ready' | 'not_found' | 'error';
 
 /** Loads one restaurant (with its bags) by route id. Unknown id → `not_found`. */
 export function useRestaurant(id: string | undefined) {
   const tracked = useRef<string | null>(null);
+  const origin = useDistanceOrigin();
   const [listing, setListing] = useState<RestaurantListing | null>(null);
   const [status, setStatus] = useState<RestaurantStatus>('loading');
 
@@ -32,7 +34,7 @@ export function useRestaurant(id: string | undefined) {
     } catch {
       setStatus('error');
     }
-  }, [id]);
+  }, [id, origin]);
 
   useEffect(() => {
     void load();

@@ -1,19 +1,22 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { useState } from 'react';
 
 import { LocationIllustration } from '@/components/auth';
 import { AppText, BottomActionBar, Button, Card, Icon, Screen } from '@/components/common';
 import { Colors } from '@/constants';
 import { SELECT_LOCATION_ROUTE, useAuthGuard } from '@/features/auth';
+import { requestCustomerGps } from '@/features/location';
 
 /**
- * 04 Location Permission (reference 2.1). MOCK: no OS permission API, no GPS,
- * no expo-location. Both buttons continue to Select Location, as in the reference.
+ * Foreground GPS is optional; the selected account location remains the fallback.
  */
 export default function LocationPermissionScreen() {
   const router = useRouter();
   const allowed = useAuthGuard('location');
   const goNext = () => router.push(SELECT_LOCATION_ROUTE);
+  const [busy, setBusy] = useState(false);
+  const allowLocation = async () => { setBusy(true); try { await requestCustomerGps(); } finally { setBusy(false); goNext(); } };
 
   if (!allowed) return null;
   return (
@@ -22,7 +25,7 @@ export default function LocationPermissionScreen() {
       padded={false}
       footer={
         <BottomActionBar transparent>
-          <Button label="Cho phép truy cập vị trí" onPress={goNext} />
+          <Button label="Cho phép truy cập vị trí" loading={busy} onPress={() => void allowLocation()} />
           <Button label="Để sau, tôi tự chọn khu vực" variant="neutral" onPress={goNext} />
         </BottomActionBar>
       }>

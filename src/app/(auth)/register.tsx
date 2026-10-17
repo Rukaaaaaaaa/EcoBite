@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText, Button, Checkbox, Header, Input, Screen } from '@/components/common';
-import { LOGIN_ROUTE, WELCOME_ROUTE, startRegistration, useAuthGuard } from '@/features/auth';
+import { LOGIN_ROUTE, WELCOME_ROUTE, startRegistration, useAuth, useAuthGuard } from '@/features/auth';
 import { useBack } from '@/hooks';
 import { AUTH_MESSAGES } from '@/utils/auth-validation';
 
@@ -20,6 +20,7 @@ export default function RegisterScreen() {
   const router = useRouter();
   const goBack = useBack(WELCOME_ROUTE);
   const allowed = useAuthGuard('public');
+  const { endedBecause } = useAuth();
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,6 +47,11 @@ export default function RegisterScreen() {
         <AppText variant="title">Tạo tài khoản</AppText>
         <AppText variant="muted">Chỉ mất chưa tới một phút.</AppText>
       </View>
+      {endedBecause === 'registration_expired' ? (
+        <AppText variant="bodyStrong" color="danger" style={{ fontSize: 12.5 }}>
+          {AUTH_MESSAGES.registrationExpired}
+        </AppText>
+      ) : null}
       <View style={{ gap: 13 }}>
         <Input
           label="Số điện thoại"
@@ -65,7 +71,7 @@ export default function RegisterScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          placeholder="ten@email.com"
+          placeholder="Nhập tài khoản"
         />
         <Input
           label="Mật khẩu"

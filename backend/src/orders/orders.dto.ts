@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsBoolean,
+  IsIn,
   IsInt,
   IsObject,
   IsOptional,
@@ -64,6 +65,15 @@ export class CheckoutDto {
   @ValidateNested()
   @Type(() => CheckoutCartDto)
   cart: CheckoutCartDto;
+
+  @ApiPropertyOptional({
+    enum: ['bank_qr', 'cash'],
+    default: 'bank_qr',
+    description: '`cash`: the orders are confirmed at once with their pickup QR and paid at the restaurant (D-33)',
+  })
+  @IsOptional()
+  @IsIn(['bank_qr', 'cash'])
+  paymentMethod?: 'bank_qr' | 'cash';
 }
 
 export class CancelOrderDto {

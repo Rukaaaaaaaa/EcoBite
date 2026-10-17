@@ -4,6 +4,7 @@ import { api } from '@/services/api';
 import { eventTracker, type TrackedSurface } from '@/services/events';
 import type { FoodBag, Restaurant, RestaurantListing } from '@/types';
 import { buildRestaurantListings } from '@/utils/restaurant-listing';
+import { useDistanceOrigin } from '@/features/location/use-distance-origin';
 
 import { getAlternativeListings } from './food-bag-logic';
 
@@ -14,6 +15,7 @@ export function useFoodBag(id: string | undefined, options: { trackView?: boolea
   const trackView = options.trackView === true;
   const { impressionId, surface } = options;
   const tracked = useRef<string | null>(null);
+  const origin = useDistanceOrigin();
   const [bag, setBag] = useState<FoodBag | null>(null);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [alternatives, setAlternatives] = useState<RestaurantListing[]>([]);
@@ -42,7 +44,7 @@ export function useFoodBag(id: string | undefined, options: { trackView?: boolea
     } catch {
       setStatus('error');
     }
-  }, [id, trackView, impressionId, surface]);
+  }, [id, origin, trackView, impressionId, surface]);
 
   useEffect(() => {
     void load();

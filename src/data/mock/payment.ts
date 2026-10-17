@@ -1,8 +1,8 @@
 import type { BankTransferDetails, PaymentMethod } from '@/types';
 
 /**
- * Screen 6.8: QR bank transfer is the only enabled method (D-4, D-10).
- * Every other method is displayed disabled with "Sắp có".
+ * Screen 6.8: exactly two methods, both enabled (D-33): QR bank transfer and cash
+ * at the restaurant. E-wallet and card are not offered.
  */
 export const mockPaymentMethods: PaymentMethod[] = [
   {
@@ -13,25 +13,11 @@ export const mockPaymentMethods: PaymentMethod[] = [
     badge: 'Khuyên dùng',
   },
   {
-    id: 'e_wallet',
-    label: 'Ví điện tử',
-    description: 'MoMo, ZaloPay, VNPay',
-    enabled: false,
-    badge: 'Sắp có',
-  },
-  {
-    id: 'card',
-    label: 'Thẻ ngân hàng',
-    description: 'Thêm thẻ mới',
-    enabled: false,
-    badge: 'Sắp có',
-  },
-  {
     id: 'cash',
     label: 'Tiền mặt tại quán',
-    description: 'Trả khi tới lấy túi · cần quán đồng ý',
-    enabled: false,
-    badge: 'Sắp có',
+    description: 'Trả khi tới lấy túi · không cần chuyển khoản',
+    enabled: true,
+    badge: 'Trả tại quán',
   },
 ];
 

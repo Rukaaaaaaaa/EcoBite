@@ -9,7 +9,7 @@ interface RestaurantHeaderProps {
   name: string;
   rating: number;
   ratingCount: number;
-  distanceKm: number;
+  distanceKm: number | null;
   /** Category / cuisine line, e.g. "Cơm, đồ chay". */
   subtitle?: string;
   /** Availability badge, e.g. "Còn 5 túi hôm nay". */

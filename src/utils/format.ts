@@ -9,7 +9,14 @@ export const calcDiscountPercent = (original: Money, price: Money): number =>
   original > 0 && price < original ? Math.round(((original - price) / original) * 100) : 0;
 
 /** 1.2 -> "1.2 km" */
-export const formatDistance = (km: number): string => `${km.toFixed(1)} km`;
+export const formatDistance = (km: number | null | undefined): string =>
+  typeof km === 'number' && Number.isFinite(km) && km >= 0 ? `${km.toFixed(1)} km` : 'Chưa rõ khoảng cách';
+
+export const formatWalkMinutes = (minutes: number | null | undefined): string =>
+  typeof minutes === 'number' && Number.isFinite(minutes) && minutes >= 0 ? `${Math.round(minutes)} phút` : 'Chưa rõ thời gian';
+
+export const formatRating = (rating: number | null | undefined): string =>
+  typeof rating === 'number' && Number.isFinite(rating) && rating >= 0 ? rating.toFixed(1) : 'Chưa đánh giá';
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 

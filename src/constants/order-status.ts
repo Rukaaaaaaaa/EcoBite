@@ -27,6 +27,13 @@ export const ORDER_STATUS_LABEL: Record<OrderState, string> = {
   expired: 'Hết hạn giữ chỗ',
 };
 
+/** What the `paid` step is called for a cash order: confirmed, money still to be handed over (D-33). */
+export const CASH_CONFIRMED_LABEL = 'Đã xác nhận đơn';
+
+/** The label of a state for one order: a cash order is "confirmed", not "paid", until it is collected. */
+export const getOrderStatusLabel = (status: OrderState, paymentMethod?: string): string =>
+  status === 'paid' && paymentMethod === 'cash' ? CASH_CONFIRMED_LABEL : ORDER_STATUS_LABEL[status];
+
 /** Badge tone per state (reference: ready = green, preparing = amber, picked up / expired = grey, cancelled = red). */
 export type StatusTone = 'green' | 'amber' | 'red' | 'gray' | 'solid';
 

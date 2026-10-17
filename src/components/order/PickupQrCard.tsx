@@ -12,7 +12,7 @@ interface PickupQrCardProps {
   qr: PickupQr;
 }
 
-/** Pickup QR card (reference 8.3): white card r26, green modules with brand leaf, order code below. */
+/** Pickup QR card (reference 8.3): white card r26, green modules with brand leaf, order code and selectable pickup token below. */
 export function PickupQrCard({ qr }: PickupQrCardProps) {
   return (
     <View
@@ -36,6 +36,12 @@ export function PickupQrCard({ qr }: PickupQrCardProps) {
         </AppText>
         <AppText variant="hero" style={{ fontSize: 19, letterSpacing: 1.9 }}>
           {qr.orderCode}
+        </AppText>
+        <AppText variant="caption" style={{ textAlign: 'center', color: Colors.textMuted }}>
+          Mã nhận hàng bảo mật · chỉ đưa cho nhân viên khi nhận túi
+        </AppText>
+        <AppText selectable variant="caption" style={{ textAlign: 'center' }}>
+          {qr.token}
         </AppText>
       </View>
     </View>

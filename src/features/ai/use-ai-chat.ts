@@ -1,11 +1,17 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
-import { AI_ASSISTANT_GREETING, AI_GREETING, aiAssistantPrompts, aiQuickPrompts } from '@/data/ai';
+import { aiPromptCards } from '@/data/ai';
 import { AiServiceError, aiService, type AiErrorKind } from '@/services/ai';
-import type { AiMessage } from '@/types/ai';
 import { createId } from '@/utils/async';
 
-import { appendChatMessage, getChatConversationId, getChatMessages, resetChatStore, setChatConversationId, subscribeChat } from './chat-store';
+import {
+  appendChatMessage,
+  getChatConversationId,
+  getChatMessages,
+  setChatConversationId,
+  startNewConversation as startNewChat,
+  subscribeChat,
+} from './chat-store';
 
 /** The last turn that did not get an answer. `text` is what a retry sends again (the user bubble stays, it is not duplicated). */
 export interface AiChatFailure {
@@ -18,6 +24,7 @@ export interface AiChatFailure {
 /**
  * Chat state for the AI Assistant screen. Talks to `aiService`: the real assistant when the app is connected to the
  * backend, the canned mock otherwise (`isReal` tells the screen which, so it never presents mock replies as real).
+ * The conversation lives in the session store; no scripted greeting: the chat starts with the customer's first message.
  */
 export function useAiChat() {
   const messages = useSyncExternalStore(subscribeChat, getChatMessages, getChatMessages);
@@ -38,8 +45,9 @@ export function useAiChat() {
       appendChatMessage(reply);
     } catch (error) {
       const known = error instanceof AiServiceError ? error : new AiServiceError('unavailable', 'Trợ lý đang gặp sự cố. Bạn thử lại nhé.');
-      // The server no longer has this conversation: its allergies are gone. Never resend into a NEW conversation silently.
-      if (known.kind === 'expired') setChatConversationId(undefined);
+      // On `expired` the server has forgotten this conversation (and the allergies said in it). The id is kept on purpose:
+      // typing on would fail the same way, so nothing is ever silently sent into a NEW conversation without that context.
+      // The customer starts a new conversation (the screen offers it) and restates their constraints.
       setFailure({ kind: known.kind, message: known.message, text, retryAfterSeconds: known.retryAfterSeconds });
     } finally {
       inFlight.current = false;
@@ -62,23 +70,11 @@ export function useAiChat() {
     await run(failure.text, false);
   }, [failure, run]);
 
-  /** Forgets the conversation here and, best effort, on the server (with the allergies said in it). */
+  /** "New conversation": the current one stays in the history, the chat starts empty and any error is cleared. */
   const startNewConversation = useCallback(() => {
-    const id = getChatConversationId();
-    resetChatStore();
+    startNewChat();
     setFailure(null);
-    if (id) void aiService.endConversation?.(id);
   }, []);
 
-  return {
-    messages,
-    isReplying,
-    failure,
-    send,
-    retry,
-    startNewConversation,
-    isReal,
-    greeting: isReal ? AI_ASSISTANT_GREETING : AI_GREETING,
-    quickPrompts: isReal ? aiAssistantPrompts : aiQuickPrompts,
-  };
+  return { messages, isReplying, failure, send, retry, startNewConversation, isReal, promptCards: aiPromptCards };
 }

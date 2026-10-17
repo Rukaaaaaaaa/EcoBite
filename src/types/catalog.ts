@@ -16,9 +16,12 @@ export interface Restaurant {
   address: string;
   phone: string;
   location: GeoPoint;
+  /** Accepted owner pin or address lookup for a real merchant; sample coordinates are excluded. */
+  locationVerified?: boolean;
+  locationSource?: 'owner_confirmed' | 'address_lookup' | 'unconfirmed';
   /** Distance from the sample user location, in km (mock only). */
-  distanceKm: number;
-  walkMinutes: number;
+  distanceKm: number | null;
+  walkMinutes: number | null;
   rating: number;
   ratingCount: number;
   art: FoodArt;

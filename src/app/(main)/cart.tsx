@@ -7,12 +7,13 @@ import { AppText, BottomActionBar, Button, Card, ConfirmDialog, EmptyState, Erro
 import { CartItem, CartRestaurantSection, CartSummary } from '@/components/cart';
 import { Colors, Radius, Spacing } from '@/constants';
 import { APP_CITY } from '@/constants/policy';
-import { removeCartItem, setCartItemQuantity, useCartView, type CartViewItem } from '@/features/cart';
+import { CART_MESSAGES, removeCartItem, setCartItemOwnBox, setCartItemQuantity, useCartView, type CartViewItem } from '@/features/cart';
 import { useAuth } from '@/features/auth';
 import { formatMoney } from '@/utils/format';
 
 /**
- * 11 Cart (reference 6.1, empty state 6.2, remove dialog 6.3). One section per
+ * 11 Cart (reference 6.1, empty state 6.2, remove dialog 6.3). A line is removed with
+ * its red × button (Figma 24:3584); the stepper stops at 1. One section per
  * restaurant (D-1): each becomes its own order at checkout. State is the session
  * cart store; totals come from `utils/order-pricing` via `useCartView`.
  * There is no delivery fee. "Tiếp tục" opens the Checkout route (built in U1.5).
@@ -24,12 +25,8 @@ export default function CartScreen() {
   const [pendingRemove, setPendingRemove] = useState<{ entry: CartViewItem; restaurantName: string } | null>(null);
   const empty = view.groups.length === 0;
 
-  const changeQuantity = (entry: CartViewItem, restaurantName: string, next: number) => {
-    if (next <= 0) setPendingRemove({ entry, restaurantName });
-    else setCartItemQuantity(entry.item.foodBagId, next, entry.maxQuantity);
-  };
 
-  const header = <Header title="Giỏ hàng" centered onBack={() => router.navigate('/home')} />;
+  const header = <Header title="Giỏ hàng" />;
 
   if (status === 'error') {
     return (
@@ -86,8 +83,12 @@ export default function CartScreen() {
                   art={entry.art}
                   image={getFoodBagImage(entry.item.foodBagId)}
                   summary={entry.summary}
+                  unitPayable={entry.unitPayable}
+                  ownBoxHint={CART_MESSAGES.ownBoxHint}
                   maxQuantity={entry.maxQuantity}
-                  onChangeQuantity={(next) => changeQuantity(entry, group.restaurantName, next)}
+                  onChangeQuantity={(next) => setCartItemQuantity(entry.item.foodBagId, next, entry.maxQuantity)}
+                  onChangeOwnBox={(next) => setCartItemOwnBox(entry.item.foodBagId, next)}
+                  onRemove={() => setPendingRemove({ entry, restaurantName: group.restaurantName })}
                 />
               ))}
             </CartRestaurantSection>

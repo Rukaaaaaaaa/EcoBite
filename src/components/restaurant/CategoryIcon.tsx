@@ -11,7 +11,8 @@ interface CategoryIconProps {
 
 /**
  * One distinctive vector drawing per Home category (flat, soft-3D, green / cream):
- * grid, rice bowl, noodle bowl, leafy vegetable, cake slice, drink cup. Not photos,
+ * grid, rice bowl, noodle bowl, leafy vegetable, cake slice, drink cup, birthday cake
+ * (Bánh), sprout (Chay). Not photos,
  * not emoji; every drawing shares the 48 × 48 grid and the same soft shadow.
  */
 export function CategoryIcon({ name, size, selected = false }: CategoryIconProps) {
@@ -84,6 +85,29 @@ export function CategoryIcon({ name, size, selected = false }: CategoryIconProps
           <Path d="M14.6 21.6h18.8l-.4 3.4H15z" fill={P.cupFoam} />
           <Path d="M17 28l1.2 10" stroke={P.highlight} strokeWidth={2} strokeLinecap="round" fill="none" />
           <Rect x={11.5} y={12.5} width={25} height={5.4} rx={2.7} fill={P.cupLid} stroke={P.cupEdge} strokeWidth={1} />
+        </>
+      ) : null}
+
+      {name === 'cake' ? (
+        <>
+          <Ellipse cx={24} cy={42.4} rx={15} ry={2.4} fill={P.shadow} />
+          <Path d="M24 4.6c1.8 2 2.6 3.4 2.6 4.8a2.6 2.6 0 0 1-5.2 0c0-1.400.8-2.800 2.600-4.800z" fill={P.flame} />
+          <Rect x={22.6} y={11.6} width={2.8} height={8} rx={1.2} fill={P.candle} />
+          <Path d="M8.500 40V26.500c0-3.900 3.100-7 7-7h17c3.900 0 7 3.100 7 7V40z" fill={P.cakeBase} />
+          <Path d="M8.500 26.500c0-3.900 3.100-7 7-7h17c3.900 0 7 3.100 7 7v3.200c-1.900 2.400-4.200 2.400-6.100 0-1.900 2.400-4.300 2.400-6.200 0-1.900 2.400-4.300 2.400-6.200 0-1.900 2.400-4.300 2.400-6.200 0-1.300 1.700-2.800 2.200-4.300 1.500z" fill={P.cakeIcing} stroke={P.cakeIcingEdge} strokeWidth={1} />
+          <Path d="M8.500 34.800h31" stroke={P.cakeIcingEdge} strokeWidth={1.4} />
+          <Rect x={6} y={39} width={36} height={3.2} rx={1.6} fill={P.plate} stroke={P.plateEdge} strokeWidth={1} />
+        </>
+      ) : null}
+
+      {name === 'vegan' ? (
+        <>
+          <Ellipse cx={24} cy={42.6} rx={13} ry={2.2} fill={P.shadow} />
+          <Path d="M24 40V22" stroke={P.sproutStem} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <Path d="M24 26c-1.200-8.400-6.600-13-15.400-13.400C8.200 21.600 13.800 27 24 26z" fill={P.sprout} />
+          <Path d="M24 21.500C24.400 12.800 29.600 7.600 39 6.600c.6 9.800-5 15.400-15 14.900z" fill={P.sproutLight} />
+          <Path d="M12.400 16.200c4.400 2 8 5 11 9.400M35.400 10c-4.600 2.600-8.200 6.200-10.800 10.800" stroke={P.sproutStem} strokeWidth={1.3} strokeLinecap="round" fill="none" opacity={0.75} />
+          <Path d="M13 40c1.600-3.200 5.800-5 11-5s9.400 1.800 11 5z" fill={P.soil} />
         </>
       ) : null}
     </Svg>

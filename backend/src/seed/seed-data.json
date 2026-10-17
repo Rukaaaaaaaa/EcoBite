@@ -923,25 +923,11 @@
       "badge": "Khuyên dùng"
     },
     {
-      "id": "e_wallet",
-      "label": "Ví điện tử",
-      "description": "MoMo, ZaloPay, VNPay",
-      "enabled": false,
-      "badge": "Sắp có"
-    },
-    {
-      "id": "card",
-      "label": "Thẻ ngân hàng",
-      "description": "Thêm thẻ mới",
-      "enabled": false,
-      "badge": "Sắp có"
-    },
-    {
       "id": "cash",
       "label": "Tiền mặt tại quán",
-      "description": "Trả khi tới lấy túi · cần quán đồng ý",
-      "enabled": false,
-      "badge": "Sắp có"
+      "description": "Trả khi tới lấy túi · không cần chuyển khoản",
+      "enabled": true,
+      "badge": "Trả tại quán"
     }
   ],
   "bankAccount": {

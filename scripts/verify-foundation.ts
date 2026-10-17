@@ -18,33 +18,72 @@ import { ICONS } from '../src/components/common/icons/icon-data';
 import { Colors } from '../src/constants/colors';
 import { ButtonStyles, CardStyles, ChipStyles, DialogStyles, HeaderStyles, SheetStyles, StepperStyles, TabBarStyles, TimelineStyles } from '../src/constants/component-styles';
 import { Sizes } from '../src/constants/layout';
-import { ORDER_EXCEPTION_STATUSES, ORDER_STATUS_LABEL, ORDER_STATUS_SEQUENCE, ORDER_STATUS_TONE } from '../src/constants/order-status';
+import { ORDER_EXCEPTION_STATUSES, ORDER_STATUS_LABEL, ORDER_STATUS_SEQUENCE, ORDER_STATUS_TONE, getOrderStatusLabel } from '../src/constants/order-status';
+import { isOrderConfirmed } from '../src/utils/order-lifecycle';
 import { Radius } from '../src/constants/spacing';
 import { TAB_ITEMS } from '../src/constants/tabs';
 import { FontFamily, FontSize, Typography } from '../src/constants/typography';
-import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, formatPhone, formatTimeVN } from '../src/utils/format';
+import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, formatPhone, formatTimeVN, formatRating, formatWalkMinutes } from '../src/utils/format';
 import { getTimelineSteps } from '../src/utils/order-timeline';
 import { AI_FALLBACK_RESPONSE, aiConversationHistory, aiMockResponses, aiQuickPrompts } from '../src/data/ai';
 import { mockAreas, mockOrders, mockPaymentMethods, mockRestaurants } from '../src/data/mock';
-import { getHomeCategories, getHomeView, getPopularBags, swapHomeRestaurants } from '../src/features/discovery/home-logic';
-import { favoriteKey, getFavorites, resetFavoritesStore, toggleFavorite } from '../src/features/discovery/favorites-store';
+import {
+  getAllPopularBags,
+  getCategoryIcon,
+  getCategoryOverview,
+  getHomeCategories,
+  getHomeView,
+  getPopularBagSubtitle,
+  getPopularBags,
+  swapHomeRestaurants,
+} from '../src/features/discovery/home-logic';
+import { getHomeCategoryId, resetHomeCategory, setHomeCategoryId } from '../src/features/discovery/home-category-store';
+import { CATEGORY_DEFAULT_SORT, CATEGORY_SORT_OPTIONS, findCategory, getCategoryCountLine, getCategoryRestaurants } from '../src/features/discovery/category-browse';import { favoriteKey, getFavorites, resetFavoritesStore, toggleFavorite } from '../src/features/discovery/favorites-store';
+import { getSavedRestaurants } from '../src/features/discovery/use-saved-restaurants';
 import { addRecentSearch, MAX_RECENT_SEARCHES, removeRecentSearch } from '../src/features/discovery/search-history';
 import { getPrimaryBag, orderBagsForDetail } from '../src/features/restaurant/restaurant-logic';
 import { buildRestaurantListings, findListing } from '../src/utils/restaurant-listing';
 import { normalizeSearchText, searchListings } from '../src/utils/search';
 import { addToCart, buildOrderDrafts, EMPTY_CART, getAddableQuantity, getCartCount, getLineTotal, priceCartGroups, sumOrderMoney, getCartTotal, groupCartByRestaurant, isReadyForCheckout, removeFromCart, setItemQuantity, setPickupSlot, setPromoCode, tryAddToCart } from '../src/features/cart/cart-logic';
-import { addBagToCart, CART_ROUTE, clearCart, removeCartItem, setCartItemQuantity, setRestaurantPickupSlot } from '../src/features/cart/cart-actions';
+import { addBagToCart, CART_ROUTE, clearCart, removeCartItem, setCartItemOwnBox, setCartItemQuantity, setRestaurantPickupSlot } from '../src/features/cart/cart-actions';
 import { cartReducer } from '../src/features/cart/cart-reducer';
 import { dispatchCart, getCart, resetCartStore } from '../src/features/cart/cart-store';
-import { ensurePaymentSession, PAYMENT_METHOD_ROUTE, paymentRoute, paymentSuccessRoute, pickupQrRoute, placeCheckout, retryOrderPayment, selectPickupSlot, CHECKOUT_ROUTE, PICKUP_TIME_ROUTE, SUMMARY_ROUTE } from '../src/features/checkout/checkout-actions';
-import { buildCheckoutView, canSelectSlot, getCheckoutProgress, getPickupWindow, listSlotsInWindow } from '../src/features/checkout/checkout-logic';
+import { ensurePaymentSession, PAYMENT_METHOD_ROUTE, paymentRoute, paymentSuccessRoute, pickupQrRoute, placeCheckout, retryOrderPayment, selectPickupSlot, CHECKOUT_MESSAGES, CHECKOUT_ROUTE, PICKUP_TIME_ROUTE, SUMMARY_ROUTE } from '../src/features/checkout/checkout-actions';
+import {
+  buildCheckoutView,
+  canSelectSlot,
+  getCheckoutProgress,
+  getPassedSlotRestaurantIds,
+  getPickupWindow,
+  isSlotPassed,
+  listSlotsInWindow,
+} from '../src/features/checkout/checkout-logic';
+import { getBusinessMinutes, setClock } from '../src/utils/clock';
+import { startAccountSync, toSavedCart, whenAccountSyncIdle } from '../src/features/account/account-sync';
+import { aiChatAccountChannel, restoreAiChat } from '../src/features/ai/chat-store';
+import { accountStateService, resetMockAccountState } from '../src/services/account-state';
 import { getPaymentSession, resetCheckoutStore } from '../src/features/checkout/checkout-store';
 import { classifyPickupError, confirmReceived, simulateStaffScan } from '../src/features/pickup/pickup-actions';
 import { getNextPickupStep, getOrderPosition, getPickupGate, getPickupStage, getPickupStatusText, PICKUP_INSTRUCTION_STEPS, resolvePickupRoute } from '../src/features/pickup/pickup-logic';
 import { calcImpact } from '../src/utils/impact';
 import { clampOrbPosition, defaultOrbPosition, isOrbDrag, ORB_MARGIN } from '../src/components/ai/orb-position';
-import { appendChatMessage, getChatMessages, resetChatStore } from '../src/features/ai/chat-store';
-import { applySearchRefinements, countActiveFilters, emptySearchFilters, filterSearchResults, SEARCH_SORT_OPTIONS, sortSearchResults } from '../src/utils/search-refine';
+import { appendChatMessage, deleteConversations, getChatConversationId, getChatMessages, getConversations, getCurrentConversationId, openConversation, resetChatStore, setChatConversationId, startNewConversation } from '../src/features/ai/chat-store';
+import { buildHistoryGroups } from '../src/features/ai/conversation-history';
+import {
+  applySearchRefinements,
+  countActiveFilters,
+  emptySearchFilters,
+  filterSearchResults,
+  formatPriceInput,
+  getPriceRangeError,
+  matchPriceRange,
+  parsePriceInput,
+  SEARCH_PRICE_RANGES,
+  SEARCH_SORT_OPTIONS,
+  setPriceBound,
+  setPriceRange,
+  sortSearchResults,
+} from '../src/utils/search-refine';
 import { APPLE_LOGIN_NOTICE, continueWithApple, FORGOT_PASSWORD_NOTICE } from '../src/features/auth/social-login';
 import { getDirectionsUrl } from '../src/features/pickup/directions-logic';
 import { signOut, updateProfile } from '../src/features/account/account-actions';
@@ -54,13 +93,15 @@ import { countOrdersByTab, filterOrders, getDefaultTab, getOrderAction, getOrder
 import { buildCartView } from '../src/features/cart/cart-view';
 import { getAlternativeListings, getBagAvailability, getStockLabel, summarizeAllergens } from '../src/features/food-bag/food-bag-logic';
 import { getAddToCartSheetState, getSheetTotal } from '../src/features/food-bag/use-add-to-cart';
+import { announceAddedToCart, clearCartNotice, getCartNotice } from '../src/features/cart/cart-notice';
 import { getPostLoginRoute, getProtectedRedirect, getSplashRoute, GUEST_PREVIEW_ENABLED, HOME_ROUTE, canAccessAuthScreen, resolveAuthRoute, type AuthScreen } from '../src/features/auth/auth-routing';
 import { authReducer, getAuthProfile, getAuthStage, initialAuthState, type AuthEvent, type AuthState } from '../src/features/auth/auth-state';
 import { dispatchAuth, getAuthState, resetAuthStore } from '../src/features/auth/auth-store';
-import { changeEmail, completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
+import { isSessionRestored, resetSessionRestore, restoreSession } from '../src/features/auth/session-restore';
+import { cancelRegistration, changeEmail, completeOnboarding, createProfile, login, resendOtp, selectArea, startRegistration, submitOtp } from '../src/features/auth/auth-actions';
 import { ONBOARDING_SLIDES } from '../src/features/auth/onboarding';
 import { DEMO_EMAIL_CODE, DEMO_PASSWORD } from '../src/data/mock/auth';
-import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, SPLASH_DURATION_MS } from '../src/constants/policy';
+import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, EMAIL_CODE_TTL_MINUTES, SPLASH_DURATION_MS } from '../src/constants/policy';
 import { AUTH_MESSAGES, isValidEmail, isValidName, isValidOtp, isValidPassword, isValidPhone, normalizePhone, otpAttemptsLeftMessage } from '../src/utils/auth-validation';
 import { tickCountdown } from '../src/utils/countdown';
 import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario } from '../src/features/dev/dev-actions';
@@ -136,6 +177,9 @@ const slot = (label: string): PickupSlot => {
 };
 
 async function main() {
+  // Pickup times depend on the time of day: every check runs at 10:00 (Vietnam), before the first pickup time.
+  setClock(() => new Date('2026-09-14T10:00:00+07:00'));
+
   // ---------- routes + links ----------
   console.log('\n[1-2] Routes and navigation links');
   const files = walk(APP);
@@ -143,19 +187,19 @@ async function main() {
   const patterns = routeFiles.map((f) => routePattern(f)!);
   const EXPECTED = [
     '/', '/onboarding', '/welcome', '/login', '/register', '/otp', '/create-profile', '/location-permission', '/select-location',
-    '/home', '/orders', '/cart', '/account',
+    '/home', '/orders', '/cart', '/account', '/categories', '/category/:', '/nearby', '/popular',
     '/search', '/search/results',
     '/restaurant/:', '/food-bag/:', '/food-bag/:/add-to-cart',
     '/order/checkout', '/order/pickup-time', '/order/summary', '/order/payment-method',
     '/order/:', '/order/:/status',
     '/order/:/payment', '/order/:/payment-success', '/order/:/pickup-qr',
     '/order/:/pickup-instructions', '/order/:/ready', '/order/:/arrived',
-    '/order/:/verified', '/order/:/completed', '/account/edit',
+    '/order/:/verified', '/order/:/completed', '/account/edit', '/account/saved',
     '/ai', '/ai/history',
   ];
 
-  await test('35 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2)', () => {
-    assert.equal(patterns.length, 35, `found ${patterns.length}`);
+  await test('40 routes registered: 24 MVP + search flow/account/status + 2 AI + 4 auth + Payment Method (6.8) + Edit Profile (10.2) + Danh mục món ăn and category (D-27) + Nhà hàng gần bạn and Phổ biến hôm nay (D-31) + Nhà hàng đã lưu (D-34)', () => {
+    assert.equal(patterns.length, 40, `found ${patterns.length}`);
     assert.deepEqual([...patterns].sort(), [...EXPECTED].sort());
   });
   await test('no duplicate route URLs', () => {
@@ -181,8 +225,10 @@ async function main() {
   });
   await test('D-14: tabs are exactly Home · Orders · Cart · Account; search is not a tab', () => {
     const src = read(path.join(APP, '(main)', '_layout.tsx'));
-    const names = [...src.matchAll(/<Tabs\.Screen name="([^"]+)"/g)].map((m) => m[1]);
+    // screens with `href: null` are hidden routes of the navigator ("Danh mục món ăn"), not tabs
+    const names = [...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ title:/g)].map((m) => m[1]);
     assert.deepEqual(names, ['home', 'orders', 'cart', 'account']);
+    assert.deepEqual([...src.matchAll(/<Tabs\.Screen name="([^"]+)" options=\{\{ href: null \}\}/g)].map((m) => m[1]), ['categories', 'category/[id]', 'nearby', 'popular']);
     for (const n of names) assert.ok(fs.existsSync(path.join(APP, '(main)', n + '.tsx')), n);
     assert.ok(!fs.existsSync(path.join(APP, '(main)', 'search.tsx')));
   });
@@ -454,11 +500,10 @@ async function main() {
   await test('payment: unknown id rejects', async () => {
     await assert.rejects(paymentService.getPaymentStatus('nope'));
   });
-  await test('D-4/D-10: only QR bank transfer is enabled; others disabled with "Sắp có"', async () => {
+  await test('D-33: two payment methods, both enabled (QR bank transfer, cash at the restaurant); cash never gets a payment session', async () => {
     const methods = await paymentService.listPaymentMethods();
-    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr']);
-    for (const m of methods.filter((x) => !x.enabled)) assert.equal(m.badge, 'Sắp có');
-    assert.equal(mockPaymentMethods.length, 4);
+    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr', 'cash']);
+    assert.equal(mockPaymentMethods.length, 2);
     await assert.rejects(paymentService.createPayment({ orderId: 'x', orderCode: 'EB-2409-999', amount: 1, method: 'cash' }), /not available/);
   });
   await test('D-6: single-route phases derive from the session', () => {
@@ -1147,6 +1192,14 @@ async function main() {
     assert.equal(calcDiscountPercent(56000, 45000), 20);
     assert.equal(calcDiscountPercent(45000, 45000), 0);
     assert.equal(formatDistance(1.2), '1.2 km');
+    for (const missing of [undefined, null, NaN, Infinity, -1]) {
+      assert.equal(formatDistance(missing), 'Chưa rõ khoảng cách');
+      assert.equal(formatWalkMinutes(missing), 'Chưa rõ thời gian');
+      assert.equal(formatRating(missing), 'Chưa đánh giá');
+    }
+    assert.equal(formatDistance(0), '0.0 km');
+    assert.equal(formatWalkMinutes(12), '12 phút');
+    assert.equal(formatRating(4.8), '4.8');
     assert.equal(formatCountdown(36 * 60 + 12), '36:12');
     assert.equal(formatCountdown(-5), '00:00');
     assert.equal(formatTimeVN('2026-09-14T17:36:00+07:00'), '17:36');
@@ -1205,7 +1258,7 @@ async function main() {
     assert.deepEqual(done, { ok: true, route: '/welcome' });
     assert.equal(resolveAuthRoute(getAuthState()), '/welcome');
   });
-  await test('2. register → email code: the account is created unverified (email_unverified) and a code is sent; invalid input is rejected without state change', async () => {
+  await test('2. register → email code: the registration is pending (NO account yet) and a code is sent; invalid input is rejected without state change', async () => {
     resetAuthStore();
     const bad = [
       await startRegistration({ phone: '12345', email: 'a@b.co', password: 'Secret123', acceptedTerms: true }),
@@ -1218,10 +1271,14 @@ async function main() {
     const phone = uniquePhone();
     const r = await registerNewUser(phone, `new${phone}@example.com`);
     assert.deepEqual(r, { ok: true, route: '/otp' });
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
-    assert.equal(getAuthState().account?.phone, phone);
-    assert.equal(getAuthState().account?.emailVerified, false);
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
+    assert.deepEqual(getAuthState().pendingRegistration, { email: `new${phone}@example.com`, phone });
+    assert.equal(getAuthState().account, null); // the account does not exist until the code is verified
     assert.ok((getAuthState().emailCodeResendAt ?? 0) > Date.now(), 'the first code was sent (resend countdown running)');
+    // a pending registration cannot log in, and going back to Register is allowed (to correct the data)
+    const early = await login({ identifier: `new${phone}@example.com`, password: 'Secret123' });
+    assert.equal(early.ok, false);
+    assert.equal(canAccessAuthScreen({ ...initialAuthState, status: 'registration_pending', pendingRegistration: { email: 'a@b.co', phone } }, 'public'), true);
   });
   await test('2b. duplicate phone / email are rejected', async () => {
     resetAuthStore();
@@ -1237,11 +1294,11 @@ async function main() {
     const wrong = await submitOtp('9999');
     assert.equal(wrong.ok, false);
     assert.equal(wrong.ok ? '' : wrong.message, otpAttemptsLeftMessage(4));
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
     assert.equal(resolveAuthRoute(getAuthState()), '/otp');
     const short = await submitOtp('12');
     assert.equal(short.ok ? '' : short.message, AUTH_MESSAGES.otpIncomplete);
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
   });
   await test('email code: 4 digits, resend only after the 60 s countdown (the current code stays valid); demo code is 1234', async () => {
     const r = await resendOtp();
@@ -1252,23 +1309,26 @@ async function main() {
     assert.equal(EMAIL_CODE_LENGTH, 4);
     assert.equal(DEMO_EMAIL_CODE, '1234');
     assert.match(read(path.join(SRC, 'data', 'mock', 'auth.ts')), /Email verification code \(4 digits, no SMS\) for every address: 1234/);
-    // The code goes to the account's email; the code screen shows the email, never the phone, and has no skip.
+    assert.equal(EMAIL_CODE_TTL_MINUTES, 5);
+    // The code goes to the registration's (or account's) email; the screen shows the email, never the phone, and has no skip.
     const otpScreen = code(path.join(APP, '(auth)', 'otp.tsx'));
-    assert.match(otpScreen, /account\.email/);
-    assert.doesNotMatch(otpScreen, /account\.phone/);
+    assert.match(otpScreen, /pendingRegistration\?\.email \?\? account\?\.email/);
+    assert.doesNotMatch(otpScreen, /\.phone\b/);
     assert.match(otpScreen, /length=\{EMAIL_CODE_LENGTH\}/);
     assert.doesNotMatch(otpScreen, /onBack|Để sau|Bỏ qua/);
     assert.match(otpScreen, /Đổi email/);
+    assert.match(otpScreen, /Huỷ đăng ký/);
     assert.match(otpScreen, /Đăng xuất/);
     assert.equal(tickCountdown(3), 2);
     assert.equal(tickCountdown(0), 0);
   });
-  await test('3. correct code → email verified → Create Profile', async () => {
+  await test('3. correct code → the account is created (email verified) and signed in → Create Profile', async () => {
     const r = await submitOtp(DEMO_EMAIL_CODE);
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
     assert.equal(getAuthStage(getAuthState()), 'authenticated');
     assert.equal(getAuthState().account?.phone, flowPhone);
     assert.equal(getAuthState().account?.emailVerified, true);
+    assert.equal(getAuthState().pendingRegistration, null);
     assert.equal(getAuthState().emailCodeResendAt, null);
   });
   await test('5. profile complete → Location Permission; empty / too-short name is rejected', async () => {
@@ -1327,24 +1387,30 @@ async function main() {
     const r = await login({ identifier: phone, password: 'Secret123' });
     assert.deepEqual(r, { ok: true, route: '/create-profile' });
   });
-  await test('reducer ignores events that do not apply (no skipping steps, no profile before the email is verified)', () => {
+  await test('reducer ignores events that do not apply (no skipping steps, no account before the code, no profile with an unverified email)', () => {
     const fresh = initialAuthState;
-    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false };
+    const acct = { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: true };
     const anArea = { id: 'a', name: 'A', city: 'C', restaurantCount: 1 };
+    assert.equal(authReducer(fresh, { type: 'registration_verified', account: acct }), fresh); // no registration pending
     assert.equal(authReducer(fresh, { type: 'email_verified' }), fresh);
     assert.equal(authReducer(fresh, { type: 'profile_created', name: 'Nam' }), fresh);
     assert.equal(authReducer(fresh, { type: 'area_selected', area: anArea }), fresh);
-    const unverified = authReducer(fresh, { type: 'registration_completed', account: acct });
-    assert.equal(getAuthStage(unverified), 'email_unverified');
-    assert.equal(authReducer(unverified, { type: 'profile_created', name: 'Nam' }), unverified); // verify the email first
-    const authed = authReducer(unverified, { type: 'email_verified' });
+    const pending = authReducer(fresh, { type: 'registration_started', email: 'x@y.co', phone: '0900000000', resendAt: 0 });
+    assert.equal(getAuthStage(pending), 'registration_pending');
+    assert.equal(authReducer(pending, { type: 'profile_created', name: 'Nam' }), pending); // no account yet
+    const authed = authReducer(pending, { type: 'registration_verified', account: acct });
     assert.equal(getAuthStage(authed), 'authenticated');
     assert.equal(authReducer(authed, { type: 'area_selected', area: anArea }), authed); // needs a profile first
     assert.equal(authReducer(authed, { type: 'email_changed', email: 'x@y.co' }), authed); // same address: nothing changes
+    const changed = authReducer(authed, { type: 'email_changed', email: 'new@y.co' });
+    assert.equal(getAuthStage(changed), 'email_unverified');
+    assert.equal(authReducer(changed, { type: 'profile_created', name: 'Nam' }), changed); // verify the new email first
+    assert.equal(authReducer(authed, { type: 'registration_cancelled' }), authed); // only a pending registration can be cancelled
   });
   await test('route guards: each auth screen is reachable only at its stage', () => {
     const stages: Array<[AuthState, Record<AuthScreen, boolean>]> = [
       [initialAuthState, { public: true, otp: false, 'create-profile': false, location: false }],
+      [{ ...initialAuthState, status: 'registration_pending', pendingRegistration: { email: 'x@y.co', phone: '0900000000' } }, { public: true, otp: true, 'create-profile': false, location: false }],
       [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false } }, { public: false, otp: true, 'create-profile': false, location: false }],
       // an email changed later blocks everything again, even with a profile and an area
       [{ ...initialAuthState, status: 'authenticated', account: { id: 'x', phone: '0900000000', email: 'x@y.co', emailVerified: false }, name: 'Nam', area: { id: 'a', name: 'A', city: 'C', restaurantCount: 1 } }, { public: false, otp: true, 'create-profile': false, location: false }],
@@ -1358,7 +1424,7 @@ async function main() {
       }
     }
   });
-  await test('D-25 email code: 5 wrong tries lock the code (even the right one); login of an unverified account → code screen with a code sent', async () => {
+  await test('D-25 email code: 5 wrong tries lock the code (even the right one); an unverified registration has no account to log in to', async () => {
     resetAuthStore();
     const phone = uniquePhone();
     await registerNewUser(phone, `lock${phone}@example.com`);
@@ -1370,12 +1436,12 @@ async function main() {
     assert.deepEqual(messages, [4, 3, 2, 1].map(otpAttemptsLeftMessage).concat(AUTH_MESSAGES.otpLocked));
     const locked = await submitOtp(DEMO_EMAIL_CODE);
     assert.equal(locked.ok ? '' : locked.message, AUTH_MESSAGES.otpLocked);
-    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
-    // a new session: login keeps the unverified account on the code screen
+    assert.equal(getAuthStage(getAuthState()), 'registration_pending');
+    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'home']), '/otp');
+    // a new session: nothing was created, so there is nothing to log in to
     resetAuthStore();
     const back = await login({ identifier: phone, password: 'Secret123' });
-    assert.deepEqual(back, { ok: true, route: '/otp' });
-    assert.equal(getProtectedRedirect(getAuthState(), ['(main)', 'home']), '/otp');
+    assert.equal(back.ok ? '' : back.message, AUTH_MESSAGES.credentialsWrong);
   });
   await test('D-25 email change (Edit Profile): resets verification, sends a code to the new address, blocks the app until verified; a taken email is refused', async () => {
     resetAuthStore();
@@ -1403,6 +1469,11 @@ async function main() {
     // "Đổi email" on the code screen works the same way
     assert.ok((await changeEmail(`third${phone}@example.com`)).ok);
     assert.equal(getAuthState().account?.email, `third${phone}@example.com`);
+    // a new session: login with the unverified new email goes back to the code screen
+    resetAuthStore();
+    const back = await login({ identifier: `third${phone}@example.com`, password: 'Secret123' });
+    assert.deepEqual(back, { ok: true, route: '/otp' });
+    assert.equal(getAuthStage(getAuthState()), 'email_unverified');
 
     const done = await submitOtp(DEMO_EMAIL_CODE);
     assert.deepEqual(done, { ok: true, route: '/home' }); // profile and area are kept
@@ -1410,6 +1481,95 @@ async function main() {
     const edit = code(path.join(APP, 'account', 'edit.tsx'));
     assert.match(edit, /email/);
     assert.doesNotMatch(edit, /Đổi số sẽ cần nhập lại mã OTP|Đã xác thực/); // phones are not verified (no SMS)
+    resetAuthStore();
+  });
+  await test('D-25 a registration not verified within 5 minutes is gone: back to Register with the reason; nothing was created; the same email registers again', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    const email = `expire${phone}@example.com`;
+    await registerNewUser(phone, email);
+    const realNow = Date.now;
+    Date.now = () => realNow() + 6 * 60_000; // 6 minutes later
+    try {
+      const late = await submitOtp(DEMO_EMAIL_CODE);
+      assert.equal(late.ok, false);
+      assert.equal(late.ok ? '' : late.message, AUTH_MESSAGES.registrationExpired);
+      assert.equal(late.ok ? '' : late.route, '/register');
+      assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+      assert.equal(getAuthState().endedBecause, 'registration_expired'); // Register shows why
+      assert.equal((await login({ identifier: email, password: 'Secret123' })).ok, false); // never an account
+      const again = await startRegistration({ phone, email, password: 'Secret123', acceptedTerms: true });
+      assert.deepEqual(again, { ok: true, route: '/otp' });
+      assert.equal(getAuthState().endedBecause, null);
+    } finally {
+      Date.now = realNow;
+    }
+    assert.match(code(path.join(APP, '(auth)', 'register.tsx')), /endedBecause === 'registration_expired'/);
+    resetAuthStore();
+  });
+  await test('D-25 "Đổi email" / "Huỷ đăng ký" on the code screen leave the pending registration; registering again replaces it', async () => {
+    resetAuthStore();
+    const phone = uniquePhone();
+    await registerNewUser(phone, `typo${phone}@example.con`);
+    assert.deepEqual(cancelRegistration(), { ok: true, route: '/register' });
+    assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+    assert.equal(getAuthState().endedBecause, null);
+    // same phone, corrected email: allowed (the first one never became an account)
+    await registerNewUser(phone, `fixed${phone}@example.com`);
+    assert.deepEqual(await submitOtp(DEMO_EMAIL_CODE), { ok: true, route: '/create-profile' });
+    assert.equal(getAuthState().account?.email, `fixed${phone}@example.com`);
+    resetAuthStore();
+  });
+  await test('D-26 remembered login: reopening the app goes straight to Home; 30 days sliding; logout forgets it', async () => {
+    /** Closing and reopening the app: the session state is gone, only the device storage remains. */
+    const relaunch = async () => {
+      resetAuthStore();
+      resetSessionRestore();
+      assert.equal(isSessionRestored(), false);
+      await restoreSession();
+      assert.equal(isSessionRestored(), true);
+      return resolveAuthRoute(getAuthState());
+    };
+    const REMEMBERED_EMAIL = 'duong.nguyen@email.com';
+    const DAY = 24 * 3600_000;
+    const realNow = Date.now;
+    try {
+      // nothing remembered: the normal auth entry
+      signOut();
+      assert.equal(await relaunch(), '/onboarding');
+
+      resetAuthStore();
+      assert.ok((await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD })).ok);
+      if (getAuthState().area === null) assert.ok((await selectArea('area_dong_da')).ok);
+      assert.equal(await relaunch(), '/home'); // no login screen
+      assert.equal(getAuthState().account?.email, REMEMBERED_EMAIL);
+      assert.equal(getAuthProfile(getAuthState())?.name, 'Nguyễn Hoàng Dương');
+
+      // sliding window: opened again on day 25, then day 50 → still signed in (each launch renews 30 days)
+      Date.now = () => realNow() + 25 * DAY;
+      assert.equal(await relaunch(), '/home');
+      Date.now = () => realNow() + 50 * DAY;
+      assert.equal(await relaunch(), '/home');
+      // away for more than 30 days after the last launch → log in again
+      Date.now = () => realNow() + 81 * DAY;
+      assert.equal(await relaunch(), '/onboarding');
+      assert.equal(getAuthStage(getAuthState()), 'unauthenticated');
+      Date.now = realNow;
+
+      // logout forgets the device
+      assert.ok((await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD })).ok);
+      signOut();
+      assert.equal(await relaunch(), '/onboarding');
+      // "Ghi nhớ tôi" unticked: signed in now, but not after reopening the app
+      const once = await login({ identifier: REMEMBERED_EMAIL, password: DEMO_PASSWORD, remember: false });
+      assert.deepEqual(once, { ok: true, route: '/home' });
+      assert.equal(await relaunch(), '/onboarding');
+    } finally {
+      Date.now = realNow;
+    }
+    // the root layout and the root guard wait for the restore before routing
+    assert.match(code(path.join(APP, '_layout.tsx')), /useSessionRestored\(\)/);
+    assert.match(code(path.join(SRC, 'features', 'auth', 'use-auth-gate.ts')), /navigationReady && restored && redirect/);
     resetAuthStore();
   });
   await test('9. guest preview stays unavailable (flag off, no route, no button in Welcome)', () => {
@@ -1475,8 +1635,8 @@ async function main() {
     assert.match(code(path.join(COMMON, 'auth', 'PagerDots.tsx')), /i === index \? 22 : 7/);
     assert.match(code(path.join(COMMON, 'auth', 'OnboardingIllustration.tsx')), /width: 250/);
     assert.match(code(path.join(COMMON, 'auth', 'BrandMark.tsx')), /tileSize \* 0\.31/);
-    assert.match(code(path.join(APP, 'index.tsx')), /width: 132, height: 4/);
-    assert.match(code(path.join(COMMON, 'common', 'Checkbox.tsx')), /size === 18 \? 6 : 7/);
+    assert.match(code(path.join(APP, 'index.tsx')), /width: 132,\s*height: 4/);
+    assert.match(code(path.join(COMMON, 'common', 'Checkbox.tsx')), /RADIUS = \{ 18: 6, 22: 7, 26: 9 \}/); // 26 px = the cart line's button size
   });
 
   // ---------- U1.3: Home + Search + Restaurant discovery ----------
@@ -1580,8 +1740,8 @@ async function main() {
   await test('Home can read the selected location from the auth session', async () => {
     resetAuthStore();
     assert.equal(getAuthState().area, null);
-    dispatchAuth({ type: 'registration_completed', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn', emailVerified: false } });
-    dispatchAuth({ type: 'email_verified' });
+    dispatchAuth({ type: 'registration_started', email: 'home@test.vn', phone: '0987654321', resendAt: 0 });
+    dispatchAuth({ type: 'registration_verified', account: { id: 'acc_home', phone: '0987654321', email: 'home@test.vn', emailVerified: true } });
     dispatchAuth({ type: 'profile_created', name: 'Khách Home' });
     const dongDa = (await api.listAreas()).find((a) => a.name === 'Đống Đa')!;
     dispatchAuth({ type: 'area_selected', area: dongDa });
@@ -1634,6 +1794,14 @@ async function main() {
     assert.match(home, /router\.push\('\/search'\)/);
     assert.match(home, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(search, /pathname: '\/search\/results'/);
+    // Results replaces Search, so "back" on Results leaves the search (Home) instead of the look-alike Search screen.
+    assert.match(search, /router\.replace\(\{ pathname: '\/search\/results'/);
+    assert.match(results, /useBack\('\/home'\)/);
+    // A tappable trailing control sits NEXT TO the row's press area (a button inside a button is invalid on web).
+    const listRow = code(path.join(COMMON, 'common', 'ListRow.tsx'));
+    assert.ok(listRow.indexOf('{trailingAction ?') > listRow.indexOf('</Pressable>'), 'trailingAction must be outside the Pressable');
+    assert.match(search, /trailingAction=\{\s*<Pressable/);
+    assert.doesNotMatch(search, /trailing=\{\s*<Pressable/);
     assert.match(results, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(detail, /pathname: '\/food-bag\/\[id\]'/);
     // Food Bag Detail was still the placeholder in U1.3; U1.4 builds it (the route is reached from Restaurant Detail)
@@ -1811,6 +1979,23 @@ async function main() {
     assert.equal(view.money.bagSavings, (56000 - 45000) * 2 + (30000 - 25000));
     assert.equal(view.money.ownBoxDiscount, 2000 * 2);
     assert.equal(view.money.total, view.money.subtotal - 4000);
+    // "Mang hộp riêng" can be ticked and unticked on the cart line itself: the price and the totals follow
+    setCartItemOwnBox('bag_06', true);
+    let toggled = buildCartView(getCart(), await api.listFoodBags(), await api.listRestaurants());
+    assert.equal(toggled.money.ownBoxDiscount, 2000 * 3);
+    assert.deepEqual(toggled.groups.flatMap((g) => g.items.map((i) => i.unitPayable)), [43000, 23000]);
+    setCartItemOwnBox('bag_06', false);
+    setCartItemOwnBox('bag_unknown', true); // not in the cart: nothing changes
+    toggled = buildCartView(getCart(), await api.listFoodBags(), await api.listRestaurants());
+    assert.equal(toggled.money.ownBoxDiscount, 2000 * 2);
+    assert.equal(toggled.count, 3, 'quantities untouched');
+    assert.match(code(path.join(APP, '(main)', 'cart.tsx')), /onChangeOwnBox=\{\(next\) => setCartItemOwnBox\(entry\.item\.foodBagId, next\)\}/);
+    assert.match(code(path.join(SRC, 'components', 'cart', 'CartItem.tsx')), /<Checkbox checked=\{item\.ownBox\}/);
+    // Checkout and Order Summary no longer state a payment method: it is chosen on its own screen (D-33)
+    for (const rel of ['checkout.tsx', 'summary.tsx']) assert.doesNotMatch(code(path.join(APP, 'order', rel)), /Cách thanh toán<|Chuyển khoản QR ngân hàng/, rel);
+    // the cart line shows what one bag costs with the own-box discount (43.000đ, not 45.000đ)
+    assert.deepEqual(view.groups.flatMap((g) => g.items.map((i) => i.unitPayable)), [43000, 25000]);
+    assert.match(code(path.join(SRC, 'components', 'cart', 'CartItem.tsx')), /price=\{unitPayable \?\? item\.unitPrice\}/);
     assert.equal(getSheetTotal(await bagOf('bag_01'), 2, true), 86000); // reference 5.6: "Thêm 2 túi · 86.000đ"
     assert.equal(getSheetTotal(await bagOf('bag_01'), 2, false), 90000);
     assert.ok(!('deliveryFee' in view.money));
@@ -1868,6 +2053,118 @@ async function main() {
     assert.match(screen, /<CartRestaurantSection key=\{group\.restaurantId\}/);
     resetCartStore();
   });
+  await test('real time: a passed pickup time cannot be chosen, and a chosen one that passes must be picked again before ordering', async () => {
+    resetCartStore();
+    await addBagToCart({ foodBagId: 'bag_01', quantity: 1 });
+    const slots = await api.listPickupSlots('res_01');
+    const at1830 = slots.find((o) => o.label === '18:30')!;
+    const at1800 = slots.find((o) => o.label === '18:00')!;
+    try {
+      // 17:50: 18:00 is still ahead
+      setClock(() => new Date('2026-09-14T17:50:00+07:00'));
+      assert.deepEqual(await selectPickupSlot('res_01', at1800), { ok: true });
+      const catalogData = [await api.listFoodBags(), await api.listRestaurants(), await api.listPromos()] as const;
+      assert.equal(buildCheckoutView(getCart(), ...catalogData).ready, true);
+      // 18:05: the chosen 18:00 has passed while the customer waited
+      setClock(() => new Date('2026-09-14T18:05:00+07:00'));
+      assert.deepEqual(getPassedSlotRestaurantIds(getCart()), ['res_01']);
+      const view = buildCheckoutView(getCart(), ...catalogData);
+      assert.equal(view.ready, false);
+      assert.equal(view.missingSlots.length, 1);
+      assert.equal(view.groups[0].view.pickupLabel, null);
+      const refused = await placeCheckout();
+      assert.ok(!refused.ok && refused.reason === 'slot_passed');
+      assert.equal(getCart().items.length, 1, 'nothing was ordered, the cart is kept');
+      const again = await selectPickupSlot('res_01', at1800);
+      assert.ok(!again.ok && again.message === CHECKOUT_MESSAGES.slot_passed);
+      assert.deepEqual(await selectPickupSlot('res_01', at1830), { ok: true });
+      assert.equal(buildCheckoutView(getCart(), ...catalogData).ready, true);
+    } finally {
+      setClock(() => new Date('2026-09-14T10:00:00+07:00'));
+      resetCartStore();
+    }
+    const hook = code(path.join(SRC, 'features', 'checkout', 'use-pickup-time.ts'));
+    assert.match(hook, /useBusinessMinutes\(\)/);
+    assert.match(hook, /listSlotsInWindow\(slots, window, nowMinutes\)/);
+    assert.match(code(path.join(SRC, 'features', 'checkout', 'use-checkout.ts')), /useBusinessMinutes\(\)/);
+  });
+  await test('D-32: cart and favourites follow the account — saved on change, kept after logout, back at the next login, never mixed between accounts', async () => {
+    resetMockAccountState();
+    resetCartStore();
+    resetFavoritesStore();
+    resetAuthStore();
+    const stop = startAccountSync();
+    const account = (id: string) => ({ id, phone: '0900000000', email: `${id}@email.com`, emailVerified: true });
+    const signIn = (id: string) => dispatchAuth({ type: 'login_succeeded', account: account(id) as never, name: 'Khách', area: null });
+    try {
+      signIn('usr_a');
+      await whenAccountSyncIdle();
+      await addBagToCart({ foodBagId: 'bag_01', quantity: 2, ownBox: true });
+      await addBagToCart({ foodBagId: 'bag_06', quantity: 1 });
+      toggleFavorite('restaurant', 'res_02');
+      await whenAccountSyncIdle();
+      assert.deepEqual((await accountStateService.load('usr_a')).cart, [
+        { foodBagId: 'bag_01', quantity: 2, ownBox: true },
+        { foodBagId: 'bag_06', quantity: 1, ownBox: false },
+      ]);
+      assert.deepEqual((await accountStateService.load('usr_a')).favorites, ['restaurant:res_02']);
+
+      // logout empties the device, not the account
+      signOut();
+      await whenAccountSyncIdle();
+      assert.equal(getCart().items.length, 0);
+      assert.equal(getFavorites().size, 0);
+      assert.equal((await accountStateService.load('usr_a')).cart.length, 2);
+
+      // another account starts empty and saves its own
+      signIn('usr_b');
+      await whenAccountSyncIdle();
+      assert.equal(getCart().items.length, 0);
+      await addBagToCart({ foodBagId: 'bag_04', quantity: 1 });
+      await whenAccountSyncIdle();
+      signOut();
+
+      // back as the first account (same as reopening the app with the remembered login)
+      signIn('usr_a');
+      await whenAccountSyncIdle();
+      assert.deepEqual(toSavedCart(getCart()), [
+        { foodBagId: 'bag_01', quantity: 2, ownBox: true },
+        { foodBagId: 'bag_06', quantity: 1, ownBox: false },
+      ]);
+      assert.equal(getCart().items[0].unitPrice, (await bagOf('bag_01')).price, 'prices come from today\'s catalog');
+      assert.deepEqual(getCart().pickupSlots, {}, 'pickup times are chosen again');
+      assert.ok(getFavorites().has(favoriteKey('restaurant', 'res_02')));
+      assert.deepEqual((await accountStateService.load('usr_b')).cart, [{ foodBagId: 'bag_04', quantity: 1, ownBox: false }]);
+
+      // restoring respects today's stock: an unknown bag is dropped, too many are reduced, and the saved copy follows
+      signOut();
+      const left = (await bagOf('bag_01')).left;
+      await accountStateService.saveCart('usr_c', [
+        { foodBagId: 'bag_gone', quantity: 1, ownBox: false },
+        { foodBagId: 'bag_01', quantity: left + 5, ownBox: false },
+      ]);
+      signIn('usr_c');
+      await whenAccountSyncIdle();
+      assert.deepEqual(toSavedCart(getCart()), [{ foodBagId: 'bag_01', quantity: left, ownBox: false }]);
+      assert.deepEqual((await accountStateService.load('usr_c')).cart, [{ foodBagId: 'bag_01', quantity: left, ownBox: false }]);
+
+      // removing everything is saved too (also what a completed checkout does)
+      clearCart();
+      await whenAccountSyncIdle();
+      assert.deepEqual((await accountStateService.load('usr_c')).cart, []);
+    } finally {
+      stop();
+      resetAuthStore();
+      resetCartStore();
+      resetFavoritesStore();
+      resetMockAccountState();
+    }
+    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(ACCOUNT_CHANNELS\)/);
+    // nothing of this is written to the device: the stores and the sync use no storage
+    for (const rel of ['features/account/account-sync.ts', 'features/cart/cart-store.ts', 'features/discovery/favorites-store.ts', 'services/account-state/index.ts']) {
+      assert.doesNotMatch(code(path.join(SRC, ...rel.split('/'))), /AsyncStorage|localStorage|SecureStore|services\/storage/, rel);
+    }
+  });
   await test('add-to-cart sheet state: ready / limit reached / sold out follow the session cart', async () => {
     resetCartStore();
     const bag = await bagOf('bag_03'); // left = 1
@@ -1890,7 +2187,7 @@ async function main() {
     assert.equal(cartReducer(a, { type: 'add', bag, quantity: 1, ownBox: false }), a); // limit reached → same object
     assert.deepEqual(cartReducer(a, { type: 'clear' }), EMPTY_CART);
   });
-  await test('navigation: Restaurant → Food Bag → Add to Cart sheet → Cart → Checkout', () => {
+  await test('navigation: Restaurant → Food Bag → Add to Cart sheet → back on Food Bag with "Đã thêm vào giỏ hàng"; Cart → Checkout', () => {
     const restaurant = code(path.join(APP, 'restaurant', '[id]', 'index.tsx'));
     const bag = code(path.join(APP, 'food-bag', '[id]', 'index.tsx'));
     const sheet = code(path.join(APP, 'food-bag', '[id]', 'add-to-cart.tsx'));
@@ -1898,9 +2195,28 @@ async function main() {
     assert.match(restaurant, /pathname: '\/food-bag\/\[id\]'/);
     assert.match(bag, /pathname: '\/food-bag\/\[id\]\/add-to-cart'/);
     assert.match(sheet, /addable/);
-    assert.match(sheet, /router\.dismissTo\(result\.route\)/);
+    // adding does not open Cart: the sheet closes and Food Bag Detail confirms
+    assert.match(sheet, /announceAddedToCart\(\);\s*close\(\);/);
+    assert.doesNotMatch(sheet, /dismissTo\(result\.route\)/);
+    assert.match(bag, /<Toast\s+message=\{cartNotice\}/);
+    // the pill offers the cart; ignoring it keeps the customer shopping
+    assert.match(bag, /label: 'Xem giỏ hàng'/);
+    assert.match(bag, /router\.dismissTo\('\/cart'\)/);
+    assert.match(bag, /useCartNotice\(\)/);
+    clearCartNotice();
+    assert.equal(getCartNotice(), null);
+    announceAddedToCart();
+    assert.equal(getCartNotice(), 'Đã thêm vào giỏ hàng');
+    clearCartNotice();
+    assert.doesNotMatch(code(path.join(SRC, 'components', 'common', 'Toast.tsx')), /@\/features|@\/services|expo-router|#[0-9A-Fa-f]{6}/);
     assert.equal(CART_ROUTE, '/cart');
     assert.match(cartScreen, /router\.push\('\/order\/checkout'\)/);
+    // a cart line is removed with its red × button (confirm dialog), never by stepping down to 0
+    assert.match(cartScreen, /onRemove=\{\(\) => setPendingRemove\(/);
+    assert.doesNotMatch(cartScreen, /next <= 0/);
+    const cartItem = code(path.join(SRC, 'components', 'cart', 'CartItem.tsx'));
+    assert.match(cartItem, /min=\{1\}/);
+    assert.match(cartItem, /backgroundColor: Colors\.danger/);
     assert.match(read(path.join(APP, 'food-bag', '[id]', '_layout.tsx')), /transparentModal/);
     // Checkout and Order Summary were placeholders in U1.4; U1.5 builds them
     assert.doesNotMatch(code(path.join(APP, 'order', 'checkout.tsx')), /PlaceholderScreen/);
@@ -2101,17 +2417,14 @@ async function main() {
     const first = await api.getOrder(three.orders[0].id);
     assert.equal(first?.status, 'placed');
   });
-  await test('payment methods: only QR bank transfer is enabled, the rest are disabled with "Sắp có"', async () => {
+  await test('payment methods: QR bank transfer and cash are the two choices; e-wallet and card are not offered', async () => {
     const methods = await paymentService.listPaymentMethods();
-    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr']);
-    for (const m of methods.filter((x) => x.id !== 'bank_qr')) {
-      assert.equal(m.enabled, false, m.id);
-      assert.equal(m.badge, 'Sắp có', m.id);
-    }
-    assert.deepEqual(methods.map((m) => m.id).sort(), ['bank_qr', 'card', 'cash', 'e_wallet']);
+    assert.deepEqual(methods.filter((m) => m.enabled).map((m) => m.id), ['bank_qr', 'cash']);
+    assert.deepEqual(methods.map((m) => m.id), ['bank_qr', 'cash'], 'exactly two methods are listed');
+    assert.deepEqual(methods.map((m) => m.label), ['Chuyển khoản QR ngân hàng', 'Tiền mặt tại quán']);
     await startCheckout(['bag_01']);
     const before = await orderCount();
-    for (const id of ['card', 'e_wallet', 'cash'] as const) {
+    for (const id of ['card', 'e_wallet'] as const) {
       const r = await placeCheckout({ method: id });
       assert.ok(!r.ok && r.reason === 'method_unavailable', id);
     }
@@ -2122,7 +2435,61 @@ async function main() {
     assert.match(screen, /PaymentMethodRow/);
     assert.match(screen, /m\.enabled/);
     assert.match(screen, /Tiếp tục thanh toán/);
+    assert.match(screen, /onPress=\{\(\) => setChoice\(m\.id\)\}/); // the customer picks between the two
+    assert.match(screen, /Đặt đơn · trả tiền mặt tại quán/);
     resetCartStore();
+  });
+  await test('D-33 cash: orders are confirmed at checkout with their pickup QR, paid when the bags are received; no payment QR, no refund on cancel', async () => {
+    await startCheckout(['bag_01', 'bag_04']); // two restaurants
+    const result = await placeCheckout({ method: 'cash' });
+    assert.ok(result.ok);
+    if (!result.ok) return;
+    assert.equal(result.session, null, 'no payment session');
+    assert.equal(result.route, paymentSuccessRoute(result.orders[0].id), 'straight to the confirmation, not the payment QR');
+    assert.equal(getCart().items.length, 0, 'cart cleared');
+    assert.equal(result.orders.length, 2);
+    for (const o of result.orders) {
+      assert.equal(o.status, 'paid', 'lifecycle stays linear: placed -> paid (= confirmed)');
+      assert.equal(o.paymentMethod, 'cash');
+      assert.equal(o.paymentStatus, 'pending', 'money is not collected yet');
+      assert.equal(o.pickupQr?.kind, 'pickup');
+      assert.ok(o.statusHistory.placed && o.statusHistory.paid);
+      assert.equal(isOrderConfirmed(o), true);
+      assert.equal(getOrderStatusLabel(o.status, o.paymentMethod), 'Đã xác nhận đơn');
+      await assert.rejects(() => paymentService.createPayment({ orderId: o.id, orderCode: o.orderCode, amount: o.money.total, method: 'cash' }), /not available/);
+    }
+    assert.notEqual(result.orders[0].pickupQr!.token, result.orders[1].pickupQr!.token);
+    const progress = getCheckoutProgress(await api.listOrders(), result.checkoutId, result.orders[0].id);
+    assert.equal(progress.nextToPay, null, 'nothing left to pay online');
+    assert.equal(progress.paid.length, 2);
+    assert.equal(resolveOrderRoute(result.orders[0]), `/order/${result.orders[0].id}/status`);
+
+    // first order: restaurant prepares, staff scans, customer receives -> paid in cash
+    const [first, second] = result.orders;
+    await api.simulateRestaurantProgress(first.id);
+    await api.simulateRestaurantProgress(first.id);
+    await api.verifyPickupQr(first.id, first.pickupQr!.token);
+    const verified = (await api.getOrder(first.id))!;
+    assert.equal(verified.status, 'qr_verified');
+    assert.equal(verified.paymentStatus, 'pending');
+    const done = await api.completePickup(first.id);
+    assert.equal(done.status, 'picked_up');
+    assert.equal(done.paymentStatus, 'success', 'cash handed over at pickup');
+
+    // second order: cancelled before the restaurant starts -> nothing to refund
+    const cancelled = await api.cancelOrder(second.id, 'Tôi đổi ý');
+    assert.equal(cancelled.status, 'cancelled');
+    assert.equal(cancelled.cancellation?.refund.status, 'none');
+    assert.equal(cancelled.cancellation?.refund.amount, 0);
+
+    // a bank-transfer order is untouched by all this
+    assert.equal(getOrderStatusLabel('paid', 'bank_qr'), 'Đã thanh toán');
+    assert.equal(getTimelineSteps('paid', { placed: 'x', paid: 'y' }, 'cash')[1].label, 'Đã xác nhận đơn');
+    assert.equal(getTimelineSteps('paid', { placed: 'x', paid: 'y' })[1].label, 'Đã thanh toán');
+    const success = code(path.join(APP, 'order', '[orderId]', 'payment-success.tsx'));
+    assert.match(success, /Đặt đơn thành công/);
+    assert.match(success, /Tiền mặt tại quán/);
+    assert.match(code(path.join(SRC, 'features', 'checkout', 'use-payment-success.ts')), /isOrderConfirmed\(found\)/);
   });
   await test('failed checkout (bag no longer available) keeps the cart and creates no order', async () => {
     await startCheckout(['bag_01'], 1);
@@ -3033,12 +3400,13 @@ async function main() {
   });
   await test('route gate matrix: every auth stage is sent to where it belongs; only a fully set-up session reaches protected routes', () => {
     const at = (events: AuthEvent[]) => events.reduce(authReducer, initialAuthState);
-    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn', emailVerified: false };
+    const acc = { id: 'acc_gate', phone: '0911111111', email: 'g@test.vn', emailVerified: true };
     const seg = ['(main)', 'orders'];
     assert.equal(getProtectedRedirect(initialAuthState, seg), '/onboarding');
     assert.equal(getProtectedRedirect(at([{ type: 'onboarding_completed' }]), seg), '/welcome');
-    assert.equal(getProtectedRedirect(at([{ type: 'registration_completed', account: acc }]), seg), '/otp');
-    const authed = at([{ type: 'registration_completed', account: acc }, { type: 'email_verified' }]);
+    const started: AuthEvent = { type: 'registration_started', email: acc.email, phone: acc.phone, resendAt: 0 };
+    assert.equal(getProtectedRedirect(at([started]), seg), '/otp');
+    const authed = at([started, { type: 'registration_verified', account: acc }]);
     assert.equal(getProtectedRedirect(authed, seg), '/create-profile');
     const named = authReducer(authed, { type: 'profile_created', name: 'Gate Test' });
     assert.equal(getProtectedRedirect(named, seg), '/location-permission');
@@ -3066,7 +3434,7 @@ async function main() {
     assert.match(code(path.join(APP, 'account', 'edit.tsx')), /router\.back\(\)/); // save → back to Account
     assert.match(read(path.join(APP, '_layout.tsx')), /<Stack\.Screen name="account" \/>/);
     // unsupported reference screens were not added just to grow the route count
-    for (const missing of ['wallet', 'impact', 'notification-settings', 'settings', 'help', 'support', 'legal', 'saved']) {
+    for (const missing of ['wallet', 'impact', 'notification-settings', 'settings', 'help', 'support', 'legal', 'promo']) {
       assert.ok(!fs.existsSync(path.join(APP, 'account', `${missing}.tsx`)), missing);
     }
     assert.ok(!fs.existsSync(path.join(APP, 'order', '[orderId]', 'review.tsx')));
@@ -3083,7 +3451,7 @@ async function main() {
       assert.doesNotMatch(code(f), /deliveryFee|phí giao|delivery|shipper|courier/i, f);
     }
   });
-  await test('regression: checkout / payment / pickup and QR separation keep working, and no persistence or new SDK was added', async () => {
+  await test('regression: checkout / payment / pickup and QR separation keep working; the only persistence is the remembered login (D-26), no other SDK', async () => {
     await signInDemo();
     const { orders } = await payAll(['bag_01']);
     const o = orders[0];
@@ -3098,10 +3466,20 @@ async function main() {
     assert.equal((await api.getOrder(o.id))?.status, 'picked_up');
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-    for (const banned of ['@react-native-async-storage/async-storage', 'firebase', '@supabase/supabase-js', 'expo-secure-store', 'react-native-mmkv', 'expo-sqlite', 'realm', 'expo-camera', 'expo-location', 'react-native-maps', 'expo-clipboard']) {
+    for (const banned of ['@react-native-async-storage/async-storage', 'firebase', '@supabase/supabase-js', 'react-native-mmkv', 'expo-sqlite', 'realm', 'expo-camera', 'expo-location', 'react-native-maps', 'expo-clipboard']) {
       assert.ok(!deps.includes(banned), banned);
     }
-    for (const f of srcFiles()) assert.doesNotMatch(code(f), /AsyncStorage|localStorage|expo-sqlite/, f);
+    // D-26: `expo-secure-store` is approved for ONE thing, the remembered login, behind `services/storage`.
+    assert.ok(deps.includes('expo-secure-store'));
+    const storageFile = path.join(SRC, 'services', 'storage', 'session-storage.ts');
+    for (const f of srcFiles()) {
+      if (f === storageFile) continue;
+      assert.doesNotMatch(code(f), /AsyncStorage|localStorage|expo-sqlite|expo-secure-store/, f);
+    }
+    // the cart, orders and checkout state are still never written to the device
+    for (const f of srcFiles().filter((file) => /features[\\/](cart|checkout|payment|pickup|order-history)[\\/]/.test(file))) {
+      assert.doesNotMatch(code(f), /sessionStorage|session-storage/, f);
+    }
     resetAuthStore();
   });
 
@@ -3113,7 +3491,7 @@ async function main() {
       assert.ok(src.includes(s), s);
     }
     assert.match(src, /icon="apple"/);
-    assert.match(src, /await login\(\{ identifier, password \}\)/);
+    assert.match(src, /await login\(\{ identifier, password, remember \}\)/); // "Ghi nhớ tôi" is wired (D-26)
     assert.doesNotMatch(src, /Google/);
     assert.ok(ICONS.apple.prims.some((p) => 'fill' in p && p.fill));
   });
@@ -3140,7 +3518,11 @@ async function main() {
     assert.ok(all.length > 1);
 
     const nearest = sortSearchResults(all, 'nearest').map((r) => r.listing.restaurant.distanceKm);
-    assert.deepEqual(nearest, [...nearest].sort((a, b) => a - b));
+    assert.deepEqual(nearest, [...nearest].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)));
+    const unknownDistance = { ...all[0], listing: { ...all[0].listing, restaurant: { ...all[0].listing.restaurant, id: 'res_unknown_distance', distanceKm: null } } };
+    const mixedDistances = [...all, unknownDistance];
+    assert.equal(sortSearchResults(mixedDistances, 'nearest').at(-1)?.listing.restaurant.id, 'res_unknown_distance');
+    assert.ok(!filterSearchResults(mixedDistances, { ...emptySearchFilters, maxDistanceKm: 100 }).some((r) => r.listing.restaurant.id === 'res_unknown_distance'));
     const top = sortSearchResults(all, 'top_rated').map((r) => r.listing.restaurant.rating);
     assert.deepEqual(top, [...top].sort((a, b) => b - a));
     const cheap = sortSearchResults(searchListings(listings, ''), 'cheapest');
@@ -3152,13 +3534,47 @@ async function main() {
     assert.equal(all.map((r) => r.listing.restaurant.id).join(), snapshot, 'input is not mutated');
     assert.deepEqual(SEARCH_SORT_OPTIONS[0].key, 'relevance');
 
-    const under30 = filterSearchResults(everything, { ...emptySearchFilters, priceRange: 'under_30' });
-    assert.ok(under30.length > 0 && under30.every((r) => (r.listing.featuredBag?.price ?? Infinity) < 30000));
+    const under30 = filterSearchResults(everything, setPriceRange(emptySearchFilters, 'under_30'));
+    assert.ok(under30.length > 0 && under30.every((r) => (r.listing.featuredBag?.price ?? Infinity) <= 30000));
+
+    // "Khoảng giá" (Figma 24:1773): a band fills the two boxes; typed limits select a band only when they equal it
+    for (const range of SEARCH_PRICE_RANGES) {
+      const chosen = setPriceRange(emptySearchFilters, range.key);
+      assert.deepEqual([chosen.minPrice, chosen.maxPrice], [range.min, range.max], range.key);
+      assert.equal(matchPriceRange(chosen), range.key);
+    }
+    assert.deepEqual([formatPriceInput(30000), formatPriceInput(50000), formatPriceInput(0), formatPriceInput(null)], ['30.000', '50.000', '0', '']);
+    assert.deepEqual([parsePriceInput('30.000'), parsePriceInput('45000đ'), parsePriceInput(''), parsePriceInput('abc')], [30000, 45000, null, null]);
+    let typed = setPriceBound(emptySearchFilters, 'minPrice', '30.000');
+    assert.equal(matchPriceRange(typed), null, 'only the minimum: no band yet');
+    typed = setPriceBound(typed, 'maxPrice', '50000');
+    assert.equal(matchPriceRange(typed), '30_50', 'typed limits equal a band: it is selected');
+    typed = setPriceBound(typed, 'maxPrice', '45.000');
+    assert.equal(matchPriceRange(typed), null, 'own range: no band');
+    const own = filterSearchResults(everything, typed);
+    assert.ok(own.every((r) => r.listing.featuredBag!.price >= 30000 && r.listing.featuredBag!.price <= 45000));
+    assert.equal(countActiveFilters(typed), 1);
+    assert.equal(matchPriceRange(setPriceBound(emptySearchFilters, 'maxPrice', '30000')), 'under_30', 'empty minimum = 0');
+    assert.equal(matchPriceRange(setPriceBound(emptySearchFilters, 'minPrice', '80000')), 'over_80');
+    assert.equal(matchPriceRange(emptySearchFilters), null);
+    assert.deepEqual(setPriceRange(typed, null), { ...typed, minPrice: null, maxPrice: null });
+    assert.ok(getPriceRangeError({ ...emptySearchFilters, minPrice: 60000, maxPrice: 40000 }));
+    assert.equal(getPriceRangeError(typed), undefined);
+    assert.equal(filterSearchResults(everything, { ...emptySearchFilters, minPrice: 60000, maxPrice: 40000 }).length, 0);
+    const sheetSrc = code(path.join(SRC, 'components', 'search', 'SearchFilterSheet.tsx'));
+    assert.match(sheetSrc, /placeholder="Tối thiểu"/);
+    assert.match(sheetSrc, /placeholder="Tối đa"/);
+    assert.doesNotMatch(sheetSrc, /@\/utils|@\/features|@\/services/);
+    for (const rel of [['search', 'results.tsx'], ['(main)', 'category', '[id].tsx']]) {
+      const screen = code(path.join(APP, ...rel));
+      assert.match(screen, /price=\{matchPriceRange\(/, rel.join('/'));
+      assert.match(screen, /setPriceBound\(f, 'minPrice', text\)/, rel.join('/'));
+    }
     const near = filterSearchResults(everything, { ...emptySearchFilters, maxDistanceKm: 1 });
-    assert.ok(near.length > 0 && near.every((r) => r.listing.restaurant.distanceKm <= 1));
+    assert.ok(near.length > 0 && near.every((r) => r.listing.restaurant.distanceKm !== null && r.listing.restaurant.distanceKm <= 1));
     const rated = filterSearchResults(everything, { ...emptySearchFilters, topRatedOnly: true });
     assert.ok(rated.length > 0 && rated.every((r) => r.listing.restaurant.rating >= 4.5));
-    assert.equal(countActiveFilters({ priceRange: 'under_30', maxDistanceKm: 1, topRatedOnly: true }), 3);
+    assert.equal(countActiveFilters({ minPrice: 0, maxPrice: 30000, maxDistanceKm: 1, topRatedOnly: true }), 3);
     assert.equal(countActiveFilters(emptySearchFilters), 0);
     assert.equal(applySearchRefinements(everything, emptySearchFilters, 'relevance').length, everything.length);
 
@@ -3216,6 +3632,19 @@ async function main() {
     }
     assert.equal(canSelectSlot(all.find((x) => x.label === '20:00')!, win), true);
     assert.deepEqual(listSlotsInWindow(all, null), []);
+
+    // real time: at 17:32 the times up to 17:30 are gone, whatever the device timezone
+    const at = (iso: string) => getBusinessMinutes(new Date(iso));
+    assert.equal(at('2026-09-14T17:32:00+07:00'), 17 * 60 + 32);
+    assert.equal(at('2026-09-14T10:32:00Z'), 17 * 60 + 32);
+    const now1732 = at('2026-09-14T17:32:00+07:00');
+    assert.deepEqual(listSlotsInWindow(all, win, now1732).map((o) => o.label), ['18:00', '18:30', '19:00', '19:30', '20:00']);
+    assert.equal(isSlotPassed({ start: '17:30' }, now1732), true);
+    assert.equal(isSlotPassed({ start: '17:30' }, 17 * 60 + 30), true, 'the minute itself is too late');
+    assert.equal(isSlotPassed({ start: '18:00' }, now1732), false);
+    assert.equal(canSelectSlot(all.find((x) => x.label === '17:30')!, win, now1732), false);
+    assert.equal(canSelectSlot(all.find((x) => x.label === '18:00')!, win, now1732), true);
+    assert.deepEqual(listSlotsInWindow(all, win, at('2026-09-14T22:00:00+07:00')), []);
     assert.ok(all.every((o) => o.start === o.end && o.label === o.start));
   });
   await test('Selecting a time outside the window is rejected and changes nothing', async () => {
@@ -3338,6 +3767,185 @@ async function main() {
     assert.match(read(path.join(APP, 'ai', 'index.tsx')), /@\/features\/ai/);
   });
 
+  await test('AI chat redesign (Figma 24:7741 -> 24:7820): no scripted greeting, four starters, the orb flies into the header when the chat starts', async () => {
+    assert.deepEqual(aiQuickPrompts, ['Hôm nay ăn gì?', 'Món cay, giá rẻ?', 'Ăn healthy?', 'Gợi ý cho tôi']);
+    for (const prompt of aiQuickPrompts) assert.ok((await aiService.sendMessage({ text: prompt, history: [] })).text.length > 0, prompt);
+    const screen = code(path.join(APP, 'ai', 'index.tsx'));
+    for (const s of ['<AiHeroOrb', '<AiPromptCard', 'useOrbFlight(', 'Bạn muốn ăn gì hôm nay?', 'Hãy nhập câu hỏi của bạn nhé.', 'Ví dụ: món cay, rẻ, healthy…']) assert.ok(screen.includes(s), s);
+    assert.match(screen, /onPress=\{\(\) => submit\(card\.label\)\}/); // a starter is sent as the customer's own message
+    assert.match(screen, /void startTransition\(\);\s*void send\(value\);/); // typing or a starter both start the transition
+    for (const f of [path.join(APP, 'ai', 'index.tsx'), path.join(SRC, 'features', 'ai', 'use-ai-chat.ts'), path.join(SRC, 'data', 'ai', 'responses.ts')]) {
+      assert.doesNotMatch(code(f), /AI_GREETING|greeting|Chào Dương/, f);
+    }
+    const flight = code(path.join(SRC, 'components', 'ai', 'use-orb-flight.ts'));
+    assert.match(flight, /HERO_ORB_SIZE = 104/);
+    assert.match(flight, /HEADER_ORB_SIZE = 32/);
+    assert.match(flight, /measureInWindow/);
+    assert.match(flight, /HEADER_ORB_SIZE \/ HERO_ORB_SIZE/); // shrinks while it travels
+    const bubble = code(path.join(SRC, 'components', 'ai', 'ChatBubble.tsx'));
+    assert.match(bubble, /backgroundColor: mine \? Colors\.primary : Colors\.white/); // customer green, assistant white
+    assert.doesNotMatch(bubble, /AiMark/); // no avatar next to the assistant
+  });
+
+  await test('AI history (Figma 24:8050 / 74:186 / 74:617): every conversation is saved as it goes, kept after leaving, until a new one or an app restart; grouped by day; select and delete', async () => {
+    resetChatStore();
+    const msg = (id: string, role: 'user' | 'assistant', text: string, createdAt: string, suggestions?: { id: string; label: string }[]) =>
+      appendChatMessage({ id, role, text, createdAt, suggestions });
+    msg('a1', 'user', 'Hôm nay tôi muốn ăn cay và rẻ', '2026-09-14T10:28:00.000Z'); // 17:28 in Vietnam
+    msg('a2', 'assistant', 'Có ngay', '2026-09-14T10:28:05.000Z', [{ id: 's1', label: 'x' }, { id: 's2', label: 'y' }, { id: 's3', label: 'z' }]);
+    const first = getCurrentConversationId();
+    assert.ok(first);
+    assert.equal(getConversations().length, 1, 'saved while chatting, no explicit save');
+    // leaving the chat keeps it: the store is not touched by navigation; a new conversation keeps the old one in the history
+    startNewConversation();
+    assert.deepEqual(getChatMessages(), []);
+    assert.equal(getConversations().length, 1);
+    msg('b1', 'user', 'Có món chay nào dưới 40k không?', '2026-09-07T05:04:00.000Z');
+    assert.equal(getConversations().length, 2);
+    assert.equal(getConversations()[0].messages[0].text, 'Có món chay nào dưới 40k không?');
+    // reopen the first one from the history: the chat shows it again and carries on in it
+    assert.equal(openConversation(first!), true);
+    assert.equal(getChatMessages().length, 2);
+    assert.equal(openConversation('nope'), false);
+
+    const now = Date.parse('2026-09-14T12:00:00.000Z');
+    const groups = buildHistoryGroups(getConversations(), now);
+    assert.deepEqual(groups.map((g) => g.label), ['Hôm nay', 'Tuần trước']);
+    assert.deepEqual(groups[0].rows[0], { id: first, title: 'Hôm nay tôi muốn ăn cay và rẻ', emoji: '🌶', subtitle: '17:28 · gợi ý 3 túi', recent: true });
+    assert.equal(groups[1].rows[0].subtitle, '07/09');
+    assert.equal(groups[1].rows[0].recent, false);
+    assert.equal(groups[1].rows[0].emoji, '🥗');
+    assert.equal(buildHistoryGroups([{ id: 'x', startedAt: '2026-09-13T10:00:00.000Z', updatedAt: '2026-09-13T10:00:00.000Z', messages: [{ id: 'm', role: 'user', text: 'Tráng miệng?', createdAt: '2026-09-13T10:00:00.000Z' }] }], now)[0].label, 'Hôm qua');
+    assert.deepEqual(buildHistoryGroups([{ id: 'y', startedAt: 'x', updatedAt: '2026-09-14T10:00:00.000Z', messages: [] }], now), [], 'no customer message, no row');
+
+    // delete the open conversation: the chat empties too
+    deleteConversations([first!]);
+    assert.equal(getConversations().length, 1);
+    assert.deepEqual(getChatMessages(), []);
+    assert.equal(getCurrentConversationId(), null);
+    deleteConversations(getConversations().map((c) => c.id));
+    assert.equal(getConversations().length, 0);
+    resetChatStore();
+
+    const screen = code(path.join(APP, 'ai', 'history.tsx'));
+    assert.doesNotMatch(screen, /PlaceholderScreen/);
+    for (const s of ['useConversationHistory()', '<CollapsingActionButton', 'label="Hội thoại mới"', 'label="Xóa hội thoại"', '<HistoryRowCard', '<ConfirmDialog', 'confirmLabel="Có, xoá"', 'cancelLabel="Không"', 'onScroll', 'COLLAPSE_AT', 'deleteConversations([...selected])', 'startNewConversation()', 'openConversation(id)']) {
+      assert.ok(screen.includes(s), s);
+    }
+    assert.match(screen, /Chọn tất cả/); // select all
+    assert.match(screen, /opacity: deleteBar/); // the delete buttons fade in
+    assert.match(code(path.join(SRC, 'components', 'ai', 'CollapsingActionButton.tsx')), /outputRange: \[ACTION_WIDE, ACTION_SQUARE\]/); // shrinks to an icon button
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'ai', 'chat-store.ts')), /AsyncStorage|localStorage|SecureStore|services\/storage/); // nothing written to the device
+  });
+
+  await test('D-37: the AI chat and its history follow the account (saved as it goes, back after a reload or login, gone from the device at logout, never shown to another account)', async () => {
+    resetMockAccountState();
+    resetChatStore();
+    resetAuthStore();
+    const stop = startAccountSync([aiChatAccountChannel]);
+    const account = (id: string) => ({ id, phone: '0900000000', email: `${id}@email.com`, emailVerified: true });
+    const signIn = (id: string) => dispatchAuth({ type: 'login_succeeded', account: account(id) as never, name: 'Khách', area: null });
+    const say = (id: string, text: string) => appendChatMessage({ id, role: 'user', text, createdAt: '2026-09-14T10:00:00.000Z' });
+    try {
+      signIn('usr_ai');
+      await whenAccountSyncIdle();
+      say('m1', 'Món cay, giá rẻ?');
+      startNewConversation();
+      say('m2', 'Ăn healthy?');
+      await whenAccountSyncIdle();
+      const saved = (await accountStateService.load('usr_ai')).extras.aiConversations as { currentId: string; conversations: unknown[] };
+      assert.equal(saved.conversations.length, 2, 'both conversations saved for the account');
+      assert.equal(saved.currentId, getCurrentConversationId());
+
+      // logout: nothing of it stays on this device
+      signOut();
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 0);
+      assert.deepEqual(getChatMessages(), []);
+
+      // another account sees nothing of it
+      signIn('usr_other');
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 0);
+      signOut();
+      await whenAccountSyncIdle();
+
+      // back (same as reopening the app with the remembered login): history and the open chat return
+      signIn('usr_ai');
+      await whenAccountSyncIdle();
+      assert.equal(getConversations().length, 2);
+      assert.deepEqual(getChatMessages().map((m) => m.text), ['Ăn healthy?'], 'the conversation that was open is open again');
+
+      // deleting is saved too
+      deleteConversations([getConversations()[1].id]);
+      await whenAccountSyncIdle();
+      assert.equal(((await accountStateService.load('usr_ai')).extras.aiConversations as { conversations: unknown[] }).conversations.length, 1);
+    } finally {
+      stop();
+      resetAuthStore();
+      resetChatStore();
+      resetCartStore();
+      resetFavoritesStore();
+      resetMockAccountState();
+    }
+    // whatever the server sends is checked before it is shown
+    restoreAiChat({ currentId: 'c1', conversations: [
+      { id: 'c1', startedAt: 'a', updatedAt: 'b', messages: [{ id: 'x', role: 'user', text: 'Hi', createdAt: 'c' }, { id: 'y', role: 'system', text: 'no', createdAt: 'c' }, null] },
+      { id: 'c2', startedAt: 'a', updatedAt: 'b', messages: 'nope' },
+      'junk',
+    ] });
+    assert.equal(getConversations().length, 1);
+    assert.deepEqual(getChatMessages().map((m) => m.role), ['user']);
+    restoreAiChat(null);
+    assert.equal(getConversations().length, 0);
+    resetChatStore();
+    // the AI module stays independent: only the root layout connects it to the account sync
+    assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(ACCOUNT_CHANNELS\)/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'account', 'account-sync.ts')), /features\/ai|aiConversations/);
+  });
+
+  // ---------- AI Assistant: the real assistant's conversation id inside the per-account history ----------
+  await test('AI history + real assistant: each conversation keeps its own server id; saved copy is text only; deleting from the history tells the server', () => {
+    resetChatStore();
+    appendChatMessage({ id: 'u1', role: 'user', text: 'tìm cơm, tôi dị ứng đậu phộng', createdAt: '2026-10-14T10:00:00.000Z' });
+    assert.equal(getChatConversationId(), undefined);
+    setChatConversationId('cnv_server_1');
+    appendChatMessage({
+      id: 'a1', role: 'assistant', text: 'Có 1 túi', createdAt: '2026-10-14T10:00:01.000Z', conversationId: 'cnv_server_1',
+      recommendations: [{ bagId: 'bag_01', restaurantId: 'res_01', name: 'Túi cơm', restaurantName: 'Bếp', price: 45000, originalPrice: 90000, discountPercent: 50, left: 3, pickupLabel: '17:30', art: 'rice', reasons: ['a'], safety: { verified: [], unverified: [] } }],
+      warningText: 'cẩn thận', notices: ['PICKUP_ONLY'],
+    });
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'a later message does not lose the server id');
+    assert.equal(getConversations()[0].assistantConversationId, 'cnv_server_1');
+    // a new conversation starts without the server id; the old one keeps it
+    const firstId = getCurrentConversationId()!;
+    startNewConversation();
+    assert.equal(getChatConversationId(), undefined);
+    appendChatMessage({ id: 'u2', role: 'user', text: 'xin chào', createdAt: '2026-10-14T11:00:00.000Z' });
+    setChatConversationId('cnv_server_2');
+    assert.equal(getConversations().find((c) => c.id === firstId)?.assistantConversationId, 'cnv_server_1');
+    openConversation(firstId);
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'reopening an old conversation carries on with ITS server context');
+    // the account copy: ids kept, cards / warnings / notices left out (size limit, stale stock)
+    const saved = JSON.parse(JSON.stringify(aiChatAccountChannel.read())) as ReturnType<typeof aiChatAccountChannel.read>;
+    const savedFirst = saved.conversations.find((c) => c.id === firstId)!;
+    assert.equal(savedFirst.assistantConversationId, 'cnv_server_1');
+    assert.deepEqual(savedFirst.messages.map((m) => m.text), ['tìm cơm, tôi dị ứng đậu phộng', 'Có 1 túi']);
+    assert.ok(savedFirst.messages.every((m) => !('recommendations' in m) && !('warningText' in m) && !('notices' in m)));
+    resetChatStore();
+    restoreAiChat(saved);
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'restored per-account history keeps the server id');
+    // whatever the server sends back is checked
+    restoreAiChat({ currentId: 'c1', conversations: [{ id: 'c1', startedAt: 'a', updatedAt: 'b', assistantConversationId: 42, messages: [{ id: 'x', role: 'user', text: 'Hi', createdAt: 'c' }] }] });
+    assert.equal(getChatConversationId(), undefined, 'a malformed server id is dropped');
+    resetChatStore();
+    // deleting from the history also asks the real assistant to forget (best effort), through the feature, never from the store
+    const del = code(path.join(SRC, 'features', 'ai', 'delete-conversations.ts'));
+    assert.match(del, /endConversation/);
+    assert.match(code(path.join(SRC, 'features', 'ai', 'index.ts')), /export \{ deleteConversations \} from '\.\/delete-conversations'/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'ai', 'chat-store.ts')), /@\/services/);
+  });
+
   // ---------- U1.8 Task 4: real restaurant & food images ----------
   console.log('\n[U1.8-4] Images');
   const registry = read(path.join(SRC, 'media', 'images.ts'));
@@ -3417,6 +4025,160 @@ async function main() {
     assert.ok(!home.some((h) => ['cat_cake', 'cat_vegan'].includes(h.category.id)));
     assert.deepEqual(getHomeCategories([]), []);
   });
+  await test('"Danh mục món ăn": every count is derived from the loaded catalog, "Tất cả" first, each category has its drawing', async () => {
+    const listings = await catalog();
+    const cats = await api.listCategories();
+    const before = JSON.stringify(listings);
+    const overview = getCategoryOverview(listings, cats);
+    assert.equal(overview.bagCount, listings.reduce((n, l) => n + l.availableCount, 0));
+    assert.equal(overview.restaurantCount, listings.filter((l) => l.availableCount > 0).length);
+    assert.equal(overview.categories.length, cats.length);
+    assert.equal(overview.categories[0].category.id, 'cat_all');
+    assert.equal(overview.categories[0].restaurantCount, listings.length);
+    for (const item of overview.categories.slice(1)) {
+      assert.equal(item.restaurantCount, listings.filter((l) => l.restaurant.categoryId === item.category.id).length, item.category.id);
+    }
+    assert.equal(overview.categories.slice(1).reduce((n, c) => n + c.restaurantCount, 0), listings.length);
+    assert.equal(new Set(overview.categories.map((c) => c.icon)).size, cats.length, 'no drawing is shared');
+    assert.equal(getCategoryIcon('cat_new_in_database'), 'all');
+    assert.deepEqual(getCategoryOverview([], cats).categories.map((c) => c.restaurantCount), cats.map(() => 0));
+    assert.equal(JSON.stringify(listings), before);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'home-logic.ts')), /category\.count|\.count\b/);
+  });
+  await test('"Danh mục món ăn": the chosen category is Home\'s filter (shown in the row even when it is not one of the six), reset on logout', async () => {
+    const cats = await api.listCategories();
+    resetHomeCategory();
+    assert.equal(getHomeCategoryId(), 'cat_all');
+    setHomeCategoryId('cat_cake');
+    assert.equal(getHomeCategoryId(), 'cat_cake');
+    const row = getHomeCategories(cats, getHomeCategoryId());
+    assert.equal(row.length, 7);
+    assert.deepEqual([row[6].category.id, row[6].icon], ['cat_cake', 'cake']);
+    assert.equal(getHomeCategories(cats, 'cat_rice').length, 6);
+    resetHomeCategory();
+    assert.match(code(path.join(SRC, 'features', 'account', 'account-actions.ts')), /resetHomeCategory\(\)/);
+    assert.match(code(path.join(SRC, 'features', 'discovery', 'use-home.ts')), /useHomeCategoryId\(\)/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'home-category-store.ts')), /AsyncStorage|localStorage|SecureStore/);
+  });
+  await test('Category screen: restaurants of the category, nearest first, refined by the Search rules; input untouched', async () => {
+    const listings = await catalog();
+    const cats = await api.listCategories();
+    const before = JSON.stringify(listings);
+    const base = { onlyAvailable: false, underQuickPrice: false, filters: emptySearchFilters, sort: CATEGORY_DEFAULT_SORT };
+    assert.equal(CATEGORY_DEFAULT_SORT, 'nearest');
+    assert.deepEqual(CATEGORY_SORT_OPTIONS.map((o) => o.key), ['nearest', 'cheapest', 'top_rated']);
+    const all = getCategoryRestaurants(listings, 'cat_all', base);
+    assert.equal(all.length, listings.length);
+    const km = all.map((r) => r.listing.restaurant.distanceKm);
+    assert.deepEqual(km, [...km].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)));
+    for (const c of cats.slice(1)) {
+      const rows = getCategoryRestaurants(listings, c.id, base);
+      assert.ok(rows.every((r) => r.listing.restaurant.categoryId === c.id), c.id);
+      assert.equal(rows.length, listings.filter((l) => l.restaurant.categoryId === c.id).length, c.id);
+    }
+    const open = all.find((r) => !r.listing.soldOut)!;
+    assert.match(open.subtitle, /^Còn \d+ túi · \d+\.\d km · nhận /);
+    assert.ok(getCategoryRestaurants(listings, 'cat_all', { ...base, onlyAvailable: true }).every((r) => !r.listing.soldOut));
+    const cheap = getCategoryRestaurants(listings, 'cat_all', { ...base, underQuickPrice: true });
+    assert.ok(cheap.length > 0 && cheap.every((r) => r.listing.featuredBag!.price < 50000));
+    const near = getCategoryRestaurants(listings, 'cat_all', { ...base, filters: { ...emptySearchFilters, maxDistanceKm: 1 } });
+    assert.ok(near.every((r) => r.listing.restaurant.distanceKm !== null && r.listing.restaurant.distanceKm <= 1));
+    const rated = getCategoryRestaurants(listings, 'cat_all', { ...base, sort: 'top_rated' }).map((r) => r.listing.restaurant.rating);
+    assert.deepEqual(rated, [...rated].sort((a, b) => b - a));
+    assert.equal(getCategoryCountLine(7, 'nearest'), '7 nhà hàng · sắp xếp theo khoảng cách');
+    assert.equal(findCategory(cats, 'cat_rice')?.name, 'Cơm');
+    assert.equal(findCategory(cats, 'cat_gone'), null);
+    assert.equal(JSON.stringify(listings), before);
+  });
+  await test('Category screen: Danh mục món ăn → category → restaurant, back goes one level up; thin hidden-tab route', () => {
+    const list = code(path.join(APP, '(main)', 'categories.tsx'));
+    assert.match(list, /router\.navigate\(\{ pathname: '\/category\/\[id\]', params: \{ id: category\.id \} \}\)/);
+    const screen = code(path.join(APP, '(main)', 'category', '[id].tsx'));
+    assert.match(screen, /useCategoryBrowse\(id\)/);
+    assert.match(screen, /router\.navigate\('\/categories'\)/);
+    assert.match(screen, /router\.setParams\(\{ id: item\.category\.id \}\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    for (const part of ['SearchControls', 'SearchFilterSheet', 'SearchSortSheet', 'RestaurantListCard', 'ErrorState', 'EmptyState', 'Skeleton']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|<AiOrb|<DraggableAiOrb/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'discovery', 'category-browse.ts')), /@\/data|@\/services|expo-router/);
+  });
+  await test('"Nhà hàng gần bạn": Home\'s "Xem tất cả" opens the full list with favourite hearts; thin hidden-tab route', async () => {
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /title="Nhà hàng gần bạn" actionLabel="Xem tất cả" onActionPress=\{\(\) => router\.navigate\('\/nearby'\)\}/);
+    const screen = code(path.join(APP, '(main)', 'nearby.tsx'));
+    assert.match(screen, /useNearbyRestaurants\(\)/);
+    assert.match(screen, /favorites\.toggle\('restaurant', listing\.restaurant\.id\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    assert.match(screen, /router\.navigate\('\/home'\)/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|<AiOrb|<DraggableAiOrb/);
+    const hook = code(path.join(SRC, 'features', 'discovery', 'use-nearby-restaurants.ts'));
+    assert.match(hook, /swapHomeRestaurants\(getHomeView\(listings, area\)\.restaurants\)/); // all categories, Home's order
+    const card = code(path.join(SRC, 'components', 'restaurant', 'RestaurantListCard.tsx'));
+    assert.match(card, /onToggleFavorite \?/);
+    assert.doesNotMatch(card, /@\/features|@\/services|expo-router|#[0-9A-Fa-f]{6}/);
+    // the heart is the same session favourite as Home's cards
+    resetFavoritesStore();
+    toggleFavorite('restaurant', 'res_02');
+    assert.ok(getFavorites().has(favoriteKey('restaurant', 'res_02')));
+    resetFavoritesStore();
+  });
+  await test('"Phổ biến hôm nay": Home\'s "Xem tất cả" opens the full bag list; bags have no favourite heart', async () => {
+    const listings = await catalog();
+    const all = getAllPopularBags(listings);
+    const buyable = listings.reduce((n, l) => n + l.bags.filter((b) => b.left > 0).length, 0);
+    assert.equal(all.length, buyable, 'every bag that can still be bought, no cap');
+    assert.ok(all.every((p) => p.bag.left > 0));
+    assert.deepEqual(all.slice(0, 6).map((p) => p.bag.id), getPopularBags(listings).map((p) => p.bag.id), 'same order as Home');
+    assert.match(getPopularBagSubtitle(all[0]), /^.+ · Còn \d+ túi · nhận /);
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /title="Phổ biến hôm nay" actionLabel="Xem tất cả" onActionPress=\{\(\) => router\.navigate\('\/popular'\)\}/);
+    assert.doesNotMatch(home, /'food-bag', bag\.id/);
+    const screen = code(path.join(APP, '(main)', 'popular.tsx'));
+    assert.match(screen, /usePopularBags\(\)/);
+    assert.match(screen, /pathname: '\/food-bag\/\[id\]'/);
+    assert.match(screen, /router\.navigate\('\/home'\)/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.sort\(|#[0-9A-Fa-f]{6}|onToggleFavorite|<AiOrb|<DraggableAiOrb/);
+    assert.doesNotMatch(code(path.join(SRC, 'components', 'food-bag', 'PopularBagCard.tsx')), /FavoriteButton|onToggleFavorite/);
+  });
+  await test('D-34 Account rows: "Nhà hàng đã lưu" is real (the account\'s hearts); the rows without a screen are marked "Sắp có" and not tappable', async () => {
+    const listings = await catalog();
+    resetFavoritesStore();
+    assert.deepEqual(getSavedRestaurants(listings, getFavorites()), []);
+    toggleFavorite('restaurant', 'res_04');
+    toggleFavorite('restaurant', 'res_02');
+    toggleFavorite('restaurant', 'res_not_in_catalog');
+    assert.deepEqual(getSavedRestaurants(listings, getFavorites()).map((l) => l.restaurant.id), ['res_02', 'res_04'], 'catalog order, unknown ids ignored');
+    assert.equal(JSON.stringify(await catalog()), JSON.stringify(listings));
+    resetFavoritesStore();
+    const account = code(path.join(APP, '(main)', 'account.tsx'));
+    assert.match(account, /title="Nhà hàng đã lưu"/);
+    assert.match(account, /router\.push\('\/account\/saved'\)/);
+    assert.match(account, /saved\.restaurants\.length/);
+    for (const title of ['Ví & thẻ thanh toán', 'Mã giảm giá của tôi', 'Thông báo', 'Cài đặt chung', 'Trợ giúp', 'Điều khoản & bảo mật']) assert.match(account, new RegExp(title), title);
+    assert.match(account, /disabled trailing=\{<Badge label="Sắp có" tone="gray" \/>\}/);
+    assert.doesNotMatch(account, /walletBalance|128\.000/); // no made-up wallet balance or voucher count
+    const screen = code(path.join(APP, 'account', 'saved.tsx'));
+    assert.match(screen, /useSavedRestaurants\(\)/);
+    assert.match(screen, /favorites\.toggle\('restaurant', listing\.restaurant\.id\)/);
+    assert.match(screen, /pathname: '\/restaurant\/\[id\]'/);
+    for (const part of ['ErrorState', 'EmptyState', 'Skeleton', 'RestaurantListCard']) assert.match(screen, new RegExp(part), part);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|#[0-9A-Fa-f]{6}/);
+  });
+  await test('"Danh mục món ăn": Home links to it; the screen is thin, hidden from the tab bar and has loading / error states', () => {
+    const home = code(path.join(APP, '(main)', 'home.tsx'));
+    assert.match(home, /<HomeLink label="Danh mục món ăn" onPress=\{\(\) => router\.navigate\('\/categories'\)\}/);
+    const screen = code(path.join(APP, '(main)', 'categories.tsx'));
+    assert.match(screen, /useCategories\(\)/);
+    assert.match(screen, /CategoryTile/);
+    assert.match(screen, /ErrorState/);
+    assert.match(screen, /Skeleton/);
+    assert.doesNotMatch(screen, /@\/data|@\/services|\.filter\(|\.reduce\(|#[0-9A-Fa-f]{6}/);
+    assert.doesNotMatch(screen, /<AiOrb|<DraggableAiOrb|features\/ai/);
+    const tile = code(path.join(SRC, 'components', 'restaurant', 'CategoryTile.tsx'));
+    assert.doesNotMatch(tile, /@\/features|@\/services|@\/data|expo-router|#[0-9A-Fa-f]{6}/);
+  });
   await test('Popular bags: only buyable bags, best-rated restaurant first then biggest discount, capped, input untouched', async () => {
     const listings = await catalog();
     const before = JSON.stringify(listings);
@@ -3436,12 +4198,12 @@ async function main() {
     // restaurants of the bags are the real owners
     for (const p of popular) assert.equal(p.bag.restaurantId, p.restaurant.id);
   });
-  await test('Favourites (heart buttons): session toggle, per kind and id, cleared by logout; no persistence', async () => {
+  await test('Favourites (restaurant hearts): toggle per restaurant, cleared from the device by logout', async () => {
     resetFavoritesStore();
     assert.equal(getFavorites().size, 0);
     assert.equal(toggleFavorite('restaurant', 'res_01'), true);
-    assert.equal(toggleFavorite('food-bag', 'res_01'), true); // same id, other kind
-    assert.deepEqual([...getFavorites()].sort(), [favoriteKey('food-bag', 'res_01'), favoriteKey('restaurant', 'res_01')].sort());
+    assert.equal(toggleFavorite('restaurant', 'res_02'), true);
+    assert.deepEqual([...getFavorites()].sort(), [favoriteKey('restaurant', 'res_01'), favoriteKey('restaurant', 'res_02')]);
     assert.equal(toggleFavorite('restaurant', 'res_01'), false);
     assert.equal(getFavorites().size, 1);
     signOut();
@@ -3455,7 +4217,7 @@ async function main() {
     assert.ok(order.every((i) => i >= 0), 'all sections present: ' + order.join(','));
     assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in reference order');
     assert.match(home, /placeholder="Tìm kiếm món ăn, nhà hàng\.\.\."/);
-    assert.match(home, /rightIcon="filter"/);
+    assert.doesNotMatch(home, /rightIcon=/); // the search bar has no filter icon
     assert.match(home, /router\.push\('\/search'\)/);
     assert.match(home, /pathname: '\/restaurant\/\[id\]'/);
     assert.match(home, /pathname: '\/food-bag\/\[id\]'/);

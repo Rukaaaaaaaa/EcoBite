@@ -3,10 +3,13 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 import { appConfig, type AppConfig } from '../config/app.config.js';
 import {
+  AccountStateSchema,
   AreaSchema,
+  BankTransactionSchema,
   CategorySchema,
   CounterSchema,
   EmailVerificationSchema,
+  OtpChallengeSchema,
   FoodBagSchema,
   Models,
   OrderSchema,
@@ -41,8 +44,11 @@ const features = MongooseModule.forFeature([
   { name: Models.Promo, schema: PromoSchema },
   { name: Models.User, schema: UserSchema },
   { name: Models.EmailVerification, schema: EmailVerificationSchema },
+  { name: Models.OtpChallenge, schema: OtpChallengeSchema },
   { name: Models.Order, schema: OrderSchema },
   { name: Models.Payment, schema: PaymentSchema },
+  { name: Models.BankTransaction, schema: BankTransactionSchema },
+  { name: Models.AccountState, schema: AccountStateSchema },
   { name: Models.Counter, schema: CounterSchema },
 ]);
 

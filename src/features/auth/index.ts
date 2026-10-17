@@ -3,6 +3,7 @@ export * from './auth-routing';
 export * from './auth-state';
 export * from './auth-store';
 export * from './onboarding';
+export * from './session-restore';
 export * from './social-login';
 export * from './use-auth';
 export * from './use-auth-guard';
