@@ -33,5 +33,5 @@ export function useHome() {
   const popularBags = useMemo(() => getPopularBags(listings), [listings]);
   const recommendedBags = useMemo(() => randomBags(listings), [listings]);
   const restaurants = useMemo(() => isBackendEnabled ? nearbyListings(view.restaurants) : origin ? [...view.restaurants].sort((a, b) => compareDistance(a.restaurant, b.restaurant)) : swapHomeRestaurants(view.restaurants), [view.restaurants, origin]);
-  return { ...view, restaurants, categories, homeCategories, popularBags, recommendedBags, personalized, listings, status, reload, setCategoryId: setHomeCategoryId };
+  return { ...view, restaurants, categories, homeCategories, popularBags, recommendedBags, personalized, status, reload, setCategoryId: setHomeCategoryId };
 }

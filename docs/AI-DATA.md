@@ -64,16 +64,7 @@ Ví dụ phản hồi (rút gọn):
 }
 ```
 
-Chưa có giao diện cho feed này.
-
-## Khối "Dành cho bạn" trên Home (app)
-
-- Vị trí: giữa hàng danh mục và "Nhà hàng gần bạn" (theo file thiết kế Home). `src/components/home/ForYouSection.tsx` chỉ hiển thị; thẻ túi là `PopularBagCard` có sẵn.
-- Dữ liệu: `src/services/personalization` gọi `GET /api/ai-data/recommendations?limit=6` (không gửi user, dị ứng hay ngân sách), `src/features/personalization` ghép kết quả với catalog Home đã tải (đánh giá sao, mô tả, ảnh); túi catalog không còn hoặc đã hết thì bỏ.
-- Chỉ hiện khi app nối backend. Chế độ mock: ẩn hẳn (không có feed giả). Lỗi tải: ẩn, không ảnh hưởng phần khác của Home.
-- Lời văn trung thực: "AI CÁ NHÂN HÓA / Dành riêng cho bạn" chỉ khi `mode: personalized`; cold start ghi "Gợi ý hôm nay ... chưa đủ lịch sử để cá nhân hóa". Khối này không tuyên bố an toàn dị ứng.
-- Bấm thẻ: mở `/food-bag/[id]?imp=<impressionId>`; màn chi tiết gửi `BAG_VIEWED` kèm `ref.impressionId` và `surface: home`. Thêm vào giỏ được backend nối ngầm với impression gần nhất của cùng túi trong 24 giờ.
-- "Xem tất cả" đang mở Tìm kiếm (như các mục khác của Home) vì chưa có màn danh sách đầy đủ.
+Chưa có giao diện cho feed này (khối "Dành cho bạn" trên Home đã được gỡ; Home dùng khối "Dành riêng cho bạn" tính phía app của nhóm).
 
 ## Việc cần quyết định (chưa tự suy diễn)
 
@@ -85,5 +76,5 @@ Chưa có giao diện cho feed này.
 ## Chưa làm / chưa chạy
 
 - Không có `device_tokens`, không có gửi FCM: `notifications` chỉ có `planned` / `suppressed` và `tokenAssumed: true`. **Không có thông báo nào đã tới máy.**
-- Chưa có màn hình trong app cho opt-in / đồng ý, chưa có feed "Dành cho bạn", chưa gọi `refresh` tự động.
+- Chưa có màn hình trong app cho opt-in / đồng ý, app chưa dùng feed backend, chưa gọi `refresh` tự động.
 - Chưa chạy với dịch vụ AI thật sau khi thêm ghi impression (có test với AI giả).
