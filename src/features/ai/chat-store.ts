@@ -17,17 +17,31 @@ const emit = () => listeners.forEach((l) => l());
 
 export const getChatMessages = (): AiMessage[] => messages;
 export const getCurrentConversationId = (): string | null => currentId;
+/** The real assistant's server-side id for the open conversation, if it has one. The app never sees or edits that context. */
+export const getChatConversationId = (): string | undefined => conversations.find((c) => c.id === currentId)?.assistantConversationId;
+/** Remembers the real assistant's conversation id on the open conversation (kept with it in the history and per account). */
+export const setChatConversationId = (assistantConversationId: string | undefined) => {
+  if (!currentId) return;
+  conversations = conversations.map((c) => {
+    if (c.id !== currentId) return c;
+    const { assistantConversationId: _old, ...rest } = c;
+    return assistantConversationId ? { ...rest, assistantConversationId } : rest;
+  });
+  emit();
+};
 /** Newest activity first. */
 export const getConversations = (): AiConversation[] => conversations;
 
 export const appendChatMessage = (message: AiMessage) => {
   messages = [...messages, message];
   if (!currentId) currentId = createId('conv');
+  const previous = conversations.find((c) => c.id === currentId);
   const saved: AiConversation = {
     id: currentId,
-    startedAt: conversations.find((c) => c.id === currentId)?.startedAt ?? message.createdAt,
+    startedAt: previous?.startedAt ?? message.createdAt,
     updatedAt: message.createdAt,
     messages,
+    ...(previous?.assistantConversationId ? { assistantConversationId: previous.assistantConversationId } : {}),
   };
   conversations = [saved, ...conversations.filter((c) => c.id !== currentId)].slice(0, MAX_SAVED_CONVERSATIONS);
   emit();
@@ -72,10 +86,16 @@ export interface AiChatSnapshot {
   conversations: AiConversation[];
 }
 
-/** The saved copy keeps the latest `MAX_SAVED_MESSAGES` of each conversation; the screen still shows them all this session. */
+/**
+ * The saved copy keeps the latest `MAX_SAVED_MESSAGES` of each conversation; the screen still shows them all this session.
+ * It keeps the text only: the real assistant's recommendation cards, warning and notices are left out, both to stay under the
+ * server's size limit and because their stock and prices would be stale when the conversation is reopened.
+ */
+const toSaved = ({ recommendations: _cards, warningText: _warning, notices: _notices, conversationId: _id, ...rest }: AiMessage): AiMessage => rest;
+
 export const getAiChatSnapshot = (): AiChatSnapshot => ({
   currentId,
-  conversations: conversations.map((c) => (c.messages.length > MAX_SAVED_MESSAGES ? { ...c, messages: c.messages.slice(-MAX_SAVED_MESSAGES) } : c)),
+  conversations: conversations.map((c) => ({ ...c, messages: c.messages.slice(-MAX_SAVED_MESSAGES).map(toSaved) })),
 });
 
 const isText = (v: unknown): v is string => typeof v === 'string';
@@ -98,7 +118,9 @@ export const restoreAiChat = (value: unknown) => {
     .map((c): AiConversation | null => {
       if (!c || !isText(c.id) || !isText(c.startedAt) || !isText(c.updatedAt) || !Array.isArray(c.messages)) return null;
       const kept = c.messages.map(toMessage).filter((m): m is AiMessage => m !== null).slice(-MAX_SAVED_MESSAGES);
-      return kept.length > 0 ? { id: c.id, startedAt: c.startedAt, updatedAt: c.updatedAt, messages: kept } : null;
+      if (kept.length === 0) return null;
+      const assistantConversationId = isText(c.assistantConversationId) && c.assistantConversationId ? c.assistantConversationId : undefined;
+      return { id: c.id, startedAt: c.startedAt, updatedAt: c.updatedAt, messages: kept, ...(assistantConversationId ? { assistantConversationId } : {}) };
     })
     .filter((c): c is AiConversation => c !== null)
     .slice(0, MAX_SAVED_CONVERSATIONS);

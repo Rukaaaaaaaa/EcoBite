@@ -8,4 +8,5 @@ export * from './ChatBubble';
 export * from './ChatComposer';
 export * from './DraggableAiOrb';
 export * from './SuggestionList';
+export * from './ChatErrorNotice';
 export * from './use-orb-flight';

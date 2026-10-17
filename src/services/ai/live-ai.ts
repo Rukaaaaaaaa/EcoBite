@@ -10,6 +10,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 /** Live recommendations use current catalog/GPS data; never the fixed mock suggestion catalog. */
 export const liveAiService: AiService = {
+  kind: 'backend',
   async sendMessage({ text }) {
     const reply = (message: string, suggestions: Awaited<ReturnType<AiService['sendMessage']>>['suggestions'] = []) => ({ id: `ai_${Date.now()}_${Math.random().toString(36).slice(2)}`, role: 'assistant' as const, text: message, createdAt: new Date().toISOString(), suggestions });
     if (!getDistanceOrigin()) return reply('Mình chưa xác định được vị trí của bạn. Cho phép GPS hoặc lưu địa chỉ trong tài khoản để tìm món gần đây.');

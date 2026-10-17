@@ -8,22 +8,48 @@ const IMAGE_SIZE = 64;
 interface AiRecommendationCardProps {
   label: string;
   image?: ImageSourcePropType;
+  /** Restaurant name (real assistant). */
+  subtitle?: string;
   /** Pre-formatted display string, e.g. "45.000đ". */
   price?: string;
+  /** Pre-formatted original price, shown struck through next to `price`. */
+  originalPrice?: string;
+  /** Pre-formatted discount, e.g. "-50%". */
+  discountLabel?: string;
   /** Pre-formatted display string, e.g. "4.7". */
   rating?: string;
-  /** Short "why this fits" lines; at most 3 are shown. */
+  /** One line of live facts, e.g. "Còn 3 túi · nhận 17:30 – 19:30". */
+  meta?: string;
+  /** Short "why this fits" lines. */
   reasons?: string[];
+  /** How many reasons to show (3 for the mock; the real assistant shows every safety line it has). */
+  maxReasons?: number;
+  /** An honest limit the user must see (e.g. "some information is not verified"). */
+  caution?: string;
   onPress: () => void;
 }
 
 /**
  * One compact, unified AI recommendation panel: photo + name/price/rating at the
  * top, a small pale-blue "why I suggest this" block with check-marked reasons, then
- * the CTA — all inside a single white card, not two separate large blocks. No
- * restaurant name, distance or tags: a light conversational aside, not a listing.
+ * the CTA — all inside a single white card, not two separate large blocks. The mock
+ * shows only name/price/rating; the real assistant adds the restaurant, the struck-through
+ * original price, live stock and any safety caution, all read from the catalog.
  */
-export function AiRecommendationCard({ label, image, price, rating, reasons = [], onPress }: AiRecommendationCardProps) {
+export function AiRecommendationCard({
+  label,
+  image,
+  subtitle,
+  price,
+  originalPrice,
+  discountLabel,
+  rating,
+  meta,
+  reasons = [],
+  maxReasons = 3,
+  caution,
+  onPress,
+}: AiRecommendationCardProps) {
   return (
     <View style={[{ backgroundColor: Colors.white, borderRadius: Radius.lg, padding: Spacing.sm, gap: Spacing.sm }, Shadows.card]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
@@ -46,9 +72,31 @@ export function AiRecommendationCard({ label, image, price, rating, reasons = []
               </View>
             ) : null}
           </View>
+          {subtitle ? (
+            <AppText variant="caption" color="textMuted" numberOfLines={1}>
+              {subtitle}
+            </AppText>
+          ) : null}
           {price ? (
-            <AppText variant="price" style={{ fontSize: 15 }}>
-              {price}
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs }}>
+              <AppText variant="price" style={{ fontSize: 15 }}>
+                {price}
+              </AppText>
+              {originalPrice ? (
+                <AppText variant="caption" color="textFaint" style={{ textDecorationLine: 'line-through' }}>
+                  {originalPrice}
+                </AppText>
+              ) : null}
+              {discountLabel ? (
+                <AppText variant="label" color="primaryText" style={{ fontSize: 11 }}>
+                  {discountLabel}
+                </AppText>
+              ) : null}
+            </View>
+          ) : null}
+          {meta ? (
+            <AppText variant="caption" color="textMuted" numberOfLines={2}>
+              {meta}
             </AppText>
           ) : null}
         </View>
@@ -60,7 +108,7 @@ export function AiRecommendationCard({ label, image, price, rating, reasons = []
             Vì sao mình gợi ý món này?
           </AppText>
           <View style={{ gap: 5 }}>
-            {reasons.slice(0, 3).map((reason) => (
+            {reasons.slice(0, maxReasons).map((reason) => (
               <View key={reason} style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
                 <View style={{ width: 13, height: 13, marginTop: 1, borderRadius: 7, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="check" size={7} color={Colors.white} strokeWidth={3.2} />
@@ -71,6 +119,15 @@ export function AiRecommendationCard({ label, image, price, rating, reasons = []
               </View>
             ))}
           </View>
+        </View>
+      ) : null}
+
+      {caution ? (
+        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+          <Icon name="warning" size={13} color={Colors.warning} />
+          <AppText variant="caption" color="textMuted" style={{ flex: 1, lineHeight: 15 }}>
+            {caution}
+          </AppText>
         </View>
       ) : null}
 

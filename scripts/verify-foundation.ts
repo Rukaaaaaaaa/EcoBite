@@ -67,7 +67,7 @@ import { classifyPickupError, confirmReceived, simulateStaffScan } from '../src/
 import { getNextPickupStep, getOrderPosition, getPickupGate, getPickupStage, getPickupStatusText, PICKUP_INSTRUCTION_STEPS, resolvePickupRoute } from '../src/features/pickup/pickup-logic';
 import { calcImpact } from '../src/utils/impact';
 import { clampOrbPosition, defaultOrbPosition, isOrbDrag, ORB_MARGIN } from '../src/components/ai/orb-position';
-import { appendChatMessage, deleteConversations, getChatMessages, getConversations, getCurrentConversationId, openConversation, resetChatStore, startNewConversation } from '../src/features/ai/chat-store';
+import { appendChatMessage, deleteConversations, getChatConversationId, getChatMessages, getConversations, getCurrentConversationId, openConversation, resetChatStore, setChatConversationId, startNewConversation } from '../src/features/ai/chat-store';
 import { buildHistoryGroups } from '../src/features/ai/conversation-history';
 import {
   applySearchRefinements,
@@ -108,6 +108,9 @@ import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario 
 import { canRetryPayment, derivePaymentPhase, holdSecondsLeft } from '../src/features/payment/payment-phase';
 import { settlePayment } from '../src/features/payment/settle-payment';
 import { aiService } from '../src/services/ai';
+import { AiServiceError } from '../src/services/ai/errors';
+import { parseAssistantReply, toServiceError } from '../src/services/ai/http-ai';
+import { ApiError } from '../src/services/http/client';
 import { detectIntents } from '../src/services/ai/intent-detector';
 import { understandAiQuery } from '../src/services/ai/query-understanding';
 import { generateReply } from '../src/services/ai/response-generator';
@@ -733,6 +736,34 @@ async function main() {
     const r = await aiService.sendMessage({ text: 'zzzz', history: [] });
     assert.ok(r.text.length > 0);
     assert.equal(r.suggestions, undefined);
+  });
+  await test('AI real service: without a backend the app uses the labelled mock (never presents canned replies as the real assistant)', () => {
+    assert.equal(aiService.kind, 'mock');
+  });
+  await test('AI real service: a reply is accepted only with text + conversation id; half-filled recommendations are dropped', () => {
+    assert.equal(parseAssistantReply(null), null);
+    assert.equal(parseAssistantReply({ text: 'x' }), null);
+    assert.equal(parseAssistantReply({ text: '  ', conversationId: 'c' }), null);
+    const rec = { bagId: 'bag_01', restaurantId: 'res_01', name: 'Túi cơm', restaurantName: 'Bếp', price: 45000, originalPrice: 90000, discountPercent: 50, left: 3, pickupLabel: '17:30', art: 'rice', reasons: ['a'], safety: { verified: ['PEANUT'], unverified: [] } };
+    const reply = parseAssistantReply({ text: 'Có 1 túi', conversationId: 'cnv_1', recommendations: [rec, { name: 'no id', price: 1 }, { bagId: 'x', name: 'no price' }, 'junk'], warningText: '', notices: ['PICKUP_ONLY', 5] });
+    assert.ok(reply);
+    assert.equal(reply.conversationId, 'cnv_1');
+    assert.deepEqual(reply.recommendations?.map((r) => r.bagId), ['bag_01']);
+    assert.equal(reply.warningText, undefined);
+    assert.deepEqual(reply.notices, ['PICKUP_ONLY']);
+  });
+  await test('AI real service: failures become a kind the UI can act on, and a lost conversation is never silently restarted', () => {
+    const kind = (e: unknown) => toServiceError(e).kind;
+    assert.equal(kind(new ApiError(401, 'unauthorized', 'x')), 'unauthorized');
+    assert.equal(kind(new ApiError(404, 'conversation_not_found', 'x')), 'expired');
+    assert.equal(kind(new ApiError(409, 'assistant_busy', 'x')), 'busy');
+    const limited = toServiceError(new ApiError(429, 'rate_limited', 'x', { retryAfterSeconds: 12 }));
+    assert.deepEqual([limited.kind, limited.retryAfterSeconds], ['rate_limited', 12]);
+    assert.equal(kind(new ApiError(502, 'assistant_unavailable', 'x')), 'unavailable');
+    assert.equal(kind(new TypeError('Network request failed')), 'unavailable');
+    const same = new AiServiceError('busy', 'b');
+    assert.equal(toServiceError(same), same);
+    assert.ok(!/cơm|dị ứng đậu/i.test(toServiceError(new Error('tìm cơm')).message), 'no user text in the error');
   });
   await test('AI: conversation history (11.5) mock', async () => {
     const list = await aiService.listConversations();
@@ -3867,6 +3898,48 @@ async function main() {
     // the AI module stays independent: only the root layout connects it to the account sync
     assert.match(code(path.join(APP, '_layout.tsx')), /useAccountSync\(ACCOUNT_CHANNELS\)/);
     assert.doesNotMatch(code(path.join(SRC, 'features', 'account', 'account-sync.ts')), /features\/ai|aiConversations/);
+  });
+
+  // ---------- AI Assistant: the real assistant's conversation id inside the per-account history ----------
+  await test('AI history + real assistant: each conversation keeps its own server id; saved copy is text only; deleting from the history tells the server', () => {
+    resetChatStore();
+    appendChatMessage({ id: 'u1', role: 'user', text: 'tìm cơm, tôi dị ứng đậu phộng', createdAt: '2026-10-14T10:00:00.000Z' });
+    assert.equal(getChatConversationId(), undefined);
+    setChatConversationId('cnv_server_1');
+    appendChatMessage({
+      id: 'a1', role: 'assistant', text: 'Có 1 túi', createdAt: '2026-10-14T10:00:01.000Z', conversationId: 'cnv_server_1',
+      recommendations: [{ bagId: 'bag_01', restaurantId: 'res_01', name: 'Túi cơm', restaurantName: 'Bếp', price: 45000, originalPrice: 90000, discountPercent: 50, left: 3, pickupLabel: '17:30', art: 'rice', reasons: ['a'], safety: { verified: [], unverified: [] } }],
+      warningText: 'cẩn thận', notices: ['PICKUP_ONLY'],
+    });
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'a later message does not lose the server id');
+    assert.equal(getConversations()[0].assistantConversationId, 'cnv_server_1');
+    // a new conversation starts without the server id; the old one keeps it
+    const firstId = getCurrentConversationId()!;
+    startNewConversation();
+    assert.equal(getChatConversationId(), undefined);
+    appendChatMessage({ id: 'u2', role: 'user', text: 'xin chào', createdAt: '2026-10-14T11:00:00.000Z' });
+    setChatConversationId('cnv_server_2');
+    assert.equal(getConversations().find((c) => c.id === firstId)?.assistantConversationId, 'cnv_server_1');
+    openConversation(firstId);
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'reopening an old conversation carries on with ITS server context');
+    // the account copy: ids kept, cards / warnings / notices left out (size limit, stale stock)
+    const saved = JSON.parse(JSON.stringify(aiChatAccountChannel.read())) as ReturnType<typeof aiChatAccountChannel.read>;
+    const savedFirst = saved.conversations.find((c) => c.id === firstId)!;
+    assert.equal(savedFirst.assistantConversationId, 'cnv_server_1');
+    assert.deepEqual(savedFirst.messages.map((m) => m.text), ['tìm cơm, tôi dị ứng đậu phộng', 'Có 1 túi']);
+    assert.ok(savedFirst.messages.every((m) => !('recommendations' in m) && !('warningText' in m) && !('notices' in m)));
+    resetChatStore();
+    restoreAiChat(saved);
+    assert.equal(getChatConversationId(), 'cnv_server_1', 'restored per-account history keeps the server id');
+    // whatever the server sends back is checked
+    restoreAiChat({ currentId: 'c1', conversations: [{ id: 'c1', startedAt: 'a', updatedAt: 'b', assistantConversationId: 42, messages: [{ id: 'x', role: 'user', text: 'Hi', createdAt: 'c' }] }] });
+    assert.equal(getChatConversationId(), undefined, 'a malformed server id is dropped');
+    resetChatStore();
+    // deleting from the history also asks the real assistant to forget (best effort), through the feature, never from the store
+    const del = code(path.join(SRC, 'features', 'ai', 'delete-conversations.ts'));
+    assert.match(del, /endConversation/);
+    assert.match(code(path.join(SRC, 'features', 'ai', 'index.ts')), /export \{ deleteConversations \} from '\.\/delete-conversations'/);
+    assert.doesNotMatch(code(path.join(SRC, 'features', 'ai', 'chat-store.ts')), /@\/services/);
   });
 
   // ---------- U1.8 Task 4: real restaurant & food images ----------
