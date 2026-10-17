@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/services/api';
 import type { FoodBag, Restaurant, RestaurantListing } from '@/types';
 import { buildRestaurantListings } from '@/utils/restaurant-listing';
+import { useDistanceOrigin } from '@/features/location/use-distance-origin';
 
 import { getAlternativeListings } from './food-bag-logic';
 
@@ -10,6 +11,7 @@ export type FoodBagStatus = 'loading' | 'ready' | 'not_found' | 'error';
 
 /** Loads one bag with its restaurant (and, for the sold-out screen, alternatives). Unknown id → `not_found`. */
 export function useFoodBag(id: string | undefined) {
+  const origin = useDistanceOrigin();
   const [bag, setBag] = useState<FoodBag | null>(null);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [alternatives, setAlternatives] = useState<RestaurantListing[]>([]);
@@ -34,7 +36,7 @@ export function useFoodBag(id: string | undefined) {
     } catch {
       setStatus('error');
     }
-  }, [id]);
+  }, [id, origin]);
 
   useEffect(() => {
     void load();

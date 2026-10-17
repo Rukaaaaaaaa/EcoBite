@@ -23,7 +23,7 @@ import { isOrderConfirmed } from '../src/utils/order-lifecycle';
 import { Radius } from '../src/constants/spacing';
 import { TAB_ITEMS } from '../src/constants/tabs';
 import { FontFamily, FontSize, Typography } from '../src/constants/typography';
-import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, formatPhone, formatTimeVN } from '../src/utils/format';
+import { calcDiscountPercent, formatCountdown, formatDistance, formatMoney, formatPhone, formatTimeVN, formatRating, formatWalkMinutes } from '../src/utils/format';
 import { getTimelineSteps } from '../src/utils/order-timeline';
 import { AI_FALLBACK_RESPONSE, aiConversationHistory, aiMockResponses, aiQuickPrompts } from '../src/data/ai';
 import { mockAreas, mockOrders, mockPaymentMethods, mockRestaurants } from '../src/data/mock';
@@ -1157,6 +1157,14 @@ async function main() {
     assert.equal(calcDiscountPercent(56000, 45000), 20);
     assert.equal(calcDiscountPercent(45000, 45000), 0);
     assert.equal(formatDistance(1.2), '1.2 km');
+    for (const missing of [undefined, null, NaN, Infinity, -1]) {
+      assert.equal(formatDistance(missing), 'Chưa rõ khoảng cách');
+      assert.equal(formatWalkMinutes(missing), 'Chưa rõ thời gian');
+      assert.equal(formatRating(missing), 'Chưa đánh giá');
+    }
+    assert.equal(formatDistance(0), '0.0 km');
+    assert.equal(formatWalkMinutes(12), '12 phút');
+    assert.equal(formatRating(4.8), '4.8');
     assert.equal(formatCountdown(36 * 60 + 12), '36:12');
     assert.equal(formatCountdown(-5), '00:00');
     assert.equal(formatTimeVN('2026-09-14T17:36:00+07:00'), '17:36');
@@ -3475,7 +3483,11 @@ async function main() {
     assert.ok(all.length > 1);
 
     const nearest = sortSearchResults(all, 'nearest').map((r) => r.listing.restaurant.distanceKm);
-    assert.deepEqual(nearest, [...nearest].sort((a, b) => a - b));
+    assert.deepEqual(nearest, [...nearest].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)));
+    const unknownDistance = { ...all[0], listing: { ...all[0].listing, restaurant: { ...all[0].listing.restaurant, id: 'res_unknown_distance', distanceKm: null } } };
+    const mixedDistances = [...all, unknownDistance];
+    assert.equal(sortSearchResults(mixedDistances, 'nearest').at(-1)?.listing.restaurant.id, 'res_unknown_distance');
+    assert.ok(!filterSearchResults(mixedDistances, { ...emptySearchFilters, maxDistanceKm: 100 }).some((r) => r.listing.restaurant.id === 'res_unknown_distance'));
     const top = sortSearchResults(all, 'top_rated').map((r) => r.listing.restaurant.rating);
     assert.deepEqual(top, [...top].sort((a, b) => b - a));
     const cheap = sortSearchResults(searchListings(listings, ''), 'cheapest');
@@ -3524,7 +3536,7 @@ async function main() {
       assert.match(screen, /setPriceBound\(f, 'minPrice', text\)/, rel.join('/'));
     }
     const near = filterSearchResults(everything, { ...emptySearchFilters, maxDistanceKm: 1 });
-    assert.ok(near.length > 0 && near.every((r) => r.listing.restaurant.distanceKm <= 1));
+    assert.ok(near.length > 0 && near.every((r) => r.listing.restaurant.distanceKm !== null && r.listing.restaurant.distanceKm <= 1));
     const rated = filterSearchResults(everything, { ...emptySearchFilters, topRatedOnly: true });
     assert.ok(rated.length > 0 && rated.every((r) => r.listing.restaurant.rating >= 4.5));
     assert.equal(countActiveFilters({ minPrice: 0, maxPrice: 30000, maxDistanceKm: 1, topRatedOnly: true }), 3);
@@ -3981,7 +3993,7 @@ async function main() {
     const all = getCategoryRestaurants(listings, 'cat_all', base);
     assert.equal(all.length, listings.length);
     const km = all.map((r) => r.listing.restaurant.distanceKm);
-    assert.deepEqual(km, [...km].sort((a, b) => a - b));
+    assert.deepEqual(km, [...km].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)));
     for (const c of cats.slice(1)) {
       const rows = getCategoryRestaurants(listings, c.id, base);
       assert.ok(rows.every((r) => r.listing.restaurant.categoryId === c.id), c.id);
@@ -3993,7 +4005,7 @@ async function main() {
     const cheap = getCategoryRestaurants(listings, 'cat_all', { ...base, underQuickPrice: true });
     assert.ok(cheap.length > 0 && cheap.every((r) => r.listing.featuredBag!.price < 50000));
     const near = getCategoryRestaurants(listings, 'cat_all', { ...base, filters: { ...emptySearchFilters, maxDistanceKm: 1 } });
-    assert.ok(near.every((r) => r.listing.restaurant.distanceKm <= 1));
+    assert.ok(near.every((r) => r.listing.restaurant.distanceKm !== null && r.listing.restaurant.distanceKm <= 1));
     const rated = getCategoryRestaurants(listings, 'cat_all', { ...base, sort: 'top_rated' }).map((r) => r.listing.restaurant.rating);
     assert.deepEqual(rated, [...rated].sort((a, b) => b - a));
     assert.equal(getCategoryCountLine(7, 'nearest'), '7 nhà hàng · sắp xếp theo khoảng cách');

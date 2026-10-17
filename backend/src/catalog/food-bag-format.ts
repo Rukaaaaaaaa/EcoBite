@@ -1,6 +1,7 @@
 import type { FoodBagDoc } from '../database/schemas.js';
 import {
   type FoodArt,
+  type AllergenInfo,
   type FoodBag,
   PICKUP_SLOT_FIRST,
   PICKUP_SLOT_LAST,
@@ -53,8 +54,15 @@ const toPickupWindow = (value: unknown): PickupWindow => {
   };
 };
 
+/** An absent declaration never means allergen-free. Preserve explicit true/false values. */
+export function normalizeAllergens(value: unknown): AllergenInfo {
+  const input = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  const flag = (key: keyof AllergenInfo) => input[key] === true ? true : input[key] === false ? false : 'maybe';
+  return { peanut: flag('peanut'), seafood: flag('seafood'), gluten: flag('gluten'), dairy: flag('dairy'), egg: flag('egg'), spicy: flag('spicy') };
+}
+
 export function toFoodBag(doc: FoodBagDoc): FoodBag {
-  const { _id, ...stored } = doc as FoodBagDoc & Record<string, unknown>;
+  const { _id, dashboard: _dashboard, merchantStatus: _status, windowStock: _windows, customerStock: _customers, stockRevision: _revision, ...stored } = doc as FoodBagDoc & Record<string, unknown>;
   const contents = Array.isArray(stored.contents) ? stored.contents : [];
   const tags = Array.isArray(stored.categoryTags) ? (stored.categoryTags as string[]) : [];
   const upper = new Set(tags.map((t) => String(t).toUpperCase()));
@@ -63,6 +71,7 @@ export function toFoodBag(doc: FoodBagDoc): FoodBag {
     ...stored,
     id: _id,
     contents,
+    allergens: normalizeAllergens(stored.allergens),
     summary: stored.summary || contents.join(', '),
     pickupWindow: toPickupWindow(stored.pickupWindow),
     art: stored.art || tagArt || 'rice',

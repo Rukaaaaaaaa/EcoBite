@@ -100,18 +100,22 @@ export function filterSearchResults(results: readonly SearchResult[], filters: S
       const price = priceOf(r);
       if (price === null || price < (filters.minPrice ?? 0) || (filters.maxPrice !== null && price > filters.maxPrice)) return false;
     }
-    if (filters.maxDistanceKm !== null && r.listing.restaurant.distanceKm > filters.maxDistanceKm) return false;
+    const distance = r.listing.restaurant.distanceKm;
+    if (filters.maxDistanceKm !== null && (typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0 || distance > filters.maxDistanceKm)) return false;
     if (filters.topRatedOnly && r.listing.restaurant.rating < TOP_RATED_MIN) return false;
     return true;
   });
 }
 
 /** Sorts search results. `relevance` keeps the ranking from `searchListings`. Stable; returns a new array. */
+const distanceForSort = (distance: number | null | undefined): number =>
+  typeof distance === 'number' && Number.isFinite(distance) && distance >= 0 ? distance : Number.POSITIVE_INFINITY;
+
 export function sortSearchResults(results: readonly SearchResult[], sort: SearchSort): SearchResult[] {
   const indexed = results.map((r, index) => ({ r, index }));
   const compare: Record<SearchSort, (a: SearchResult, b: SearchResult) => number> = {
     relevance: () => 0,
-    nearest: (a, b) => a.listing.restaurant.distanceKm - b.listing.restaurant.distanceKm,
+    nearest: (a, b) => distanceForSort(a.listing.restaurant.distanceKm) - distanceForSort(b.listing.restaurant.distanceKm),
     // sold-out listings have no price: they go last
     cheapest: (a, b) => (priceOf(a) ?? Number.POSITIVE_INFINITY) - (priceOf(b) ?? Number.POSITIVE_INFINITY),
     top_rated: (a, b) => b.listing.restaurant.rating - a.listing.restaurant.rating,

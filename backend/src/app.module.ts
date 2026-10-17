@@ -9,6 +9,8 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { appConfig } from './config/app.config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { DevModule } from './dev/dev.module.js';
+import { MerchantModule } from './merchant/merchant.module.js';
+import { LocationModule } from './location/location.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { SeedModule } from './seed/seed.module.js';
@@ -25,6 +27,8 @@ const devRoutes = appConfig().devRoutes;
     AuthModule,
     CatalogModule,
     OrdersModule,
+    MerchantModule,
+    LocationModule,
     AccountStateModule,
     PaymentsModule,
     ...(devRoutes ? [DevModule] : []),
