@@ -16,12 +16,14 @@ import {
   Screen,
   SectionHeader,
   Skeleton,
+  Toast,
 } from '@/components/common';
 import { getFoodBagImage, getRestaurantImage } from '@/media/images';
 import { BagContentsList, BagImpactTiles, FoodBagPrice } from '@/components/food-bag';
 import { RestaurantListCard } from '@/components/restaurant';
 import { Radius, Sizes, Spacing } from '@/constants';
 import { IMPACT_PER_BAG } from '@/constants/policy';
+import { clearCartNotice, useCartNotice } from '@/features/cart';
 import { getBagAvailability, getStockLabel, summarizeAllergens, useFoodBag } from '@/features/food-bag';
 import { useBack } from '@/hooks';
 import { calcDiscountPercent, formatDistance, formatKg, formatMoney } from '@/utils/format';
@@ -39,6 +41,7 @@ export default function FoodBagDetailScreen() {
   const goBack = useBack('/home');
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bag, restaurant, alternatives, status, reload } = useFoodBag(id);
+  const cartNotice = useCartNotice();
 
   if (status === 'not_found' || status === 'error') {
     return (
@@ -124,23 +127,39 @@ export default function FoodBagDetailScreen() {
       edgeToEdge
       padded={false}
       footer={
-        <BottomActionBar>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
-            <View style={{ gap: 1 }}>
-              <AppText variant="caption" color="textMuted">
-                Giá 1 túi
-              </AppText>
-              <AppText variant="title" style={{ fontSize: 19, lineHeight: 24 }}>
-                {formatMoney(bag.price)}
-              </AppText>
-            </View>
-            <Button
-              label="Thêm vào giỏ hàng"
-              style={{ flex: 1 }}
-              onPress={() => router.push({ pathname: '/food-bag/[id]/add-to-cart', params: { id: bag.id } })}
+        <View>
+          {/* Zero-height anchor: the confirmation floats just above the action bar. */}
+          <View style={{ height: 0 }}>
+            <Toast
+              message={cartNotice}
+              bottom={Spacing.md}
+              action={{
+                label: 'Xem giỏ hàng',
+                onPress: () => {
+                  clearCartNotice();
+                  router.dismissTo('/cart');
+                },
+              }}
             />
           </View>
-        </BottomActionBar>
+          <BottomActionBar>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+              <View style={{ gap: 1 }}>
+                <AppText variant="caption" color="textMuted">
+                  Giá 1 túi
+                </AppText>
+                <AppText variant="title" style={{ fontSize: 19, lineHeight: 24 }}>
+                  {formatMoney(bag.price)}
+                </AppText>
+              </View>
+              <Button
+                label="Thêm vào giỏ hàng"
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/food-bag/[id]/add-to-cart', params: { id: bag.id } })}
+              />
+            </View>
+          </BottomActionBar>
+        </View>
       }>
       <CoverImage
         art={bag.art}

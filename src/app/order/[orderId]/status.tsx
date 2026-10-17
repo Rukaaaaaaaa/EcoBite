@@ -47,7 +47,7 @@ export default function OrderStatusScreen() {
       }>
       <View style={{ gap: Spacing.md, paddingBottom: Spacing.lg }}>
         <OrderStatusBanner title={text.title} hint={text.hint} />
-        <OrderStatusTimeline status={order.status} history={order.statusHistory} currentHint={ready ? 'Chờ nhân viên quét mã' : 'Quán đang thực hiện'} />
+        <OrderStatusTimeline status={order.status} history={order.statusHistory} paymentMethod={order.paymentMethod} currentHint={ready ? 'Chờ nhân viên quét mã' : 'Quán đang thực hiện'} />
         <PickupInfo
           restaurantName={restaurant?.name ?? 'Nhà hàng'}
           address={restaurant?.address ?? ''}

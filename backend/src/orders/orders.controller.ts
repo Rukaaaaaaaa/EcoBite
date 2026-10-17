@@ -16,13 +16,14 @@ export class OrdersController {
   ) {}
 
   /**
-   * Cart -> one `placed` order per restaurant. Returns `{ checkoutId, orders }`.
+   * Cart -> one order per restaurant: `placed` (bank transfer, pays next) or, with
+   * `paymentMethod: 'cash'`, already confirmed with its pickup QR (D-33). Returns `{ checkoutId, orders }`.
    * Needs a verified email (`403 email_not_verified`).
    */
   @Post('checkout')
   async checkout(@CurrentUserId() userId: string, @Body() body: CheckoutDto) {
     await this.auth.assertEmailVerified(userId);
-    return this.orders.checkout(userId, body.cart);
+    return this.orders.checkout(userId, body.cart, new Date(), body.paymentMethod ?? 'bank_qr');
   }
 
   @Get('orders')

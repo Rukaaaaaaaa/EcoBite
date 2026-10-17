@@ -18,6 +18,11 @@ import {
   TOP_RATED_MIN,
   countActiveFilters,
   emptySearchFilters,
+  formatPriceInput,
+  getPriceRangeError,
+  matchPriceRange,
+  setPriceBound,
+  setPriceRange,
   type SearchFilters,
   type SearchSort,
 } from '@/utils/search-refine';
@@ -36,7 +41,8 @@ const PRICE_OPTIONS = SEARCH_PRICE_RANGES.map((o) => ({ key: o.key, label: o.lab
 /** 3.5 Search Results: `?q=` query, control row (Bộ lọc · sort · Còn túi), result rows, no-result state. Local filtering only. */
 export default function SearchResultsScreen() {
   const router = useRouter();
-  const goBack = useBack('/search');
+  // Search was replaced by this screen, so "back" returns to where the search started (Home).
+  const goBack = useBack('/home');
   const params = useLocalSearchParams<{ q?: string }>();
   const query = (params.q ?? '').trim();
   const [text, setText] = useState(query);
@@ -160,12 +166,17 @@ export default function SearchResultsScreen() {
         visible={sheet === 'filter'}
         priceOptions={PRICE_OPTIONS}
         distanceOptions={DISTANCE_OPTIONS}
-        price={filters.priceRange}
+        price={matchPriceRange(filters)}
+        minPriceText={formatPriceInput(filters.minPrice)}
+        maxPriceText={formatPriceInput(filters.maxPrice)}
+        priceError={getPriceRangeError(filters)}
         distanceKm={filters.maxDistanceKm}
         topRatedOnly={filters.topRatedOnly}
         topRatedLabel={`Đánh giá từ ${TOP_RATED_MIN.toString().replace('.', ',')} sao`}
         resultCount={results.length}
-        onPrice={(priceRange) => setFilters((f) => ({ ...f, priceRange }))}
+        onPrice={(key) => setFilters((f) => setPriceRange(f, key))}
+        onMinPriceText={(text) => setFilters((f) => setPriceBound(f, 'minPrice', text))}
+        onMaxPriceText={(text) => setFilters((f) => setPriceBound(f, 'maxPrice', text))}
         onDistance={(maxDistanceKm) => setFilters((f) => ({ ...f, maxDistanceKm }))}
         onTopRated={(topRatedOnly) => setFilters((f) => ({ ...f, topRatedOnly }))}
         onReset={() => setFilters(emptySearchFilters)}

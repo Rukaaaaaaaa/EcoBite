@@ -3,8 +3,8 @@
  *
  * The backend is used when `EXPO_PUBLIC_API_URL` is set (e.g. in `.env.local`,
  * `http://192.168.1.10:3000/api`); without it every service stays on its mock.
- * The access token lives in memory only, like the auth session it belongs to:
- * a reload signs the customer out.
+ * Requests use the access token held in memory here; `services/auth/http-auth`
+ * also keeps it on the device so the login is remembered between launches (D-26).
  */
 
 const rawUrl = process.env.EXPO_PUBLIC_API_URL?.trim() ?? '';

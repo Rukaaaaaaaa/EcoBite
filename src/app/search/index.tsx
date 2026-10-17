@@ -36,7 +36,9 @@ export default function SearchScreen() {
     const value = q.trim();
     if (!value) return;
     rememberSearch(value);
-    router.push({ pathname: '/search/results', params: { q: value } });
+    // Results REPLACES this screen: "back" on Results then leaves the search (to Home), instead of
+    // returning to this look-alike screen (same search bar, no filters).
+    router.replace({ pathname: '/search/results', params: { q: value } });
   };
 
   return (
@@ -101,7 +103,7 @@ export default function SearchScreen() {
                     setText(item);
                     submit(item);
                   }}
-                  trailing={
+                  trailingAction={
                     <Pressable accessibilityRole="button" accessibilityLabel={`Xoá “${item}”`} hitSlop={10} onPress={() => forgetSearch(item)}>
                       <Icon name="close" size={15} color={Colors.textFaint} />
                     </Pressable>

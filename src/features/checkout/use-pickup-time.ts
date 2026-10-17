@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useCart } from '@/features/cart';
+import { useBusinessMinutes } from '@/hooks';
 import { api } from '@/services/api';
 import type { PickupSlotOption, Restaurant } from '@/types';
 
@@ -12,12 +13,14 @@ export type PickupTimeStatus = 'loading' | 'ready' | 'not_in_cart' | 'error';
 /**
  * Select Pickup Time for ONE restaurant. The chosen slot is stored in the real
  * cart (`selectPickupSlot`), so it survives navigation between Checkout and this
- * screen and each restaurant keeps its own time.
+ * screen and each restaurant keeps its own time. Times the clock has already
+ * reached are not offered, and they drop out while the screen is open.
  */
 export function usePickupTime(restaurantId: string | undefined) {
   const cart = useCart();
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
-  const [options, setOptions] = useState<PickupSlotOption[]>([]);
+  const [slots, setSlots] = useState<PickupSlotOption[]>([]);
+  const nowMinutes = useBusinessMinutes();
   const [window, setWindow] = useState<PickupWindowBounds | null>(null);
   const [status, setStatus] = useState<PickupTimeStatus>('loading');
   const [choiceId, setChoiceId] = useState<string | null>(null);
@@ -39,7 +42,7 @@ export function usePickupTime(restaurantId: string | undefined) {
       const bounds = getPickupWindow(bags.filter((b) => cartBagIds.includes(b.id)));
       setRestaurant(found);
       setWindow(bounds);
-      setOptions(listSlotsInWindow(slots, bounds));
+      setSlots(slots);
       setStatus(found && cartBagIds.length > 0 ? 'ready' : 'not_in_cart');
     } catch {
       setStatus('error');
@@ -51,6 +54,10 @@ export function usePickupTime(restaurantId: string | undefined) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const options = useMemo(() => listSlotsInWindow(slots, window, nowMinutes), [slots, window, nowMinutes]);
+  /** The bags do have pickup times today, but every one of them has passed. */
+  const allPassed = options.length === 0 && listSlotsInWindow(slots, window, -1).length > 0;
 
   // Start from the slot already stored in the cart.
   const selectedId = choiceId ?? options.find((o) => o.label === stored?.label)?.id ?? null;
@@ -64,5 +71,5 @@ export function usePickupTime(restaurantId: string | undefined) {
     return result.ok;
   };
 
-  return { restaurant, options, window, status, inCart, selected, selectedId, choose: setChoiceId, confirm, error, reload: load };
+  return { restaurant, options, allPassed, window, status, inCart, selected, selectedId, choose: setChoiceId, confirm, error, reload: load };
 }

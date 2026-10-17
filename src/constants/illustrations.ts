@@ -62,6 +62,23 @@ export const AiArt = {
   dotAmber: '#F2A828',
 } as const;
 
+/** AI chat (Figma 24:7820): the assistant bubble's soft lift (0 2px 8px rgba(24,36,32,.16)). */
+export const BubbleLift = {
+  shadowColor: '#182420',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.16,
+  shadowRadius: 5,
+  elevation: 2,
+} as const;
+
+/** AI chat (Figma 24:7741): tile tints of the conversation starters. */
+export const AiPromptTint = {
+  violet: '#EFEBFB',
+  rose: '#FDE9E4',
+  mint: '#E6F4E4',
+  blue: '#EFF3FB',
+} as const;
+
 /** 2.1 Location permission: pin with soft rings. */
 export const LocationArt = {
   ringOuter: '#FFFFFF',

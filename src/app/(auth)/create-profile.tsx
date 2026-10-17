@@ -60,7 +60,6 @@ export default function CreateProfileScreen() {
           }}
           error={error}
           autoCapitalize="words"
-          placeholder="Nguyễn Văn A"
           autoFocus
         />
         <Input

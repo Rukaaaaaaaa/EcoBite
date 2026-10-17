@@ -18,7 +18,7 @@
       "package": "com.dg1102.ecobitecustomerapp"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -30,11 +30,20 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "Cho phép EcoBite dùng vị trí khi mở ứng dụng để tính khoảng cách đến nhà hàng." }]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ef104f89-cbcc-416d-b95d-67dc34803255"
+      }
+    },
+    "owner": "arslove12s-team"
   }
 }

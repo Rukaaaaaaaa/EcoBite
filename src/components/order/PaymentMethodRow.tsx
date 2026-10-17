@@ -19,7 +19,7 @@ interface PaymentMethodRowProps {
 
 /**
  * Payment method row (reference 6.8). A method with `enabled = false` is shown
- * dimmed, not selectable, with its badge ("Sắp có"). Only QR transfer is enabled (D-4/D-10).
+ * dimmed, not selectable, with its badge ("Sắp có"). QR transfer and cash are enabled (D-33).
  */
 export function PaymentMethodRow({ method, selected, onPress }: PaymentMethodRowProps) {
   const icon = ICON[method.id];
@@ -48,7 +48,7 @@ export function PaymentMethodRow({ method, selected, onPress }: PaymentMethodRow
           {method.description}
         </AppText>
       </View>
-      <Badge label={method.badge} tone={disabled ? 'gray' : 'green'} />
+      <Badge label={method.badge} tone={disabled ? 'gray' : method.id === 'cash' ? 'amber' : 'green'} />
       <RadioDot selected={selected} />
     </Pressable>
   );

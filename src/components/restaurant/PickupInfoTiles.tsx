@@ -2,11 +2,12 @@ import { View } from 'react-native';
 
 import { AppText, Card } from '@/components/common';
 import { Colors, Spacing } from '@/constants';
+import { formatWalkMinutes } from '@/utils/format';
 
 interface PickupInfoTilesProps {
   /** e.g. "18:00 – 20:00"; null when every bag is sold out. */
   pickupWindowLabel: string | null;
-  walkMinutes: number;
+  walkMinutes: number | null;
 }
 
 const CAPTION = { fontSize: 10, letterSpacing: 0.6, textTransform: 'uppercase' } as const;
@@ -28,7 +29,7 @@ export function PickupInfoTiles({ pickupWindowLabel, walkMinutes }: PickupInfoTi
           Đi bộ khoảng
         </AppText>
         <AppText variant="cardTitle" style={{ color: Colors.text }}>
-          {walkMinutes} phút
+          {formatWalkMinutes(walkMinutes)}
         </AppText>
       </Card>
     </View>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 
 import { api } from '@/services/api';
+import { useDistanceOrigin } from '@/features/location/use-distance-origin';
 import type { Order, Restaurant } from '@/types';
 import { isTerminal } from '@/utils/order-lifecycle';
 
@@ -20,6 +21,7 @@ export const PICKUP_POLL_MS = 1500;
  * created here: an invalid id is `not_found`.
  */
 export function usePickupOrder(orderId: string | undefined) {
+  const origin = useDistanceOrigin();
   const [order, setOrder] = useState<Order | null>(null);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -46,7 +48,7 @@ export function usePickupOrder(orderId: string | undefined) {
         if (initial) setStatus('error');
       }
     },
-    [orderId],
+    [orderId, origin],
   );
 
   useEffect(() => {

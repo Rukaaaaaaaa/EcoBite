@@ -40,6 +40,9 @@ export async function addBagToCart(input: { foodBagId: string; quantity: number;
 export const setCartItemQuantity = (foodBagId: string, quantity: number, maxQuantity: number) =>
   dispatchCart({ type: 'set_quantity', foodBagId, quantity, maxQuantity });
 
+/** The "Mang hộp riêng" checkbox of a cart line. */
+export const setCartItemOwnBox = (foodBagId: string, ownBox: boolean) => dispatchCart({ type: 'set_own_box', foodBagId, ownBox });
+
 export const removeCartItem = (foodBagId: string) => dispatchCart({ type: 'remove', foodBagId });
 
 export const clearCart = () => dispatchCart({ type: 'clear' });

@@ -2,11 +2,11 @@ import { View } from 'react-native';
 
 import { AppText, Icon } from '@/components/common';
 import { Colors, FontSize, Spacing } from '@/constants';
-import { formatDistance } from '@/utils/format';
+import { formatDistance, formatRating } from '@/utils/format';
 
 interface RestaurantMetaProps {
   rating: number;
-  distanceKm: number;
+  distanceKm: number | null;
   /** e.g. "(214 đánh giá)" style count shown after the rating. */
   ratingCount?: number;
   /** Small text (10.5) for grid cards; default 11.5. */
@@ -20,7 +20,7 @@ export function RestaurantMeta({ rating, distanceKm, ratingCount, compact = fals
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
       <Icon name="star" size={compact ? 11 : 12} color={Colors.warning} />
       <AppText variant="label" style={{ fontSize: size }}>
-        {rating.toFixed(1)}
+        {formatRating(rating)}
       </AppText>
       {ratingCount !== undefined ? (
         <AppText variant="caption" style={{ fontSize: size }}>

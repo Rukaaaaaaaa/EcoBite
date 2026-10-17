@@ -8,6 +8,8 @@ import { Spacing } from '@/constants';
 import { getInitial, updateProfile } from '@/features/account';
 import { useAuth } from '@/features/auth';
 import { useAreas } from '@/features/location';
+import { useSavedLocation } from '@/features/location/use-saved-location';
+import { Linking } from 'react-native';
 import { useBack } from '@/hooks';
 import { formatPhone } from '@/utils/format';
 
@@ -22,6 +24,7 @@ export default function EditProfileScreen() {
   const goBack = useBack('/account');
   const { profile, area, account } = useAuth();
   const { areas, status: areasStatus, reload } = useAreas();
+  const savedLocation = useSavedLocation();
   const [name, setName] = useState(profile?.name ?? '');
   const [areaId, setAreaId] = useState(area?.id ?? '');
   const [email, setEmail] = useState(profile?.email ?? '');
@@ -78,6 +81,22 @@ export default function EditProfileScreen() {
           error={error?.field === 'name' ? error.message : undefined}
         />
         <Input label="Số điện thoại" value={formatPhone(profile.phone)} disabled />
+        {savedLocation.enabled && <Card style={{ gap: Spacing.sm }}>
+          <AppText variant="cardTitle">Địa chỉ mặc định để tính khoảng cách</AppText>
+          <AppText variant="caption" color="textMuted">Khi không có GPS, EcoBite dùng vị trí này. Không dùng làm địa chỉ giao hàng. Nhập địa chỉ đầy đủ rồi chọn đúng kết quả.</AppText>
+          <Input label="Địa chỉ" value={savedLocation.address} disabled={savedLocation.busy || savedLocation.loading} onChangeText={savedLocation.changeAddress} placeholder="Số nhà, đường, quận, thành phố" />
+          <Button label="Tìm vị trí địa chỉ" variant="soft" loading={savedLocation.busy} disabled={savedLocation.loading || savedLocation.address.trim().length < 3} onPress={() => void savedLocation.lookup()} />
+          {savedLocation.matches.map((match, i) => <ListRow icon="pin" key={`${match.point.latitude}:${match.point.longitude}:${i}`} title={match.label} onPress={() => savedLocation.selectMatch(match)} divider />)}
+          {savedLocation.point && <>
+            <AppText variant="caption">Vị trí đã chọn: {savedLocation.point.latitude.toFixed(5)}, {savedLocation.point.longitude.toFixed(5)}</AppText>
+            <Button label="Kiểm tra trên bản đồ" variant="neutral" size="xs" onPress={() => { const p = savedLocation.point!; void Linking.openURL(`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=17/${p.latitude}/${p.longitude}`); }} />
+          </>}
+          {!!savedLocation.error && <AppText variant="caption" color="danger">{savedLocation.error}</AppText>}
+          {!!savedLocation.message && <AppText variant="caption">{savedLocation.message}</AppText>}
+          <Button label="Lưu vị trí mặc định" loading={savedLocation.busy} disabled={!savedLocation.point || savedLocation.loading} onPress={() => void savedLocation.save()} />
+          <Button label="Xoá địa chỉ mặc định" variant="neutral" disabled={savedLocation.busy || savedLocation.loading} onPress={() => void savedLocation.save(true)} />
+          <AppText variant="caption" color="textMuted">Tra cứu gửi địa chỉ bạn nhập tới Photon · © OpenStreetMap contributors. GPS chỉ dùng trên thiết bị.</AppText>
+        </Card>}
         <Input
           label="Email"
           value={email}

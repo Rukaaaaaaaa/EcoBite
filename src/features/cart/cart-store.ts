@@ -4,9 +4,10 @@ import { EMPTY_CART } from './cart-logic';
 import { cartReducer, type CartAction } from './cart-reducer';
 
 /**
- * Session cart store (module singleton, no persistence, resets on app reload,
- * same model as the auth store). Read through `useCart`; write through
- * `cart-actions`.
+ * Session cart store (module singleton, same model as the auth store). Read
+ * through `useCart`; write through `cart-actions`. The store itself holds no
+ * persistence: `features/account/account-sync` saves the cart for the signed-in
+ * account and loads it back at login / app launch (D-32).
  */
 let cart: Cart = EMPTY_CART;
 const listeners = new Set<() => void>();

@@ -68,6 +68,17 @@ export interface AiRequest {
   conversationId?: string;
 }
 
+/** A saved conversation of this session (history list, screen 11.5). */
+export interface AiConversation {
+  id: string;
+  startedAt: string;
+  /** Last message time: the list is sorted and grouped by it. */
+  updatedAt: string;
+  messages: AiMessage[];
+  /** The REAL assistant's server-side conversation (it holds the allergies said in this chat). Absent for the mock. */
+  assistantConversationId?: string;
+}
+
 /** One row of the conversation history list (screen 11.5). */
 export interface AiConversationSummary {
   id: string;

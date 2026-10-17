@@ -13,6 +13,7 @@ import type { Order } from '@/types';
 import {
   buildOrderDrafts,
   cancelOrder,
+  confirmCashOrder,
   createId,
   delay,
   expireOrder,
@@ -33,6 +34,16 @@ const requireOrder = (id: string): Order => {
   if (!order) throw new Error(`Order not found: ${id}`);
   return order;
 };
+
+/** The PICKUP QR of an order: an opaque, unguessable-looking token (not the order id, not the order code). */
+const issuePickupQr = (order: Pick<Order, 'id' | 'orderCode'>): NonNullable<Order['pickupQr']> => ({
+  kind: 'pickup',
+  orderId: order.id,
+  orderCode: order.orderCode,
+  token: `${createId('pk')}${Math.random().toString(36).slice(2, 10)}`,
+  issuedAt: new Date().toISOString(),
+  verifiedAt: null,
+});
 
 const save = (order: Order): Order => {
   orders.set(order.id, order);
@@ -91,7 +102,7 @@ export const mockApi: EcoBiteApi = {
     return mockPromos;
   },
 
-  async checkout({ cart, userId }) {
+  async checkout({ cart, userId, paymentMethod }) {
     await delay();
     const promo = cart.promoCode ? (mockPromos.find((p) => p.code === cart.promoCode) ?? null) : null;
     if (cart.promoCode && !promo) throw new Error(`Unknown promo code: ${cart.promoCode}`);
@@ -109,7 +120,7 @@ export const mockApi: EcoBiteApi = {
       const restaurant = mockRestaurants.find((r) => r.id === draft.restaurantId);
       if (!restaurant) throw new Error(`Restaurant not found: ${draft.restaurantId}`);
       const id = createId('ord');
-      return save({
+      const placed: Order = {
         id,
         orderCode: formatOrderCode(now, orderSequence++),
         checkoutId,
@@ -127,7 +138,9 @@ export const mockApi: EcoBiteApi = {
         cancellation: null,
         statusHistory: { placed: now.toISOString() },
         createdAt: now.toISOString(),
-      });
+      };
+      // Cash (D-33): no payment QR, the order is confirmed right away with its pickup QR.
+      return save(paymentMethod === 'cash' ? confirmCashOrder(placed, issuePickupQr(placed), now) : placed);
     });
     return { checkoutId, orders: created };
   },
@@ -149,15 +162,7 @@ export const mockApi: EcoBiteApi = {
     return save({
       ...paid,
       paymentStatus: 'success',
-      pickupQr: {
-        kind: 'pickup',
-        orderId,
-        orderCode: order.orderCode,
-        // Opaque, unguessable-looking value: not the order id, not the order code.
-        token: `${createId('pk')}${Math.random().toString(36).slice(2, 10)}`,
-        issuedAt: new Date().toISOString(),
-        verifiedAt: null,
-      },
+      pickupQr: issuePickupQr(order),
     });
   },
 
