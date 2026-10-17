@@ -4,7 +4,7 @@ import { AppText, FoodImage, Icon } from '@/components/common';
 import { FavoriteButton } from '@/components/home';
 import { BorderWidth, Colors, HomeChrome, HomeLayout, Radius, Shadows, Typography } from '@/constants';
 import type { FoodArt, Money } from '@/types';
-import { calcDiscountPercent, formatDistance, formatMoney } from '@/utils/format';
+import { calcDiscountPercent, formatDistance, formatMoney, formatRating, formatWalkMinutes } from '@/utils/format';
 
 interface NearbyRestaurantCardProps {
   name: string;
@@ -12,10 +12,10 @@ interface NearbyRestaurantCardProps {
   image?: ImageSourcePropType;
   rating: number;
   ratingCount: number;
-  distanceKm: number;
+  distanceKm: number | null;
   /** Pickup window of the earliest available bag, e.g. "17:30 – 19:30". */
   pickupWindowLabel?: string | null;
-  walkMinutes: number;
+  walkMinutes: number | null;
   /** Featured (first available) bag price and its original price. */
   price?: Money;
   originalPrice?: Money;
@@ -77,10 +77,10 @@ export function NearbyRestaurantCard({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="star" size={11} color={Colors.warning} />
             <AppText variant="label" style={{ fontSize: 11 }}>
-              {rating.toFixed(1)}
+              {formatRating(rating)}
             </AppText>
             <AppText variant="caption" color="textMuted" style={{ fontSize: 10.5 }} numberOfLines={1}>
-              ({ratingCount}) · {formatDistance(distanceKm)}
+              ({ratingCount ?? 0}) · {formatDistance(distanceKm)}
             </AppText>
           </View>
           {pickupWindowLabel ? (
@@ -94,7 +94,7 @@ export function NearbyRestaurantCard({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="pin" size={11} color={Colors.textMuted} />
             <AppText variant="caption" color="textMuted" style={{ fontSize: 10.5 }} numberOfLines={1}>
-              Đi bộ {walkMinutes} phút
+              {typeof walkMinutes === 'number' && Number.isFinite(walkMinutes) && walkMinutes >= 0 ? `Đi bộ ${formatWalkMinutes(walkMinutes)}` : formatWalkMinutes(walkMinutes)}
             </AppText>
           </View>
           {soldOut || price === undefined ? (

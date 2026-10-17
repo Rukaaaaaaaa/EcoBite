@@ -12,7 +12,7 @@ interface RestaurantCardProps {
   art: FoodArt;
   image?: ImageSourcePropType;
   rating: number;
-  distanceKm: number;
+  distanceKm: number | null;
   /** Lowest current bag price and its original price (drives the -x% badge). */
   price?: Money;
   originalPrice?: Money;

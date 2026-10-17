@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Interval } from '@nestjs/schedule';
 import type { Model } from 'mongoose';
@@ -117,7 +118,8 @@ export class OrdersService {
 
     const quantities = new Map<string, number>();
     for (const item of items) quantities.set(item.foodBagId, (quantities.get(item.foodBagId) ?? 0) + item.quantity);
-    await this.reserveStock(quantities);
+    const slotsByBag = new Map(prepared.flatMap(({ draft, slot }) => draft.items.map((i) => [i.foodBagId, slot] as const)));
+    const reserved = await this.reserveStock(quantities, userId, slotsByBag);
 
     try {
       const checkoutId = createId('chk');
@@ -153,7 +155,7 @@ export class OrdersService {
       }
       return { checkoutId, orders: created };
     } catch (error) {
-      await this.releaseStock([...quantities].map(([foodBagId, quantity]) => ({ foodBagId, quantity })));
+      await this.releaseStock(reserved);
       throw error;
     }
   }
@@ -273,8 +275,11 @@ export class OrdersService {
   // ------------------------------------------------------------------ restaurant / staff side
 
   /** Restaurant progress: paid -> preparing -> ready (the restaurant dashboard's job, later). */
-  async advanceRestaurant(orderId: string): Promise<Order> {
+  async advanceRestaurant(orderId: string, restaurantId?: string, expectedStatus?: 'paid' | 'preparing'): Promise<Order> {
+    if (restaurantId && !(await this.orders.exists({ _id: orderId, restaurantId }))) throw notFound('order', orderId);
     const before = await this.requireOrder(orderId);
+    if (restaurantId && before.restaurantId !== restaurantId) throw notFound('order', orderId);
+    if (expectedStatus && before.status !== expectedStatus) throw new DomainError('order_changed', 'Đơn đã thay đổi. Vui lòng tải lại.', 409);
     const next = before.status === 'paid' ? 'preparing' : before.status === 'preparing' ? 'ready' : null;
     if (!next) throw new DomainError('illegal_transition', `Restaurant cannot advance an order in status ${before.status}`);
     return this.commit(before, transitionOrder(toOrder(before), next));
@@ -303,6 +308,25 @@ export class OrdersService {
     return this.commit(before, { ...verified, pickupQr: { ...before.pickupQr, verifiedAt: toBusinessIso() } });
   }
 
+  /** Restaurant reads always scope by the server-assigned restaurant, including expired holds. */
+  async listRestaurantOrders(restaurantId: string): Promise<Order[]> {
+    await this.expireOverdue({ restaurantId });
+    return (await this.orders.find({ restaurantId }).sort({ createdAt: -1 }).lean()).map(toOrder);
+  }
+
+  async getRestaurantOrder(restaurantId: string, orderId: string): Promise<Order> {
+    const scoped = await this.orders.exists({ _id: orderId, restaurantId });
+    if (!scoped) throw notFound('order', orderId);
+    return toOrder(await this.requireOrder(orderId));
+  }
+
+  async lookupRestaurantPickup(restaurantId: string, token: string): Promise<Order> {
+    const doc = await this.orders.findOne({ restaurantId, 'pickupQr.token': token }).lean();
+    if (!doc) throw new DomainError('pickup_qr_invalid', 'Mã nhận hàng không hợp lệ.', 400);
+    if (doc.pickupQr?.verifiedAt) throw new DomainError('pickup_qr_used', 'Mã nhận hàng đã được xác minh.', 409);
+    if (doc.status !== 'ready') throw new DomainError('order_not_ready', 'Đơn chưa sẵn sàng nhận.', 409);
+    return toOrder(doc);
+  }
   // ------------------------------------------------------------------ expiry
 
   /** Background sweep, so holds end even when nobody is looking at the order. */
@@ -315,7 +339,7 @@ export class OrdersService {
     }
   }
 
-  private async expireOverdue(filter: { userId?: string }): Promise<void> {
+  private async expireOverdue(filter: { userId?: string; restaurantId?: string }): Promise<void> {
     const now = new Date();
     const overdue = await this.orders
       .find({ ...filter, status: 'placed', holdUntil: { $lte: toBusinessIso(now) } }, { _id: 1 })
@@ -372,26 +396,56 @@ export class OrdersService {
 
   /** A cancelled / expired order gives its bags back and its open payment sessions die. */
   private async afterClosed(order: Order): Promise<void> {
-    await this.releaseStock(order.items);
+    const items = await Promise.all(order.items.map(async (i) => {
+      const bag = await this.bags.findById(i.foodBagId).lean();
+      const w = bag?.dashboard?.windows.find((w) => order.pickupSlot.start >= w.start && order.pickupSlot.end <= w.end);
+      return { ...i, ...(w ? { windowKey: w.start.replace(':', '') + '_' + w.end.replace(':', ''), customerKey: this.customerKey(order.userId, order.pickupSlot.date) } : {}) };
+    }));
+    await this.releaseStock(items);
     await this.payments.updateMany({ orderId: order.id, status: 'pending' }, { $set: { status: 'expired' } });
   }
 
   /** Conditional decrements; if one bag is short, the ones already taken are put back. */
-  private async reserveStock(quantities: Map<string, number>): Promise<void> {
-    const taken: { foodBagId: string; quantity: number }[] = [];
+  private customerKey(userId: string, date: string) { return createHash('sha256').update(`${date}:${userId}`).digest('hex'); }
+  private async reserveStock(quantities: Map<string, number>, userId: string, slots: Map<string, PickupSlot>) {
+    const taken: { foodBagId: string; quantity: number; windowKey?: string; customerKey?: string }[] = [];
     for (const [foodBagId, quantity] of quantities) {
-      const result = await this.bags.updateOne({ _id: foodBagId, left: { $gte: quantity } }, { $inc: { left: -quantity } });
+      const bag = await this.bags.findById(foodBagId).lean();
+      const slot = slots.get(foodBagId)!;
+      const metadata = bag?.dashboard;
+      const window = metadata?.windows.find((w) => slot.start >= w.start && slot.end <= w.end);
+      const windowKey = window ? window.start.replace(':', '') + '_' + window.end.replace(':', '') : undefined;
+      const customerKey = metadata ? this.customerKey(userId, slot.date) : undefined;
+      const weekday = (new Date(`${slot.date}T12:00:00+07:00`).getUTCDay() + 6) % 7;
+      if (metadata && (!window || (metadata.repeatDays.length && !metadata.repeatDays.includes(weekday)))) {
+        await this.releaseStock(taken);
+        throw new DomainError('bag_unavailable', 'Sản phẩm không bán trong khung giờ hoặc ngày đã chọn.', 409);
+      }
+      const filter: Record<string, unknown> = { _id: foodBagId, merchantStatus: { $nin: ['draft', 'paused'] }, left: { $gte: quantity } };
+      const increments: Record<string, number> = { left: -quantity, stockRevision: 1 };
+      if (metadata && windowKey && customerKey) {
+        filter.stockRevision = bag!.stockRevision;
+        filter[`windowStock.${windowKey}`] = { $gte: quantity };
+        if (metadata.perCustomerLimit !== null) {
+          if (quantity > metadata.perCustomerLimit) { await this.releaseStock(taken); throw new DomainError('customer_limit', 'Vượt giới hạn mỗi khách.', 409); }
+          filter[`customerStock.${customerKey}`] = { $not: { $gt: metadata.perCustomerLimit - quantity } };
+        }
+        increments[`windowStock.${windowKey}`] = -quantity;
+        increments[`customerStock.${customerKey}`] = quantity;
+      }
+      const result = await this.bags.updateOne(filter, { $inc: increments });
       if (result.modifiedCount === 0) {
         await this.releaseStock(taken);
         throw new DomainError('bag_unavailable', `Not enough bags left: ${foodBagId}`);
       }
-      taken.push({ foodBagId, quantity });
+      taken.push({ foodBagId, quantity, windowKey, customerKey });
     }
+    return taken;
   }
 
-  private async releaseStock(items: { foodBagId: string; quantity: number }[]): Promise<void> {
-    for (const { foodBagId, quantity } of items) {
-      await this.bags.updateOne({ _id: foodBagId }, { $inc: { left: quantity } });
+  private async releaseStock(items: { foodBagId: string; quantity: number; windowKey?: string; customerKey?: string }[]): Promise<void> {
+    for (const { foodBagId, quantity, windowKey, customerKey } of items) {
+      await this.bags.updateOne({ _id: foodBagId }, { $inc: { left: quantity, stockRevision: 1, ...(windowKey && customerKey ? { [`windowStock.${windowKey}`]: quantity, [`customerStock.${customerKey}`]: -quantity } : {}) } });
     }
   }
 

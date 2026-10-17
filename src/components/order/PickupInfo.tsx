@@ -2,13 +2,13 @@ import { View } from 'react-native';
 
 import { AppText, Badge, Button, Card, Divider, Icon } from '@/components/common';
 import { Colors, Spacing } from '@/constants';
-import { formatDistance } from '@/utils/format';
+import { formatDistance, formatWalkMinutes } from '@/utils/format';
 
 interface PickupInfoProps {
   restaurantName: string;
   address: string;
-  distanceKm?: number;
-  walkMinutes?: number;
+  distanceKm?: number | null;
+  walkMinutes?: number | null;
   /** Shows the "Chỉ đường" button when provided. Opening maps stays in the caller. */
   onDirections?: () => void;
   /** Chosen pickup time ("18:30 – 19:00"); `null` = not chosen yet. `undefined` hides the time row. */
@@ -21,7 +21,7 @@ interface PickupInfoProps {
 
 /** "Điểm lấy hàng" card (reference 6.4, 8.1, 8.2): restaurant, address, distance and directions. */
 export function PickupInfo({ restaurantName, address, distanceKm, walkMinutes, onDirections, pickupLabel, onPickTime, title = 'Điểm lấy hàng' }: PickupInfoProps) {
-  const detail = [address, distanceKm !== undefined ? formatDistance(distanceKm) : null, walkMinutes !== undefined ? `đi bộ ${walkMinutes} phút` : null]
+  const detail = [address, distanceKm !== undefined ? formatDistance(distanceKm) : null, walkMinutes !== undefined ? formatWalkMinutes(walkMinutes) : null]
     .filter(Boolean)
     .join(' · ');
   return (

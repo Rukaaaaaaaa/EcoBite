@@ -13,6 +13,8 @@ import type {
 } from '@/types';
 
 import { getOrNull, request, seg } from '../http/client';
+import { getDistanceOrigin } from '../location/origin-store';
+import { restaurantDistance } from '@/utils/geo';
 import type { EcoBiteApi } from './types';
 
 /** `GET /me` of the backend. */
@@ -50,9 +52,9 @@ export const httpApi: EcoBiteApi = {
 
   listCategories: () => request<Category[]>('GET', '/categories'),
   listAreas: () => request<Area[]>('GET', '/areas'),
-  listRestaurants: (query) =>
-    request<Restaurant[]>('GET', query?.trim() ? `/restaurants?q=${encodeURIComponent(query.trim())}` : '/restaurants'),
-  getRestaurant: (id) => getOrNull<Restaurant>(`/restaurants/${seg(id)}`),
+  listRestaurants: async (query) =>
+    (await request<Restaurant[]>('GET', query?.trim() ? `/restaurants?q=${encodeURIComponent(query.trim())}` : '/restaurants')).map((r) => restaurantDistance(r, getDistanceOrigin())),
+  getRestaurant: async (id) => { const r = await getOrNull<Restaurant>(`/restaurants/${seg(id)}`); return r ? restaurantDistance(r, getDistanceOrigin()) : null; },
 
   listFoodBags: (restaurantId) =>
     request<FoodBag[]>('GET', restaurantId ? `/food-bags?restaurantId=${encodeURIComponent(restaurantId)}` : '/food-bags'),

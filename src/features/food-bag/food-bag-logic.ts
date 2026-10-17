@@ -22,13 +22,16 @@ const ALLERGEN_LABEL: Record<keyof AllergenInfo, string> = {
 };
 
 /** "Có đậu phộng, hải sản · có thể có gluten" (restaurant-declared; see reference 5.1 / 5.4). */
-export function summarizeAllergens(info: AllergenInfo): string {
+export function summarizeAllergens(info: Partial<AllergenInfo> | null | undefined): string {
   const keys = Object.keys(ALLERGEN_LABEL) as (keyof AllergenInfo)[];
+  if (!info) return 'Quán chưa cung cấp thông tin dị ứng';
   const yes = keys.filter((k) => info[k] === true).map((k) => ALLERGEN_LABEL[k]);
   const maybe = keys.filter((k) => info[k] === 'maybe').map((k) => ALLERGEN_LABEL[k]);
+  const unknown = keys.filter((k) => info[k] !== true && info[k] !== false && info[k] !== 'maybe').map((k) => ALLERGEN_LABEL[k]);
   const parts: string[] = [];
   if (yes.length) parts.push(`Có ${yes.join(', ')}`);
   if (maybe.length) parts.push(`có thể có ${maybe.join(', ')}`);
+  if (unknown.length) parts.push(`chưa có thông tin về ${unknown.join(', ')}`);
   return parts.length ? parts.join(' · ') : 'Quán không khai báo chất gây dị ứng';
 }
 

@@ -67,6 +67,8 @@ export const RestaurantSchema = new Schema<RestaurantDoc>(
     phone: String,
     location: mixed,
     distanceKm: Number,
+    locationVerified: Boolean,
+    locationSource: String,
     walkMinutes: Number,
     rating: Number,
     ratingCount: Number,
@@ -76,8 +78,8 @@ export const RestaurantSchema = new Schema<RestaurantDoc>(
   options,
 );
 
-export type FoodBagDoc = Doc<FoodBag>;
-export const FoodBagSchema = new Schema<FoodBagDoc>(
+export type FoodBagDoc = Doc<FoodBag> & { merchantStatus?: 'draft' | 'live' | 'paused'; dashboard?: import('../merchant/dashboard.types.js').BagInput; windowStock?: Record<string, number>; customerStock?: Record<string, number>; stockRevision?: number };
+export const FoodBagSchema: Schema<FoodBagDoc> = new Schema<FoodBagDoc>(
   {
     _id: String,
     restaurantId: { type: String, required: true, index: true },
@@ -92,6 +94,11 @@ export const FoodBagSchema = new Schema<FoodBagDoc>(
     contents: [String],
     allergens: mixed,
     lastCall: Boolean,
+    merchantStatus: { type: String, enum: ['draft', 'live', 'paused'] },
+    dashboard: mixed,
+    windowStock: mixed,
+    customerStock: mixed,
+    stockRevision: { type: Number, default: 0 },
   },
   options,
 );

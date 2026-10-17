@@ -31,7 +31,8 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "Cho phép EcoBite dùng vị trí khi mở ứng dụng để tính khoảng cách đến nhà hàng." }]
     ],
     "experiments": {
       "typedRoutes": true,

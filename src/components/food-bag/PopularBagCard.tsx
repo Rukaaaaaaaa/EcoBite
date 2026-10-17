@@ -3,7 +3,7 @@ import { Pressable, View, type ImageSourcePropType } from 'react-native';
 import { AppText, FoodImage, Icon } from '@/components/common';
 import { BorderWidth, Colors, HomeLayout, Radius, Shadows } from '@/constants';
 import type { FoodArt, Money } from '@/types';
-import { formatMoney } from '@/utils/format';
+import { formatMoney, formatRating } from '@/utils/format';
 
 interface PopularBagCardProps {
   name: string;
@@ -46,7 +46,7 @@ export function PopularBagCard({ name, summary, restaurantName, rating, art, ima
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 }}>
             <Icon name="star" size={10} color={Colors.warning} />
             <AppText variant="label" style={{ fontSize: 10 }}>
-              {rating.toFixed(1)}
+              {formatRating(rating)}
             </AppText>
             <AppText variant="caption" color="textMuted" numberOfLines={1} style={{ fontSize: 9.5, flex: 1 }}>
               · {restaurantName}

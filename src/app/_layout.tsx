@@ -14,6 +14,7 @@ import { Colors } from '@/constants';
 import { useAccountSync } from '@/features/account';
 import { aiChatAccountChannel } from '@/features/ai';
 import { useAuthGate, useSessionRestored } from '@/features/auth';
+import { useCustomerLocation } from '@/features/location/use-customer-location';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,6 +36,7 @@ export default function RootLayout() {
   const restored = useSessionRestored();
   const ready = (fontsLoaded || fontError) && restored;
   useAuthGate();
+  useCustomerLocation();
   // The cart, favourites and AI chat follow the account (D-32, D-37): loaded at login / launch, saved on every change.
   useAccountSync(ACCOUNT_CHANNELS);
 
