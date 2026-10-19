@@ -23,6 +23,9 @@ export const ATTRIBUTION_WINDOW_HOURS = 24;
 export const ATTRIBUTION_RULE = 'last_touch_24h';
 
 export const MAX_BATCH = 50;
+export const MAX_SHOWN_TOKENS = 20;
+/** The same bag is not recorded as shown again to the same user on the feed within this long (a re-render or a return to Home is not a new sighting). */
+export const IMPRESSION_DEDUPE_MINUTES = 30;
 /** A client clock may be wrong: events older than this or further in the future are rejected, not trusted. */
 export const MAX_EVENT_AGE_DAYS = 7;
 export const MAX_FUTURE_SKEW_MINUTES = 5;

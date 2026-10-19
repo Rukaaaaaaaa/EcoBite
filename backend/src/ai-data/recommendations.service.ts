@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 
@@ -6,12 +6,14 @@ import { AiServiceClient } from '../assistant/ai-service.client.js';
 import { AiUnavailableError } from '../assistant/assistant.types.js';
 import { isWindowOver } from '../assistant/bag-search.js';
 import { CatalogService } from '../catalog/catalog.service.js';
+import { appConfig, type AppConfig } from '../config/app.config.js';
 import { createId } from '../common/ids.js';
 import { type UserDoc, Models as DbModels, userIdFilter } from '../database/schemas.js';
 import { DomainError, toBusinessIso } from '../domain/index.js';
 import { AiDataClock } from './ai-data.clock.js';
-import { addDays } from './ai-data.constants.js';
+import { addDays, IMPRESSION_DEDUPE_MINUTES } from './ai-data.constants.js';
 import { ImpressionsService } from './impressions.service.js';
+import { type ImpressionClaim, signImpression, verifyImpression } from './impression-token.js';
 import { PreferencesService } from './preferences.service.js';
 import { type RecommendationQuery } from './recommendation-query.js';
 import { FEED_ALGO_VERSION, type FeedCandidate, rankBags } from './ranking.js';
@@ -31,10 +33,21 @@ export interface RecommendationItem {
   art: string;
   /** Ranking score (0..1), for transparency and tuning. Not a promise about the food. */
   score: number;
-  /** Closed list of codes: taste_match, favorite_restaurant, your_area, good_value, explore, cold_start. */
+  /** Closed list: repeat_purchase (this bag in 2+ paid orders), ordered_bag (in 1), favorite_restaurant (a saved restaurant), ordered_restaurant (a restaurant with a paid order), taste_match, your_area, good_value, explore, cold_start. Each is claimed only when the source data proves it. */
   reasons: string[];
-  /** The id the app passes back as `ref.impressionId` on events about this card. */
+  /** The id the app passes back as `ref.impressionId` on events about this card (it exists only once the card is reported as shown). */
   impressionId: string;
+  /** Signed receipt for this card: the app returns it to `POST /ai-data/recommendations/impressions` when the card is really on screen. */
+  impressionToken: string;
+}
+
+export interface ReportShownResult {
+  /** Impressions newly stored by this call. */
+  recorded: number;
+  /** Every reported card that is now stored (new, or already stored within the dedupe window), with the id to use on taps. */
+  items: { bagId: string; impressionId: string }[];
+  /** Tokens that were forged, expired, for another user or repeated in the call. */
+  rejected: number;
 }
 
 export interface RecommendationsResponse {
@@ -65,6 +78,7 @@ export class RecommendationsService {
     private readonly impressions: ImpressionsService,
     private readonly ai: AiServiceClient,
     private readonly clock: AiDataClock,
+    @Inject(appConfig.KEY) private readonly config: AppConfig,
     @InjectModel(DbModels.User) private readonly users: Model<UserDoc>,
   ) {}
 
@@ -95,8 +109,9 @@ export class RecommendationsService {
     }
 
     // 3. rank by what we know about this user (soft signals only)
-    const [taste, user, recentlyShown] = await Promise.all([
+    const [taste, history, user, recentlyShown] = await Promise.all([
       this.preferences.getFreshTaste(userId, now),
+      this.preferences.getHistoryFacts(userId),
       this.users.findOne(userIdFilter(userId)).select('selectedAreaId').lean(),
       this.impressions.recentlyShown(userId, 'personalized_feed', addDays(now, -RECENT_DAYS)),
     ]);
@@ -109,7 +124,7 @@ export class RecommendationsService {
       left: b.left,
       categoryTags: categoryTagsOf(b),
     }));
-    const ranked = rankBags({ candidates, taste, selectedAreaId: user?.selectedAreaId ?? null, recentlyShown, now, userId, limit: query.limit });
+    const ranked = rankBags({ candidates, taste, history, selectedAreaId: user?.selectedAreaId ?? null, recentlyShown, now, userId, limit: query.limit });
 
     const requestId = createId('rec');
     const byId = new Map(eligible.map((b) => [b.id, b]));
@@ -130,18 +145,14 @@ export class RecommendationsService {
         score: r.score,
         reasons: r.reasons,
         impressionId: `personalized_feed:${requestId}:${bag.id}`,
+        impressionToken: signImpression(
+          { userId, requestId, bagId: bag.id, restaurantId: bag.restaurantId, position: r.rank, algoVersion: FEED_ALGO_VERSION, reasons: r.reasons, issuedAt: now.getTime() },
+          this.config.jwtSecret,
+        ),
       };
     });
 
-    // 4. what is returned IS what was shown: record exactly these. A recording failure is swallowed inside the service.
-    await this.impressions.recordShown({
-      userId,
-      surface: 'personalized_feed',
-      requestId,
-      algoVersion: FEED_ALGO_VERSION,
-      now,
-      items: items.map((i) => ({ bagId: i.bagId, restaurantId: i.restaurantId, reasonCodes: i.reasons })),
-    });
+    // 4. NOTHING is recorded here: a list that was merely fetched has not been shown. See `reportShown`.
 
     return {
       requestId,
@@ -153,5 +164,44 @@ export class RecommendationsService {
       considered: ranked.considered,
       items,
     };
+  }
+
+  /**
+   * Records the cards the app says were really on screen. Each token must be genuine, unexpired and issued to THIS user, so a client
+   * can neither invent a card nor report another user's. A bag already recorded for this user within IMPRESSION_DEDUPE_MINUTES is not
+   * recorded again (a re-render or a return to Home is the same sighting); its existing id is returned for the tap. Pure bookkeeping:
+   * it never changes a ranking by itself, only what the next feed's repeat penalty can see.
+   */
+  async reportShown(userId: string, tokens: unknown[]): Promise<ReportShownResult> {
+    const now = this.clock.now();
+    const claims = new Map<string, ImpressionClaim>();
+    for (const token of tokens) {
+      const claim = verifyImpression(token, this.config.jwtSecret, now);
+      if (claim && claim.userId === userId && !claims.has(claim.bagId)) claims.set(claim.bagId, claim);
+    }
+    const rejected = tokens.length - claims.size;
+    const since = new Date(now.getTime() - IMPRESSION_DEDUPE_MINUTES * 60_000);
+    const alreadyShown = await this.impressions.latestShown(userId, 'personalized_feed', [...claims.keys()], since);
+
+    const byRequest = new Map<string, ImpressionClaim[]>();
+    for (const claim of claims.values()) {
+      if (alreadyShown.has(claim.bagId)) continue;
+      byRequest.set(claim.requestId, [...(byRequest.get(claim.requestId) ?? []), claim]);
+    }
+    let recorded = 0;
+    for (const [requestId, group] of byRequest) {
+      recorded += await this.impressions.recordShown({
+        userId,
+        surface: 'personalized_feed',
+        requestId,
+        algoVersion: group[0].algoVersion,
+        now,
+        items: group.map((c) => ({ bagId: c.bagId, restaurantId: c.restaurantId, position: c.position, reasonCodes: c.reasons })),
+      });
+    }
+
+    const wanted = [...claims.values()].map((c) => ({ bagId: c.bagId, impressionId: alreadyShown.get(c.bagId)?.id ?? `personalized_feed:${c.requestId}:${c.bagId}` }));
+    const stored = await this.impressions.existingIds(wanted.map((w) => w.impressionId));
+    return { recorded, items: wanted.filter((w) => stored.has(w.impressionId)), rejected };
   }
 }

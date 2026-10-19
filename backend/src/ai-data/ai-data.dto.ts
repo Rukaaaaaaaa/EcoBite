@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsBoolean, IsOptional, IsString } from 'class-validator';
 
-import { MAX_BATCH } from './ai-data.constants.js';
+import { MAX_BATCH, MAX_SHOWN_TOKENS } from './ai-data.constants.js';
 
 export class TrackEventsDto {
   @ApiProperty({
@@ -18,6 +18,13 @@ export class RecommendationsQueryDto {
   @ApiPropertyOptional({ description: '1 to 20, default 10' }) @IsOptional() @IsString() limit?: string;
   @ApiPropertyOptional({ description: 'Budget in VND for THIS request (hard limit)' }) @IsOptional() @IsString() maxPrice?: string;
   @ApiPropertyOptional({ description: 'Comma separated canonical items to avoid, e.g. PEANUT,SHRIMP (hard, allergy-strict)' }) @IsOptional() @IsString() avoid?: string;
+}
+
+export class ReportShownDto {
+  @ApiProperty({ description: 'The `impressionToken` of every feed card that was really rendered on screen (at most 20). Tokens are signed: a forged, foreign or expired one is ignored.', type: [String] })
+  @IsArray()
+  @ArrayMaxSize(MAX_SHOWN_TOKENS)
+  tokens: unknown[];
 }
 
 export class PreferencesPatchDto {

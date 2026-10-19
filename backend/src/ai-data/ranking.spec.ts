@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TasteDoc } from './ai-data.schemas.js';
-import { EXPLORE_POSITIONS, type FeedCandidate, hash32, rankBags, type RankInput } from './ranking.js';
+import { EXPLORE_POSITIONS, FULL_TASTE_SIGNALS, type FeedCandidate, hash32, MAX_PER_RESTAURANT_COLD, MIN_TASTE_SIGNALS, rankBags, type RankInput, tasteConfidence } from './ranking.js';
 
 const NOW = new Date('2026-10-16T11:00:00.000Z');
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000);
@@ -72,23 +72,149 @@ describe('rankBags', () => {
     expect(r.items.map((i) => i.rank)).toEqual([1, 2, 3]);
   });
 
-  it('a favourite restaurant and the user\'s areas add to the score', () => {
+  it('a top restaurant of the taste and the user\'s areas add to the score', () => {
     const candidates = [bag('plain', ['RICE']), bag('fav', ['RICE'])];
     const r = run({ candidates, taste: taste({ RICE: 1 }, { topRestaurantIds: ['res_fav'], areaIds: ['area_x'] }) });
     expect(ids(r)[0]).toBe('fav');
-    expect(r.items[0].reasons).toEqual(expect.arrayContaining(['favorite_restaurant', 'your_area']));
+    expect(r.items[0].reasons).toContain('your_area');
   });
 
-  it('the price band only counts when enough signals stand behind it', () => {
+  describe('restaurant labels follow the source data, not the score', () => {
+    const candidates = [bag('saved', ['RICE']), bag('ordered', ['RICE']), bag('both', ['RICE']), bag('neither', ['RICE'])];
+    const t = taste({ RICE: 1 }, { topRestaurantIds: ['res_saved', 'res_ordered', 'res_both'] });
+    const reasonsOf = (r: ReturnType<typeof run>, id: string) => r.items.find((i) => i.bagId === id)!.reasons;
+    const history = { favoriteRestaurantIds: new Set(['res_saved', 'res_both']), orderedRestaurantIds: new Set(['res_ordered', 'res_both']), orderedBagCounts: new Map<string, number>() };
+
+    it('says favourite only for a saved restaurant and ordered only for one with a paid order', () => {
+      const r = run({ candidates, taste: t, history });
+      expect(reasonsOf(r, 'saved')).toContain('favorite_restaurant');
+      expect(reasonsOf(r, 'saved')).not.toContain('ordered_restaurant');
+      expect(reasonsOf(r, 'ordered')).toContain('ordered_restaurant');
+      expect(reasonsOf(r, 'ordered')).not.toContain('favorite_restaurant');
+      expect(reasonsOf(r, 'both')).toEqual(expect.arrayContaining(['favorite_restaurant', 'ordered_restaurant']));
+      expect(reasonsOf(r, 'neither')).not.toContain('favorite_restaurant');
+      expect(reasonsOf(r, 'neither')).not.toContain('ordered_restaurant');
+    });
+
+    it('a top restaurant with no saved/ordered facts (or no facts at all) is never called a favourite', () => {
+      const empty = { favoriteRestaurantIds: new Set<string>(), orderedRestaurantIds: new Set<string>(), orderedBagCounts: new Map<string, number>() };
+      for (const r of [run({ candidates, taste: t }), run({ candidates, taste: t, history: empty })]) {
+        for (const item of r.items) {
+          expect(item.reasons).not.toContain('favorite_restaurant');
+          expect(item.reasons).not.toContain('ordered_restaurant');
+        }
+      }
+    });
+
+    it('a saved restaurant is scored explicitly (not only through the taste) and outranks an identical unsaved one', () => {
+      const two = [bag('plain', ['RICE']), bag('saved', ['RICE'])];
+      const r = run({ candidates: two, taste: taste({ RICE: 1 }), history: { ...history, orderedRestaurantIds: new Set() } });
+      expect(ids(r)[0]).toBe('saved');
+      expect(r.items[0].score).toBeGreaterThan(r.items[1].score);
+    });
+
+    it('a user with saved/ordered facts but no taste is not a cold start: the facts label and lift their bags', () => {
+      const r = run({ candidates, history });
+      expect(r.mode).toBe('personalized');
+      expect(reasonsOf(r, 'saved')).toContain('favorite_restaurant');
+      expect(reasonsOf(r, 'saved')).not.toContain('cold_start');
+      expect(reasonsOf(r, 'neither')).not.toContain('favorite_restaurant');
+      expect(ids(r).indexOf('saved')).toBeLessThan(ids(r).indexOf('neither'));
+    });
+  });
+
+  describe('bag-level purchase labels', () => {
+    const candidates = [bag('never', ['RICE']), bag('once', ['RICE']), bag('twice', ['RICE'])];
+    const counts = new Map([['once', 1], ['twice', 2], ['zero', 0]]);
+    const history = { favoriteRestaurantIds: new Set<string>(), orderedRestaurantIds: new Set<string>(), orderedBagCounts: counts };
+    const r = run({ candidates, taste: taste({ RICE: 1 }), history });
+    const reasonsOf = (id: string) => r.items.find((i) => i.bagId === id)!.reasons;
+    const scoreOf = (id: string) => r.items.find((i) => i.bagId === id)!.score;
+
+    it('repeat_purchase needs two DISTINCT orders, ordered_bag exactly one, and a never-bought bag claims neither', () => {
+      expect(reasonsOf('twice')).toContain('repeat_purchase');
+      expect(reasonsOf('twice')).not.toContain('ordered_bag');
+      expect(reasonsOf('once')).toContain('ordered_bag');
+      expect(reasonsOf('once')).not.toContain('repeat_purchase');
+      for (const code of ['repeat_purchase', 'ordered_bag']) expect(reasonsOf('never')).not.toContain(code);
+    });
+
+    it('buying a bag again and again moves it up: twice > once > never', () => {
+      expect(scoreOf('twice')).toBeGreaterThan(scoreOf('once'));
+      expect(scoreOf('once')).toBeGreaterThan(scoreOf('never'));
+      expect(ids(r)).toEqual(['twice', 'once', 'never']);
+    });
+
+    it('claims nothing when no purchase history is given', () => {
+      const none = run({ candidates, taste: taste({ RICE: 1 }) });
+      for (const item of none.items) expect(item.reasons).not.toEqual(expect.arrayContaining(['repeat_purchase']));
+      for (const item of none.items) expect(item.reasons).not.toContain('ordered_bag');
+    });
+  });
+
+  it('the price band counts once there is a real taste behind it', () => {
     const candidates = [bag('inband', ['RICE'], { price: 40000 }), bag('outband', ['RICE'], { price: 90000, originalPrice: 100000 })];
-    const band = { min: 35000, max: 50000 };
-    const thin = run({ candidates, taste: taste({ RICE: 1 }, { priceBand: band, signalCount: 2 }) });
-    const thick = run({ candidates, taste: taste({ RICE: 1 }, { priceBand: band, signalCount: 6 }) });
-    expect(thin.items.find((i) => i.bagId === 'outband')!.score).toBeGreaterThanOrEqual(thin.items.find((i) => i.bagId === 'inband')!.score - 0.1); // band ignored: only the discount differs
+    const thick = run({ candidates, taste: taste({ RICE: 1 }, { priceBand: { min: 35000, max: 50000 }, signalCount: 6 }) });
     expect(ids(thick)[0]).toBe('inband');
-    const gapThick = thick.items[0].score - thick.items[1].score;
-    const gapThin = thin.items.find((i) => i.bagId === 'inband')!.score - thin.items.find((i) => i.bagId === 'outband')!.score;
-    expect(gapThick).toBeGreaterThan(gapThin);
+  });
+
+  describe('a thin taste is not a profile', () => {
+    const candidates = [bag('rice', ['RICE']), bag('noodle', ['NOODLES'], { price: 30000 }), bag('dessert', ['DESSERT'])];
+    const withSignals = (n: number) => taste({ RICE: 1 }, { signalCount: n });
+
+    it('confidence is 0 below the minimum, grows with the evidence and is complete at the full count', () => {
+      expect(tasteConfidence(null)).toBe(0);
+      expect(tasteConfidence(withSignals(MIN_TASTE_SIGNALS - 1))).toBe(0);
+      const mid = tasteConfidence(withSignals(MIN_TASTE_SIGNALS + 1));
+      expect(mid).toBeGreaterThan(0);
+      expect(mid).toBeLessThan(1);
+      expect(tasteConfidence(withSignals(FULL_TASTE_SIGNALS))).toBe(1);
+      expect(tasteConfidence(withSignals(FULL_TASTE_SIGNALS * 3))).toBe(1);
+    });
+
+    it('one or two signals rank exactly like no taste at all, and say cold_start', () => {
+      for (const n of [1, 2]) {
+        const thin = run({ candidates, taste: withSignals(n), selectedAreaId: 'area_x' });
+        const none = run({ candidates, selectedAreaId: 'area_x' });
+        expect(thin.mode).toBe('cold_start');
+        expect(thin.items).toEqual(none.items);
+        for (const item of thin.items) expect(item.reasons).not.toContain('taste_match');
+      }
+    });
+
+    it('the pull of the taste grows with the evidence behind it, never beyond the full count', () => {
+      const scoreOfRice = (n: number) => run({ candidates, taste: withSignals(n) }).items.find((i) => i.bagId === 'rice')!.score;
+      expect(scoreOfRice(MIN_TASTE_SIGNALS)).toBeLessThan(scoreOfRice(5));
+      expect(scoreOfRice(5)).toBeLessThan(scoreOfRice(FULL_TASTE_SIGNALS));
+      expect(scoreOfRice(FULL_TASTE_SIGNALS)).toBe(scoreOfRice(FULL_TASTE_SIGNALS * 3));
+    });
+  });
+
+  describe('cold start gives every restaurant a fair share of the list', () => {
+    const crowded = [
+      ...Array.from({ length: 5 }, (_, i) => bag(`big${i}`, ['HEALTHY'], { restaurantId: 'res_big', price: 20000, originalPrice: 60000 })),
+      bag('other1', ['RICE'], { restaurantId: 'res_o1', price: 45000 }),
+      bag('other2', ['NOODLES'], { restaurantId: 'res_o2', price: 45000 }),
+    ];
+
+    it(`no restaurant takes more than ${MAX_PER_RESTAURANT_COLD} places of the list even when its bags are the best discounted`, () => {
+      const r = run({ candidates: crowded, limit: 4 });
+      expect(r.mode).toBe('cold_start');
+      const owners = r.items.map((i) => crowded.find((c) => c.id === i.bagId)!.restaurantId);
+      expect(owners.filter((o) => o === 'res_big')).toHaveLength(MAX_PER_RESTAURANT_COLD);
+      expect(owners).toEqual(expect.arrayContaining(['res_o1', 'res_o2']));
+    });
+
+    it('when the catalog has nothing else, the capped bags still fill the list (never an invented or empty one)', () => {
+      const only = crowded.slice(0, 5);
+      expect(run({ candidates: only, limit: 4 }).items).toHaveLength(4);
+    });
+
+    it('a personalized list is NOT capped: someone who really loves one restaurant sees it', () => {
+      const r = run({ candidates: crowded, taste: taste({ HEALTHY: 1 }, { topRestaurantIds: ['res_big'] }), limit: 4 });
+      expect(r.mode).toBe('personalized');
+      expect(r.items.filter((i) => crowded.find((c) => c.id === i.bagId)!.restaurantId === 'res_big').length).toBeGreaterThan(MAX_PER_RESTAURANT_COLD);
+    });
   });
 
   it('REPETITION: a bag shown to this user lately drops below an identical unseen one, and the penalty fades with time', () => {

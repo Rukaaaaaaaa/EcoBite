@@ -9,6 +9,25 @@ export const SIGNAL_WEIGHT = { view: 1, cart: 3, order: 5, favoriteBag: 2, favor
 const MAX_CATEGORIES = 8;
 const MAX_RESTAURANTS = 3;
 
+/**
+ * `VEGETARIAN` describes a dish (every chè, drink and salad carries it); it is not a kind of food the customer chose. Counting it as a
+ * taste turned one dessert view into "this customer is vegetarian". It becomes a preference only on real evidence: enough DIFFERENT
+ * meal bags (desserts and drinks say nothing about a diet) and almost all of them vegetarian. Even then it is a soft score, never a
+ * filter: hard dietary needs are the request's own `avoid`.
+ */
+export const DIET_TAG = 'VEGETARIAN';
+export const MIN_MEAL_BAGS_FOR_DIET = 4;
+export const MIN_VEGETARIAN_SHARE = 0.75;
+const NOT_A_MEAL_TAGS = ['DESSERT', 'DRINK'];
+
+/** True when the bags the customer engaged with (distinct, from `signals`) show a consistent vegetarian diet. */
+export function hasVegetarianPreference(engaged: ReadonlyMap<string, readonly string[]>): boolean {
+  const meals = [...engaged.values()].filter((tags) => tags.length > 0 && !tags.some((t) => NOT_A_MEAL_TAGS.includes(t.toUpperCase())));
+  if (meals.length < MIN_MEAL_BAGS_FOR_DIET) return false;
+  const vegetarian = meals.filter((tags) => tags.some((t) => t.toUpperCase() === DIET_TAG)).length;
+  return vegetarian / meals.length >= MIN_VEGETARIAN_SHARE;
+}
+
 /** `categoryTags` is an AI-side field the catalog schema does not declare; a missing or malformed value is no tags. */
 export const categoryTagsOf = (doc: unknown): string[] => {
   const tags = (doc as { categoryTags?: unknown } | null)?.categoryTags;
@@ -49,6 +68,7 @@ export function computeTaste(input: TasteInput): TasteDoc | null {
   const categories = new Map<string, number>();
   const restaurants = new Map<string, number>();
   const prices: { price: number; weight: number }[] = [];
+  const engaged = new Map<string, readonly string[]>();
   let used = 0;
 
   for (const signal of signals) {
@@ -61,11 +81,13 @@ export function computeTaste(input: TasteInput): TasteDoc | null {
     used += 1;
     if (restaurantId) restaurants.set(restaurantId, (restaurants.get(restaurantId) ?? 0) + weight);
     if (bag) {
+      engaged.set(bag.id, bag.categoryTags);
       for (const tag of new Set(bag.categoryTags.map((t) => String(t).toUpperCase()))) categories.set(tag, (categories.get(tag) ?? 0) + weight);
       prices.push({ price: bag.price, weight });
     }
   }
   if (used === 0) return null;
+  if (!hasVegetarianPreference(engaged)) categories.delete(DIET_TAG);
 
   const top = [...categories.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, MAX_CATEGORIES);
   const total = top.reduce((sum, [, w]) => sum + w, 0);

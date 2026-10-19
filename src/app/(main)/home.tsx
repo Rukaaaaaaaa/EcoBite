@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { useMemo } from 'react';
+import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, View } from 'react-native';
 
 import { AppText, EmptyState, ErrorState, Icon, Screen, SearchBar, Skeleton } from '@/components/common';
 import { PopularBagCard } from '@/components/food-bag';
@@ -11,6 +12,7 @@ import { useFavorites, useHome } from '@/features/discovery';
 import { getFoodBagImage, getHomeHeroImage, getRestaurantImage } from '@/media/images';
 import { ALL_CATEGORY_ID } from '@/utils/restaurant-listing';
 import { useDistanceOrigin } from '@/features/location';
+import { createViewport } from '@/features/personalization';
 import { isBackendEnabled } from '@/services/http/client';
 import { NEARBY_RADIUS_KM } from '@/utils/nearby';
 import { PersonalizedRecommendations } from '@/components/home/PersonalizedRecommendations';
@@ -25,18 +27,27 @@ const ROW_GAP = 12;
  */
 export default function HomeScreen() {
   const router = useRouter();
-  const { area, homeCategories, categoryId, setCategoryId, restaurants, popularBags, recommendedBags, personalized, status, reload } = useHome();
+  const { area, homeCategories, categoryId, setCategoryId, restaurants, popularBags, recommendedBags, forYou, status, reload } = useHome();
   const favorites = useFavorites();
   const origin = useDistanceOrigin();
 
   const openRestaurant = (id: string) => router.push({ pathname: '/restaurant/[id]', params: { id } });
   const openBag = (id: string) => router.push({ pathname: '/food-bag/[id]', params: { id } });
+  // The impression id exists only for a card the backend stored as shown; without it the tap simply carries none.
+  const openForYouBag = (id: string) => {
+    const impressionId = forYou.impressionIdFor(id);
+    router.push({ pathname: '/food-bag/[id]', params: impressionId ? { id, impressionId, surface: 'home' } : { id } });
+  };
   const openSearch = () => router.push('/search');
+  // Home's scroll position, shared with the recommendations panel so a panel below the fold is not counted as seen.
+  const viewport = useMemo(() => createViewport(), []);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => viewport.set({ scrollY: e.nativeEvent.contentOffset.y });
+  const onLayout = (e: LayoutChangeEvent) => viewport.set({ height: e.nativeEvent.layout.height });
 
   return (
     <View style={{ flex: 1 }}>
       <Screen padded={false} scroll={false}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: HomeLayout.bottomPadding }}>
+        <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={100} onScroll={onScroll} onLayout={onLayout} contentContainerStyle={{ paddingBottom: HomeLayout.bottomPadding }}>
           <HomeHeader />
 
           <View style={{ paddingHorizontal: HomeLayout.gutter }}>
@@ -62,7 +73,18 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
 
-          <PersonalizedRecommendations items={personalized.items} historyStatus={personalized.historyStatus} status={status} onOpen={openBag} onRetry={reload} />
+          {status !== 'error' && (
+            <PersonalizedRecommendations
+              cards={forYou.cards}
+              mode={forYou.mode}
+              degraded={forYou.degraded}
+              pending={status === 'loading' || forYou.pending}
+              viewport={viewport}
+              onVisibleChange={forYou.observeVisible}
+              onOpen={openForYouBag}
+              onRetry={forYou.reload}
+            />
+          )}
 
           <View style={{ paddingTop: HomeLayout.sectionGap, gap: 10 }}>
             <View style={{ paddingHorizontal: HomeLayout.gutter, gap: 3 }}>

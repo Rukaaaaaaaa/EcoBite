@@ -108,6 +108,11 @@ import { devAdvanceOrder, devExpireOrder, devCancelOrder, devSetPaymentScenario 
 import { canRetryPayment, derivePaymentPhase, holdSecondsLeft } from '../src/features/payment/payment-phase';
 import { settlePayment } from '../src/features/payment/settle-payment';
 import { createEventTracker, makeEventId } from '../src/services/events/event-tracker';
+import { parseForYouFeed, parseShownReceipts } from '../src/services/personalization/http-personalization';
+import { personalizationService } from '../src/services/personalization';
+import { getForYouCopy, getReasonLabel, neutralForYouCards, resolveForYouCards } from '../src/features/personalization/for-you-logic';
+import { createImpressionReporter } from '../src/features/personalization/impression-reporter';
+import { createViewport, isRowVisible, visibleCardIndexes } from '../src/features/personalization/visibility';
 import { aiService } from '../src/services/ai';
 import { AiServiceError } from '../src/services/ai/errors';
 import { parseAssistantReply, toServiceError } from '../src/services/ai/http-ai';
@@ -4363,6 +4368,236 @@ async function main() {
     const tracker = code(path.join(SRC, 'services', 'events', 'event-tracker.ts'));
     assert.doesNotMatch(tracker, /AsyncStorage|SecureStore|localStorage|userId|message:|query:/);
     assert.match(code(path.join(SRC, 'services', 'events', 'index.ts')), /enabled: isBackendEnabled/);
+  });
+
+  // ---- Home "Dành riêng cho bạn": ranked by the backend, impressions only for cards really on screen
+  const feedItem = (bagId: string, rank: number, reasons: string[]) => ({ rank, bagId, restaurantId: '', restaurantName: '', name: 'n', price: 1, originalPrice: 1, left: 1, reasons, impressionId: `personalized_feed:rec_1:${bagId}`, impressionToken: `tok_${bagId}` });
+
+  await test('Home feed: the reply is parsed strictly (half-filled items dropped, unknown mode is cold start, a non-feed is null) and receipts are read defensively', () => {
+    const item = feedItem('bag_06', 1, ['taste_match']);
+    const feed = parseForYouFeed({ requestId: 'rec_1', mode: 'personalized', items: [item, { ...item, impressionToken: undefined }, { ...item, impressionId: undefined }, { ...item, bagId: 5 }, { ...item, price: 'x' }, null, 'x'] });
+    assert.equal(feed?.items.length, 2); // a backend without receipts still ranks: its card is kept (and never reported); the other broken ones are dropped
+    assert.equal(feed?.items[0].impressionToken, 'tok_bag_06');
+    assert.equal(feed?.items[1].impressionToken, null);
+    assert.equal(feed?.mode, 'personalized');
+    assert.equal(parseForYouFeed({ requestId: 'r', mode: 'whatever', items: [] })?.mode, 'cold_start');
+    assert.equal(parseForYouFeed({ items: [] }), null);
+    assert.equal(parseForYouFeed('nope'), null);
+    assert.deepEqual(parseShownReceipts({ recorded: 1, items: [{ bagId: 'b', impressionId: 'i' }, { bagId: 5 }, null] }), [{ bagId: 'b', impressionId: 'i' }]);
+    assert.deepEqual(parseShownReceipts('x'), []);
+  });
+
+  await test('Home feed: every reason label is claimed only for its own code, most specific first, and anything else reads "Khám phá món mới"', () => {
+    const label = (...reasons: string[]) => getReasonLabel(reasons);
+    assert.deepEqual(label('repeat_purchase', 'ordered_bag', 'favorite_restaurant'), { label: 'Bạn thường đặt', personal: true });
+    assert.deepEqual(label('ordered_bag', 'favorite_restaurant', 'ordered_restaurant'), { label: 'Bạn đã từng đặt', personal: true });
+    assert.deepEqual(label('favorite_restaurant', 'ordered_restaurant', 'taste_match'), { label: 'Quán bạn yêu thích', personal: true });
+    assert.deepEqual(label('ordered_restaurant', 'taste_match'), { label: 'Từ quán bạn từng đặt', personal: true });
+    assert.deepEqual(label('taste_match', 'good_value'), { label: 'Hợp sở thích', personal: true });
+    for (const none of [['explore'], ['cold_start', 'your_area'], ['good_value'], []]) assert.deepEqual(label(...none), { label: 'Khám phá món mới', personal: false });
+    assert.match(getForYouCopy('personalized').pill, /AI CÁ NHÂN HÓA/);
+    for (const mode of ['cold_start', 'fallback'] as const) assert.doesNotMatch(Object.values(getForYouCopy(mode)).join(' '), /AI CÁ NHÂN HÓA|Cá nhân hóa từ|Dành riêng/); // a cold start or fallback list never says "for you"
+    assert.match(getForYouCopy('fallback', true).footer, /Chưa tải được/);
+  });
+
+  await test('Home feed: cards come from the catalog in the BACKEND order (never re-sorted); a bag the catalog lacks or that sold out is dropped', async () => {
+    const listings = buildRestaurantListings(await api.listRestaurants(), await api.listFoodBags(), await api.listCategories());
+    const all = listings.flatMap((l) => l.bags);
+    const live = all.filter((b) => b.left > 0).slice(0, 3);
+    const gone = all.find((b) => b.left === 0);
+    const feed = { requestId: 'rec', mode: 'personalized' as const, items: [feedItem(live[1].id, 1, ['repeat_purchase']), feedItem('bag_missing', 2, []), ...(gone ? [feedItem(gone.id, 3, [])] : []), feedItem(live[0].id, 4, ['good_value']), feedItem(live[2].id, 5, ['favorite_restaurant'])] };
+    const cards = resolveForYouCards(feed, listings, 10);
+    assert.deepEqual(cards.map((c) => c.bag.id), [live[1].id, live[0].id, live[2].id]);
+    assert.deepEqual(cards.map((c) => c.reason), ['Bạn thường đặt', 'Khám phá món mới', 'Quán bạn yêu thích']);
+    assert.deepEqual(cards.map((c) => c.impressionToken), [`tok_${live[1].id}`, `tok_${live[0].id}`, `tok_${live[2].id}`]);
+    assert.equal(cards[0].restaurant.id, cards[0].bag.restaurantId);
+    assert.equal(resolveForYouCards(feed, listings, 2).length, 2);
+    assert.deepEqual(resolveForYouCards({ requestId: 'r', mode: 'cold_start', items: [] }, listings), []);
+  });
+
+  await test('Home feed: a backend that sends no receipts still decides the order (never silently replaced by the neutral list) and its cards are never reported', async () => {
+    const listings = buildRestaurantListings(await api.listRestaurants(), await api.listFoodBags(), await api.listCategories());
+    const live = listings.flatMap((l) => l.bags).filter((b) => b.left > 0).slice(0, 3);
+    const raw = { requestId: 'rec_old', mode: 'personalized', items: [live[2], live[0], live[1]].map((b, i) => ({ ...feedItem(b.id, i + 1, ['taste_match']), impressionToken: undefined })) };
+    const feed = parseForYouFeed(raw)!;
+    const cards = resolveForYouCards(feed, listings);
+    assert.deepEqual(cards.map((c) => c.bag.id), [live[2].id, live[0].id, live[1].id]); // the backend's order, not the catalog's
+    assert.ok(cards.every((c) => c.impressionToken === null && c.personal));
+    const hook = code(path.join(SRC, 'features', 'personalization', 'use-for-you.ts'));
+    assert.ok(hook.includes('return token ? [{ bagId, token }] : []'), 'only cards that carry a receipt are observed'); // so a token-less card can never be reported
+  });
+
+  await test('Home fallback: without a backend answer Home shows an unranked, unlabelled-as-personal list that is never reportable', async () => {
+    const listings = buildRestaurantListings(await api.listRestaurants(), await api.listFoodBags(), await api.listCategories());
+    const cards = neutralForYouCards(listings, 10);
+    assert.ok(cards.length > 0 && cards.length <= 10);
+    assert.ok(cards.every((c) => c.bag.left > 0 && c.reason === 'Khám phá món mới' && c.personal === false && c.impressionToken === null));
+    assert.deepEqual(cards.map((c) => c.bag.id), listings.flatMap((l) => l.bags.filter((b) => b.left > 0).map((b) => b.id)).slice(0, cards.length)); // catalog order, no scoring
+    assert.equal(await personalizationService.getForYou(), null); // mock mode: no feed, nothing canned
+    assert.deepEqual(await personalizationService.reportShown(['tok']), []);
+  });
+
+  await test('Home visibility: a card counts only when at least half of it is in the strip and the strip is at least half inside the Home viewport', () => {
+    const strip = { viewportWidth: 358, cardWidth: 122, gap: 6, paddingLeft: 5, count: 6, scrollX: 0 };
+    assert.deepEqual(visibleCardIndexes(strip), [0, 1, 2]); // collapsed Home: three cards, the third one mostly in view
+    assert.deepEqual(visibleCardIndexes({ ...strip, count: 3, scrollX: 0 }), [0, 1, 2]);
+    assert.deepEqual(visibleCardIndexes({ ...strip, scrollX: 128 }), [1, 2, 3]); // scrolled one card: card 0 left
+    assert.deepEqual(visibleCardIndexes({ ...strip, scrollX: 1000 }), []);
+    assert.deepEqual(visibleCardIndexes({ ...strip, viewportWidth: 0 }), []);
+    const row = { top: 600, height: 160, scrollY: 0, viewportHeight: 700 };
+    assert.equal(isRowVisible(row), true); // 100 of 160 px (62 %) is above the fold: counts
+    assert.equal(isRowVisible({ ...row, viewportHeight: 650 }), false); // only 50 of 160 px (31 %): the panel is below the fold
+    assert.equal(isRowVisible({ ...row, scrollY: 300 }), true);
+    assert.equal(isRowVisible({ ...row, scrollY: 700 }), false); // scrolled past it
+    const viewport = createViewport();
+    let calls = 0;
+    const off = viewport.subscribe(() => calls++);
+    viewport.set({ scrollY: 10 });
+    viewport.set({ scrollY: 10 });
+    viewport.set({ height: 800 });
+    assert.equal(calls, 2); // an unchanged value is not an event
+    off();
+    viewport.set({ scrollY: 20 });
+    assert.equal(calls, 2);
+  });
+
+  await test('Home impressions: collapsed, "Xem tất cả", re-render, opening a bag and coming back each report a card once', async () => {
+    const sent: string[][] = [];
+    let clock = 1_000_000;
+    let pendingTimer: (() => void) | null = null;
+    const reporter = createImpressionReporter({
+      send: async (tokens) => {
+        sent.push(tokens);
+        return tokens.map((t) => ({ bagId: t.replace('tok_', ''), impressionId: `imp_${t.replace('tok_', '')}` }));
+      },
+      now: () => clock,
+      setTimer: (fn) => {
+        pendingTimer = fn;
+        return 1;
+      },
+      clearTimer: () => {
+        pendingTimer = null;
+      },
+    });
+    const seen = (...ids: string[]) => ids.map((bagId) => ({ bagId, token: `tok_${bagId}` }));
+    const settle = async () => {
+      const fn = pendingTimer as (() => void) | null;
+      pendingTimer = null;
+      fn?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+
+    reporter.observe(seen('a', 'b', 'c')); // collapsed Home: three cards on screen
+    assert.deepEqual(sent, []); // nothing before the dwell time
+    await settle();
+    assert.deepEqual(sent, [['tok_a', 'tok_b', 'tok_c']]);
+
+    reporter.observe(seen('a', 'b', 'c')); // re-render with the same cards
+    reporter.observe(seen('c', 'b', 'a'));
+    await settle();
+    assert.equal(sent.length, 1);
+
+    reporter.observe(seen('a', 'b', 'c', 'd', 'e')); // "Xem tất cả" + scroll: only the NEW cards are reported
+    await settle();
+    assert.deepEqual(sent[1], ['tok_d', 'tok_e']);
+
+    reporter.observe([]); // scrolled away / left Home: nothing on screen, nothing reported
+    await settle();
+    assert.equal(sent.length, 2);
+
+    reporter.observe(seen('a')); // opened a bag and came back: a NEW feed (new receipt) for a bag already confirmed
+    reporter.observe([{ bagId: 'a', token: 'tok2_a' }]);
+    await settle();
+    assert.equal(sent.length, 2); // confirmed moments ago: not asked again
+    assert.equal(reporter.impressionIdFor('a'), 'imp_a'); // and the tap carries the stored id
+    assert.equal(reporter.impressionIdFor('zzz'), undefined); // never reported: the tap carries none
+
+    clock += 31 * 60_000; // much later it is a new sighting
+    reporter.observe([]);
+    reporter.observe([{ bagId: 'a', token: 'tok3_a' }]);
+    await settle();
+    assert.deepEqual(sent[2], ['tok3_a']);
+  });
+
+  await test('Home impressions: a fast scroll-by is not a sighting, a failed send is retried on the next sighting, and an account change forgets everything', async () => {
+    const sent: string[][] = [];
+    let fail = true;
+    let pendingTimer: (() => void) | null = null;
+    const reporter = createImpressionReporter({
+      send: async (tokens) => {
+        sent.push(tokens);
+        if (fail) throw new Error('offline');
+        return tokens.map((t) => ({ bagId: 'a', impressionId: `imp_${t}` }));
+      },
+      setTimer: (fn) => {
+        pendingTimer = fn;
+        return 1;
+      },
+      clearTimer: () => {
+        pendingTimer = null;
+      },
+    });
+    const card = [{ bagId: 'a', token: 'tok_a' }];
+    const settle = async () => {
+      const fn = pendingTimer as (() => void) | null;
+      pendingTimer = null;
+      fn?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    reporter.observe(card);
+    reporter.observe([]); // gone before the dwell time
+    await settle();
+    assert.deepEqual(sent, []);
+
+    reporter.observe(card);
+    await settle();
+    assert.equal(sent.length, 1); // failed
+    assert.equal(reporter.impressionIdFor('a'), undefined); // not claimed as stored
+    fail = false;
+    reporter.observe([]);
+    reporter.observe(card);
+    await settle();
+    assert.equal(sent.length, 2); // retried on the next sighting
+    assert.equal(reporter.impressionIdFor('a'), 'imp_tok_a');
+
+    reporter.reset(); // another customer signs in
+    assert.equal(reporter.impressionIdFor('a'), undefined);
+    reporter.observe(card);
+    await settle();
+    assert.equal(sent.length, 3);
+  });
+
+  await test('Home wiring: the backend ranks (no ranking left in the app), reports only what is on screen, and a tap carries the stored impression id', () => {
+    const logic = code(path.join(SRC, 'features', 'personalization', 'for-you-logic.ts'));
+    const hook = code(path.join(SRC, 'features', 'personalization', 'use-for-you.ts'));
+    assert.doesNotMatch(logic, /\.sort\(/); // joins and labels; never orders
+    assert.doesNotMatch(hook, /api\.listOrders|personalizeBags/);
+    assert.match(hook, /personalizationService\.getForYou/);
+    assert.ok(!fs.existsSync(path.join(SRC, 'features', 'discovery', 'personalized-logic.ts')), 'the old app-side ranking must be gone');
+    assert.ok(!fs.existsSync(path.join(SRC, 'features', 'discovery', 'use-personalized-bags.ts')));
+    const home = code(path.join(SRC, 'app', '(main)', 'home.tsx'));
+    for (const s of ['<HeroBanner', '<SearchBar', '<CategoryButton', 'Nhà hàng gần bạn', '<NearbyRestaurantCard', 'Phổ biến hôm nay', '<PopularBagCard', '<ImpactBanner']) assert.ok(home.includes(s), `Home lost ${s}`);
+    assert.doesNotMatch(home, /from '@\/data|personalizeBags/);
+    assert.match(home, /onVisibleChange=\{forYou\.observeVisible\}/);
+    assert.match(home, /forYou\.impressionIdFor\(id\)/);
+    assert.match(code(path.join(SRC, 'features', 'discovery', 'use-home.ts')), /useForYou\(listings\)/);
+    assert.match(code(path.join(SRC, 'app', 'food-bag', '[id]', 'index.tsx')), /impressionId/);
+    const http = code(path.join(SRC, 'services', 'personalization', 'http-personalization.ts'));
+    assert.match(http, /\/ai-data\/recommendations\?limit=/);
+    assert.match(http, /\/ai-data\/recommendations\/impressions/);
+    assert.doesNotMatch(http, /userId|avoid=|maxPrice|AsyncStorage|SecureStore/);
+    assert.match(code(path.join(SRC, 'services', 'personalization', 'index.ts')), /isBackendEnabled \? httpPersonalizationService : mockPersonalizationService/);
+    const panel = code(path.join(SRC, 'components', 'home', 'PersonalizedRecommendations.tsx'));
+    assert.doesNotMatch(panel, /from '@\/(services|data)/);
+  });
+
+  await test('Home tap: the view event carries the impression id and the Home surface', async () => {
+    const sent: Record<string, unknown>[][] = [];
+    const t = createEventTracker({ enabled: true, send: async (e) => void sent.push(e), setTimer: () => undefined });
+    t.track({ type: 'BAG_VIEWED', bagId: 'bag_01', restaurantId: 'res_01', surface: 'home', impressionId: 'personalized_feed:rec_1:bag_01' });
+    await t.flush();
+    assert.deepEqual(sent[0][0].ref, { impressionId: 'personalized_feed:rec_1:bag_01' });
+    assert.equal(sent[0][0].surface, 'home');
   });
 
   console.log(`\nRESULT: ${passed} passed, ${failures.length} failed`);

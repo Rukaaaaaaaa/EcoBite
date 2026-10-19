@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, EmptyState, ErrorState, FoodImage, Icon, Skeleton } from '@/components/common';
+import { AppText, EmptyState, FoodImage, Icon, Skeleton } from '@/components/common';
 import { Colors, HomeLayout } from '@/constants';
 import { useFavorites } from '@/features/discovery/favorites-store';
-import type { PersonalizedBag } from '@/features/discovery/personalized-logic';
+import { getForYouCopy, type ForYouCardData, type ForYouMode } from '@/features/personalization/for-you-logic';
+import { isRowVisible, visibleCardIndexes, type Viewport } from '@/features/personalization/visibility';
 import { getFoodBagImage } from '@/media/images';
 import { formatDistance, formatMoney } from '@/utils/format';
 
@@ -20,38 +21,82 @@ const assets = {
   footerLeaf: require('../../../assets/images/recommendations/c7f4f.svg'),
 };
 
-export function PersonalizedRecommendations({ items, status, historyStatus, onOpen, onRetry }: {
-  items: PersonalizedBag[];
-  status: 'loading' | 'ready' | 'error';
-  historyStatus: 'loading' | 'ready' | 'error';
-  onOpen: (id: string) => void;
+/** Cards shown before "Xem tất cả". Only cards that are really on screen are reported as seen, so this is also the most that can be counted. */
+export const COLLAPSED_CARDS = 3;
+const CARD_WIDTH = 122;
+const CARD_GAP = 6;
+const ROW_PADDING = 5;
+
+export function PersonalizedRecommendations({ cards, mode, degraded, pending, viewport, onVisibleChange, onOpen, onRetry }: {
+  cards: ForYouCardData[];
+  mode: ForYouMode;
+  degraded: boolean;
+  pending: boolean;
+  /** Home's scroll position, so a panel below the fold is not counted as seen. */
+  viewport: Viewport;
+  /** Called with the ids of the cards on screen right now (an empty list when none is). */
+  onVisibleChange: (bagIds: string[]) => void;
+  onOpen: (bagId: string) => void;
   onRetry: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const favorites = useFavorites();
-  const hasPreferences = items.some((item) => item.personalized);
+  const copy = getForYouCopy(mode, degraded);
+  const shown = useMemo(() => (expanded ? cards : cards.slice(0, COLLAPSED_CARDS)), [expanded, cards]);
+
+  // Geometry lives in a ref: scrolling must not re-render the panel, only (maybe) report.
+  const geometry = useRef({ panelY: 0, rowY: 0, rowWidth: 0, rowHeight: 0, scrollX: 0 });
+  const recompute = useCallback(() => {
+    const g = geometry.current;
+    const home = viewport.get();
+    if (shown.length === 0 || g.rowWidth === 0 || g.rowHeight === 0 || !isRowVisible({ top: g.panelY + g.rowY, height: g.rowHeight, scrollY: home.scrollY, viewportHeight: home.height })) {
+      return onVisibleChange([]);
+    }
+    const indexes = visibleCardIndexes({ scrollX: g.scrollX, viewportWidth: g.rowWidth, cardWidth: CARD_WIDTH, gap: CARD_GAP, paddingLeft: ROW_PADDING, count: shown.length });
+    onVisibleChange(indexes.map((i) => shown[i].bag.id));
+  }, [shown, viewport, onVisibleChange]);
+
+  useEffect(() => {
+    recompute();
+    return viewport.subscribe(recompute);
+  }, [recompute, viewport]);
+
+  const onPanelLayout = (e: LayoutChangeEvent) => {
+    geometry.current.panelY = e.nativeEvent.layout.y;
+    recompute();
+  };
+  const onRowLayout = (e: LayoutChangeEvent) => {
+    const { y, width, height } = e.nativeEvent.layout;
+    Object.assign(geometry.current, { rowY: y, rowWidth: width, rowHeight: height });
+    recompute();
+  };
+  const onRowScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    geometry.current.scrollX = e.nativeEvent.contentOffset.x;
+    recompute();
+  };
+
   return (
-    <View style={styles.panel}>
+    <View style={styles.panel} onLayout={onPanelLayout}>
       <View style={styles.header}>
         <View style={styles.row}>
           <Image source={assets.sparkles} style={{ width: 26, height: 26 }} />
           <View style={{ width: 120, height: 25, justifyContent: 'center', alignItems: 'center' }}>
             <Image source={assets.pill} style={StyleSheet.absoluteFill} />
-            <AppText style={{ fontSize: 10, fontWeight: '800', letterSpacing: 0.55 }} color="primaryText">AI CÁ NHÂN HÓA</AppText>
+            <AppText style={{ fontSize: 10, fontWeight: '800', letterSpacing: 0.55 }} color="primaryText">{copy.pill}</AppText>
           </View>
         </View>
         <View style={[styles.row, { justifyContent: 'space-between' }]}>
-          <AppText variant="heading" color="primaryText" style={{ fontSize: 18.5 }}>Dành riêng cho bạn</AppText>
-          {items.length > 3 && <Pressable accessibilityRole="button" onPress={() => setExpanded(!expanded)} style={styles.row}>
+          <AppText variant="heading" color="primaryText" style={{ fontSize: 18.5 }}>{copy.title}</AppText>
+          {cards.length > COLLAPSED_CARDS && <Pressable accessibilityRole="button" onPress={() => setExpanded(!expanded)} style={styles.row}>
             <AppText color="primaryDark" style={{ fontSize: 12 }}>{expanded ? 'Thu gọn' : 'Xem tất cả'}</AppText>
             <Image source={assets.arrow} style={{ width: 14, height: 12 }} />
           </Pressable>}
         </View>
-        <AppText variant="caption" color="textMuted">{hasPreferences ? 'Gợi ý từ món yêu thích và thói quen đặt món của bạn' : 'Khám phá món ngon · lưu yêu thích để nhận gợi ý phù hợp hơn'}</AppText>
+        <AppText variant="caption" color="textMuted">{copy.subtitle}</AppText>
       </View>
-      {status === 'loading' ? <Skeleton width="100%" height={166} radius={12} /> : status === 'error' ? <ErrorState title="Chưa tải được món gợi ý" primaryAction={{ label: 'Thử lại', onPress: onRetry }} /> : items.length === 0 ? <EmptyState title="Chưa có món đang bán" message="Hãy quay lại sau để khám phá món mới nhé." /> : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 5 }}>
-          {(expanded ? items : items.slice(0, 3)).map(({ bag, restaurant, reason }) => (
+      {pending ? <Skeleton width="100%" height={166} radius={12} /> : cards.length === 0 ? <EmptyState title="Chưa có món đang bán" message="Hãy quay lại sau để khám phá món mới nhé." /> : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={100} onLayout={onRowLayout} onScroll={onRowScroll} contentContainerStyle={{ gap: CARD_GAP, paddingHorizontal: ROW_PADDING }}>
+          {shown.map(({ bag, restaurant, reason }) => (
             <View key={bag.id} style={styles.card}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Xem ${bag.name}`} onPress={() => onOpen(bag.id)}>
                 <FoodImage art={bag.art} image={getFoodBagImage(bag.id)} height={74} radius={0} />
@@ -74,8 +119,10 @@ export function PersonalizedRecommendations({ items, status, historyStatus, onOp
       )}
       <View style={[styles.row, styles.footer]}>
         <Image source={assets.info} style={{ width: 15, height: 15 }} />
-        <AppText color="textMuted" style={{ fontSize: 10.5, flex: 1 }}>{historyStatus === 'loading' ? 'Đang cập nhật sở thích của bạn…' : historyStatus === 'error' ? 'Chưa tải được lịch sử · gợi ý từ yêu thích hiện có' : hasPreferences ? 'Cá nhân hóa từ yêu thích và lịch sử mua hàng' : 'Gợi ý khám phá cho lần đặt món tiếp theo'}</AppText>
-        <Image source={assets.footerLeaf} style={{ width: 17, height: 17 }} />
+        <AppText color="textMuted" style={{ fontSize: 10.5, flex: 1 }}>{pending ? 'Đang cập nhật sở thích của bạn…' : copy.footer}</AppText>
+        {degraded ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Thử tải lại gợi ý" hitSlop={8} onPress={onRetry}><AppText color="primaryDark" style={{ fontSize: 10.5 }}>Thử lại</AppText></Pressable>
+        ) : <Image source={assets.footerLeaf} style={{ width: 17, height: 17 }} />}
       </View>
     </View>
   );
@@ -85,7 +132,7 @@ const styles = StyleSheet.create({
   panel: { marginHorizontal: HomeLayout.gutter, marginTop: 12, paddingVertical: 11, gap: 10, borderRadius: 18, borderWidth: 1, borderColor: '#cfe9d4', backgroundColor: '#edf9ef' },
   header: { paddingHorizontal: 16, gap: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  card: { width: 122, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.white, borderWidth: 1, borderColor: '#edf3ee' },
+  card: { width: CARD_WIDTH, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.white, borderWidth: 1, borderColor: '#edf3ee' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderRadius: 999, backgroundColor: '#e4f6e7', paddingHorizontal: 7, paddingVertical: 4 },
   heart: { position: 'absolute', right: 6, top: 6, width: 23, height: 23, borderRadius: 12, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 16 },

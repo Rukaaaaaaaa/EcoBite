@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useAuth } from '@/features/auth';
+import { useForYou } from '@/features/personalization';
 import { useDistanceOrigin } from '@/features/location/use-distance-origin';
 import { compareDistance } from '@/utils/geo';
 import { nearbyListings } from '@/utils/nearby';
@@ -9,7 +10,6 @@ import { isBackendEnabled } from '@/services/http/client';
 import { getHomeCategories, getHomeView, getPopularBags, swapHomeRestaurants } from './home-logic';
 import { setHomeCategoryId, useHomeCategoryId } from './home-category-store';
 import { useCatalog } from './use-catalog';
-import { usePersonalizedBags } from './use-personalized-bags';
 
 function randomBags(listings: Parameters<typeof getPopularBags>[0]) {
   const bags = getPopularBags(listings, Infinity);
@@ -25,7 +25,8 @@ export function useHome() {
   const { area } = useAuth();
   const origin = useDistanceOrigin();
   const { listings, categories, status, reload } = useCatalog();
-  const personalized = usePersonalizedBags(listings);
+  // Ranked by the backend; Home only joins it with this catalog (see features/personalization).
+  const forYou = useForYou(listings);
   // Shared with the "Danh mục món ăn" screen, which can choose the category.
   const categoryId = useHomeCategoryId();
   const view = useMemo(() => getHomeView(listings, area, categoryId), [listings, area, categoryId]);
@@ -33,5 +34,5 @@ export function useHome() {
   const popularBags = useMemo(() => getPopularBags(listings), [listings]);
   const recommendedBags = useMemo(() => randomBags(listings), [listings]);
   const restaurants = useMemo(() => isBackendEnabled ? nearbyListings(view.restaurants) : origin ? [...view.restaurants].sort((a, b) => compareDistance(a.restaurant, b.restaurant)) : swapHomeRestaurants(view.restaurants), [view.restaurants, origin]);
-  return { ...view, restaurants, categories, homeCategories, popularBags, recommendedBags, personalized, status, reload, setCategoryId: setHomeCategoryId };
+  return { ...view, restaurants, categories, homeCategories, popularBags, recommendedBags, forYou, status, reload, setCategoryId: setHomeCategoryId };
 }

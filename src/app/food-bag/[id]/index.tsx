@@ -39,8 +39,9 @@ const CAPTION_UPPER = { letterSpacing: 0.6, textTransform: 'uppercase' } as cons
 export default function FoodBagDetailScreen() {
   const router = useRouter();
   const goBack = useBack('/home');
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { bag, restaurant, alternatives, status, reload } = useFoodBag(id, { trackView: true });
+  const { id, impressionId, surface } = useLocalSearchParams<{ id: string; impressionId?: string; surface?: string }>();
+  // Opened from a recommendation card on Home: the view event carries that card's impression so the funnel can credit it.
+  const { bag, restaurant, alternatives, status, reload } = useFoodBag(id, { trackView: true, impressionId, ...(surface === 'home' ? { surface: 'home' as const } : {}) });
   const cartNotice = useCartNotice();
 
   if (status === 'not_found' || status === 'error') {

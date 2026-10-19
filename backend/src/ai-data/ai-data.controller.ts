@@ -2,12 +2,12 @@ import { Body, Controller, Get, HttpCode, Patch, Post, Query } from '@nestjs/com
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { CurrentUserId } from '../common/auth.js';
-import { PreferencesPatchDto, RecommendationsQueryDto, TrackEventsDto } from './ai-data.dto.js';
+import { PreferencesPatchDto, RecommendationsQueryDto, ReportShownDto, TrackEventsDto } from './ai-data.dto.js';
 import type { PreferenceDoc } from './ai-data.schemas.js';
 import { EventsService, type IngestResult } from './events.service.js';
 import { PreferencesService } from './preferences.service.js';
 import { parseRecommendationQuery } from './recommendation-query.js';
-import { RecommendationsService, type RecommendationsResponse } from './recommendations.service.js';
+import { RecommendationsService, type RecommendationsResponse, type ReportShownResult } from './recommendations.service.js';
 
 /** Every route needs the JWT; the user is always the token's subject (a body never names a user). */
 @ApiTags('ai-data')
@@ -34,6 +34,17 @@ export class AiDataController {
   @Get('recommendations')
   recommend(@CurrentUserId() userId: string, @Query() query: RecommendationsQueryDto): Promise<RecommendationsResponse> {
     return this.recommendations.recommend(userId, parseRecommendationQuery(query));
+  }
+
+  /**
+   * The app reports the feed cards it REALLY rendered (their signed `impressionToken`s). Only those are recorded; the feed endpoint
+   * itself records nothing. Safe to repeat: a bag already recorded in the last 30 minutes is not recorded again, and its existing
+   * `impressionId` comes back so the app can attach it to the tap.
+   */
+  @Post('recommendations/impressions')
+  @HttpCode(200)
+  reportShown(@CurrentUserId() userId: string, @Body() body: ReportShownDto): Promise<ReportShownResult> {
+    return this.recommendations.reportShown(userId, body.tokens);
   }
 
   @Get('preferences')
