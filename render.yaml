@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ecobite-ai-chat
+    runtime: python
+    plan: free
+    region: singapore
+    branch: codex/ai-render-free
+    buildCommand: bash ai-assistant/service/build-onnx.sh
+    startCommand: cd ai-assistant && python -u service/onnx_start.py
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.0
+      - key: AI_SERVICE_KEY
+        generateValue: true
+      - key: HF_HUB_OFFLINE
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: OMP_NUM_THREADS
+        value: "1"

@@ -1,0 +1,4 @@
+# Production inference only. Do not install the training requirements/PyTorch.
+numpy==2.5.4
+onnxruntime==1.31.0
+transformers==5.19.0

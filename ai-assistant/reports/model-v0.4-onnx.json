@@ -1,0 +1,23 @@
+{
+  "version": "v0.4",
+  "format": "onnx-fp16-storage-fp32-compute",
+  "source_commit": "3764a2ac6fee7280689034505f7b890247fda186",
+  "original_freeze_sha256": "dacbe41d4772eeaa56376f49cfab0cae62c9cf88609341fdd5191aca7df6e1da",
+  "files": {
+    "model.onnx": "cecf7df6b518f143cccf3eef869e6995c68ce2847d79da44558fde18de9b1394",
+    "tokenizer/added_tokens.json": "6887f87ac991379ea91aedb4dd5e1af4f6ee38693ec0ca1c2b6209559ce283d8",
+    "tokenizer/bpe.codes": "9dfe53fb8abbddd3387da99641c36e00bee757a3679aad9cf0a7cdc4b30f6ef8",
+    "tokenizer/config.json": "77dd5e0fcac071bb52437d22206915e03893d5c031e49a0ab58ad46780a94ef9",
+    "tokenizer/tokenizer_config.json": "e16b59f51a947719a68bdb13ac0e41cde2d18bdd19578359cf1f72b5e74f50d2",
+    "tokenizer/vocab.txt": "dffd7543c401fb6567253ae7c3313004532c33d062525250049c616544bad777"
+  },
+  "validation": {
+    "messages": 512,
+    "identical_structured_outputs": 512,
+    "dropped_safety_labels": [],
+    "peak_rss_mib": 378.07421875,
+    "average_seconds": 0.19359979316407205,
+    "max_seconds": 0.24857170000018414
+  },
+  "validation_note": "512 existing validation messages; Windows RSS only. Render Linux memory and end-to-end chat still require verification."
+}
