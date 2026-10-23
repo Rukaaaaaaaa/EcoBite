@@ -46,6 +46,9 @@ def main():
         return
     from onnx_understander import OnnxUnderstander
     understander = S.LockedUnderstander(OnnxUnderstander(ARTIFACT), 'phobert-onnx-fp16-storage')
+    # Exercise the inference allocation peak before announcing readiness.
+    understander.predict('Tôi muốn ăn cơm dưới 50k')
+    print('Model inference warm-up passed.', flush=True)
     info = {'understander': understander.name, 'model_dir': ARTIFACT.name, 'model_version': 'v0.4'}
     pipeline = S.Pipeline(understander, catalog='has_results')
     http = ThreadingHTTPServer((cfg.host, cfg.port), S.make_handler(pipeline, info, cfg.key, cfg.timeout_s))

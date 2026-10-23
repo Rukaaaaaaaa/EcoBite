@@ -18,6 +18,9 @@ class OnnxUnderstander:
         options.inter_op_num_threads = 1
         options.enable_cpu_mem_arena = False
         options.enable_mem_pattern = False
+        # Consume/release expanded weights near their operators. Default ordering
+        # expands independent Cast nodes early, spiking beyond a 512 MiB instance.
+        options.execution_order = ort.ExecutionOrder.PRIORITY_BASED
         # Constant folding would expand compressed weights back to FP32 in memory.
         options.graph_optimization_level = (ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED
             if optimize else ort.GraphOptimizationLevel.ORT_DISABLE_ALL)

@@ -15,9 +15,11 @@
     "messages": 512,
     "identical_structured_outputs": 512,
     "dropped_safety_labels": [],
-    "peak_rss_mib": 378.07421875,
+    "after_request_rss_mib_original_measurement": 378.07421875,
+    "peak_prediction_rss_mib_priority_order_1ms_sampling": 399.6796875,
+    "execution_order": "PRIORITY_BASED",
     "average_seconds": 0.19359979316407205,
     "max_seconds": 0.24857170000018414
   },
-  "validation_note": "512 existing validation messages; Windows RSS only. Render Linux memory and end-to-end chat still require verification."
+  "validation_note": "512 existing validation messages match with PRIORITY_BASED execution. The original after-request measurement missed a 643 MiB temporary peak under DEFAULT execution, which caused Render OOM failures. Millisecond sampling measures 399.68 MiB during prediction with PRIORITY_BASED; Linux startup warm-up and live inference must still be verified."
 }

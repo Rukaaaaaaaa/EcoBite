@@ -40,10 +40,15 @@ Never put the service key in browser environment variables.
 
 Large weights use FP16 storage and FP32 calculations. ONNX optimizations are disabled
 to prevent constant folding from expanding all weights in RAM. This is compressed
-storage, separate from the rejected 8-bit classifier.
+storage, separate from the rejected 8-bit classifier. Priority-based execution
+consumes expanded weights near their operators; the default order briefly expanded
+too many weights at once and exceeded 512 MiB. Startup runs a real prediction before
+opening the health endpoint so an inference allocation failure cannot report ready.
 
 The 512 existing validation messages produced identical structured outputs to
-the original frozen v0.4 model; peak sampled Windows RSS was about 378 MiB.
+the original frozen v0.4 model. Initial after-request sampling reported about 378 MiB
+but missed a temporary 643 MiB peak. With priority-based execution, millisecond
+sampling during inference measures about 400 MiB locally.
 The manifest records provenance and hashes. This does not guarantee unseen-message
 equivalence or Linux memory use. Verify actual Render memory, health, authentication
 and inference before treating it as live.
