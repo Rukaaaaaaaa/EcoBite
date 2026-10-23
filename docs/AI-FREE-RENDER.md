@@ -3,12 +3,12 @@
 Deploy only the AI in your own workspace. Your friend's existing backend and web
 services keep their deployments. No shared paid workspace is required.
 
-Source branch: `codex/ai-render-free`. Blueprint: `render.yaml`.
+Source branch: `main`. Blueprint: `render.yaml`.
 
 ## Deployment
 
 1. In Render, connect GitHub and authorize the private `Rukaaaaaaaa/EcoBite` repo.
-2. Create a Blueprint from that repository; select `codex/ai-render-free` and `render.yaml`.
+2. Create a Blueprint from that repository; select `main` and `render.yaml`.
 3. Confirm `ecobite-ai-chat` has the **Free** instance type and apply.
 4. Wait for Live. `/health` must report `model_version: v0.4`,
    `understander: phobert-onnx-fp16-storage`, and `auth: true`.

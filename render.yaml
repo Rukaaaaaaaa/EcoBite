@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     region: singapore
-    branch: codex/ai-render-free
+    branch: main
     buildCommand: bash ai-assistant/service/build-onnx.sh
     startCommand: cd ai-assistant && python -u service/onnx_start.py
     healthCheckPath: /health
