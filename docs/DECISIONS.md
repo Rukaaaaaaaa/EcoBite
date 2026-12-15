@@ -2,6 +2,17 @@
 
 Decisions **D-1 … D-17** are approved and recorded in [`SCREEN-MAPPING.md`](./SCREEN-MAPPING.md) §12 ("Decisions (approved)"). They are not repeated or changed here. This file records decisions that came up **after** U0, when an implementation detail needed a call.
 
+## D-38 — Guest login for the contest demo: one tap into a shared demo account
+
+**Context.** For the Data Centric AI 2026 presentation the jury must be able to try the app without registering or typing credentials, on the real data (the team's Atlas database through the deployed backend). D-9 (no guest preview) stays: browsing without an account is still not supported.
+
+**Decision.**
+- Login shows **"Trải nghiệm bằng tài khoản khách"** when `EXPO_PUBLIC_GUEST_LOGIN=1` (`.env`, EAS `preview`; `production` sets `0`). It signs into an **ordinary, shared account** through the normal `POST /auth/login` (`authService.loginAsGuest`, `features/auth/loginAsGuest`), so it works with the already deployed backend: no backend change, no new route, no anonymous session. The routing after it is the normal login routing.
+- The account is the demo account `duong.nguyen@email.com` (on Atlas: `usr_001`, name and area set, email verified, real orders), unless `EXPO_PUBLIC_GUEST_EMAIL` / `EXPO_PUBLIC_GUEST_PASSWORD` name another. These values are bundled into the app, so only a shared demo account may be used. The mock (no backend) uses its own demo account.
+- The guest login is **not remembered on the device** (like "Ghi nhớ tôi" unticked).
+- The guest account **cannot change its email** (`guestEmailLocked`), so a visitor cannot lock the next one out. Name and area can still be changed.
+- Known effect of a shared account: what one visitor leaves (cart, favourites, AI chat, D-32 / D-37) and the orders they place are real data of that account and are seen by the next visitor.
+
 ## D-37 — The AI chat and its history are kept per account
 
 **Context.** D-36 kept conversations only until the app was reopened. They should stay with the account until the customer deletes them, like the cart (D-32).

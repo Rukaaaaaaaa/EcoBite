@@ -75,6 +75,12 @@ export interface AuthService {
     options?: { remember?: boolean },
   ): Promise<{ ok: true; account: AuthAccount } | { ok: false }>;
   /**
+   * Demo guest login (D-38): `enabled` shows the Login button, `email` is the shared account it signs into.
+   * `loginAsGuest` signs it in without remembering it on the device. `ok: false` = the account refused the login.
+   */
+  readonly guest: { enabled: boolean; email: string };
+  loginAsGuest(): Promise<{ ok: true; account: AuthAccount } | { ok: false }>;
+  /**
    * Remembered login, called when the app opens. A login (or a verified registration) is
    * remembered on the device for 30 days, and every successful restore starts the 30 days
    * again (sliding): only a customer away for longer logs in again. `ok: false` = nothing

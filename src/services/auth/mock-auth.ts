@@ -4,6 +4,7 @@ import { createId, delay } from '@/utils/async';
 import { normalizePhone } from '@/utils/auth-validation';
 
 import { sessionStorage } from '../storage/session-storage';
+import { guestAccount } from './guest-account';
 import type { AuthAccount, AuthService } from './types';
 
 interface StoredAccount extends AuthAccount {
@@ -172,6 +173,13 @@ export const mockAuthService: AuthService = {
     const account = findByIdentifier(identifier);
     if (!account || account.password !== password) return { ok: false };
     return remember(account, options?.remember ?? true);
+  },
+
+  /** The mock always uses its demo account as the guest (D-38); `EXPO_PUBLIC_GUEST_EMAIL` only applies to the backend. */
+  guest: { enabled: guestAccount.enabled, email: mockUsers[0].email },
+
+  loginAsGuest() {
+    return mockAuthService.login(mockUsers[0].email, DEMO_PASSWORD, { remember: false });
   },
 
   async restoreSession() {

@@ -12,6 +12,8 @@ import { getAuthStage, type AuthState } from './auth-state';
  *  - Returning authenticated customer with a selected area: straight to Home.
  *  - Guest preview is NOT supported in the MVP: there is no guest route, and
  *    the "Xem trước không cần tài khoản" button (screen 1.5) is not rendered.
+ *    The contest guest login (D-38, `loginAsGuest`) is a normal login into a
+ *    shared demo account, so it follows the routes above.
  */
 export interface AuthSession {
   isAuthenticated: boolean;

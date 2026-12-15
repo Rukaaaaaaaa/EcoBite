@@ -198,6 +198,8 @@ export async function changeEmail(email: string): Promise<AuthResult> {
   if (!isValidEmail(email)) return fail('email', AUTH_MESSAGES.emailInvalid);
   const lower = email.trim().toLowerCase();
   if (lower === account.email) return next();
+  // The shared guest account must stay usable for the next person: its email never changes (D-38).
+  if (isGuestAccount(account.email)) return fail('email', AUTH_MESSAGES.guestEmailLocked);
   const saved = await authService.updateEmail(account.id, lower);
   if (!saved.ok) return fail('email', AUTH_MESSAGES.emailTaken);
   dispatchAuth({ type: 'email_changed', email: saved.account.email });
@@ -215,7 +217,34 @@ export async function login(input: { identifier: string; password: string; remem
   if (input.password.length === 0) return fail('password', AUTH_MESSAGES.passwordRequired);
   const result = await authService.login(input.identifier, input.password, { remember: input.remember ?? true });
   if (!result.ok) return fail('password', AUTH_MESSAGES.credentialsWrong);
-  const { account } = result;
+  return completeLogin(result.account);
+}
+
+/** Shows "Trải nghiệm bằng tài khoản khách" on Login (D-38; `EXPO_PUBLIC_GUEST_LOGIN=1`). */
+export const GUEST_LOGIN_ENABLED = authService.guest.enabled;
+
+/** True for the shared guest account while the guest login is on. */
+export const isGuestAccount = (email: string | undefined): boolean =>
+  GUEST_LOGIN_ENABLED && !!email && email.trim().toLowerCase() === authService.guest.email;
+
+/**
+ * "Trải nghiệm bằng tài khoản khách" (D-38): one tap into the shared demo account, which already has orders,
+ * so a jury can try the app without credentials. Same routing as Login; nothing is remembered on the device.
+ */
+export async function loginAsGuest(): Promise<AuthResult> {
+  if (!GUEST_LOGIN_ENABLED) return fail('form', AUTH_MESSAGES.guestUnavailable);
+  try {
+    const result = await authService.loginAsGuest();
+    if (!result.ok) return fail('form', AUTH_MESSAGES.guestUnavailable);
+    return await completeLogin(result.account);
+  } catch {
+    // Server unreachable: stay on Login with a message instead of failing silently.
+    return fail('form', AUTH_MESSAGES.guestUnavailable);
+  }
+}
+
+/** After any successful login: the session store learns the account, then the route it belongs on. */
+async function completeLogin(account: AuthAccount): Promise<AuthResult> {
   const areas = account.areaId ? await api.listAreas() : [];
   dispatchAuth({
     type: 'login_succeeded',
