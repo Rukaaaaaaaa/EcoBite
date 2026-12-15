@@ -3,6 +3,7 @@ import { DEMO_PASSWORD, mockUsers } from '@/data/mock';
 
 import { ApiError, request, setAccessToken } from '../http/client';
 import { sessionStorage } from '../storage/session-storage';
+import { guestAccount } from './guest-account';
 import type { AuthAccount, AuthService, SendEmailCodeResult, VerifyEmailCodeResult } from './types';
 
 interface AuthResponse {
@@ -142,6 +143,13 @@ export const httpAuthService: AuthService = {
       if (errorCode(error) === 'invalid_credentials') return { ok: false };
       throw error;
     }
+  },
+
+  guest: { enabled: guestAccount.enabled, email: guestAccount.email },
+
+  /** The shared guest account through the normal `/auth/login` (D-38); never remembered on the device. */
+  loginAsGuest() {
+    return httpAuthService.login(guestAccount.email, guestAccount.password, { remember: false });
   },
 
   async restoreSession() {

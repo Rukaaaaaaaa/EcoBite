@@ -24,6 +24,8 @@ export const AUTH_MESSAGES = {
   phoneTaken: 'Số điện thoại này đã có tài khoản',
   emailTaken: 'Email này đã có tài khoản',
   areaRequired: 'Chọn một khu vực để tiếp tục',
+  guestUnavailable: 'Chưa vào được tài khoản khách. Kiểm tra kết nối mạng rồi thử lại.',
+  guestEmailLocked: 'Tài khoản khách dùng chung nên không đổi được email.',
 } as const;
 
 /** Digits only, `+84`/`84` prefix turned into `0`: "0912 345 678" -> "0912345678". */

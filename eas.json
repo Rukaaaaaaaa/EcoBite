@@ -10,13 +10,15 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api",
+        "EXPO_PUBLIC_GUEST_LOGIN": "1"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://ecobitebackend.onrender.com/api",
+        "EXPO_PUBLIC_GUEST_LOGIN": "0"
       }
     }
   },

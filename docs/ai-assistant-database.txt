@@ -1,0 +1,319 @@
+=====================================================================
+ECOBITE - DATABASE CHO AI ASSISTANT (MongoDB)
+Dua tren: ai-assistant/docs/model-contract.md (contract 1.0)
+          ai-assistant/docs/backend-integration-plan.md (muc 3)
+          backend/src/database/schemas.ts
+Cach dung: mo mongosh, chon database (vd: use user) roi dan toan bo phan
+"SCRIPT" ben duoi. Script chay lai nhieu lan van an toan (idempotent).
+=====================================================================
+
+TOM TAT
+-------
+A. THEM TRUONG vao collection co san:  foodbags   (4 truong moi + 1 mang tag)
+B. TAO 3 collection moi:               assistant_conversations
+                                       health_profiles
+                                       health_profile_audit
+C. KHONG DONG VAO collection `users` (dung chung voi backend khac, khong
+   them truong, khong tao index). Ho so suc khoe nam o `health_profiles`,
+   khoa = userId (String(_id) cua users).
+
+QUY TAC QUAN TRONG
+------------------
+1. `ingredients` = null nghia la CHUA BIET. Khong bao gio doi null thanh [].
+   [] = da xac minh la khong co nguyen lieu nao thuoc danh sach chuan.
+   Neu null: bo loc an toan se loai tui khi nguoi dung di ung / han che y te.
+2. Danh sach nguyen lieu chuan (canonical):
+   SHRIMP SHELLFISH FISH SEAFOOD BEEF PORK CHICKEN MEAT EGG DAIRY PEANUT
+   TREE_NUT SOY GLUTEN CILANTRO ONION_GARLIC ALCOHOL SPICY OILY SWEET SALTY
+   SOUR COLD RAW HARD_CRUNCHY
+3. Du lieu suc khoe la du lieu nhay cam: KHONG luu noi dung tin nhan nguoi
+   dung. Audit chi luu muc chuan (canonical item), khong luu van ban.
+4. userId luon lay tu JWT o backend, client khong gui userId.
+5. `context` do backend luu va gui cho AI; client khong duoc sua.
+
+
+=====================================================================
+MO TA TRUONG
+=====================================================================
+
+A. foodbags (collection co san) - truong THEM MOI
+---------------------------------------------------------------------
+ingredients          [String] | null   Thanh phan da xac minh (danh sach
+                                       chuan o tren). null = chua biet.
+dietTags             [String] | null   VEGETARIAN, VEGAN, HALAL... null = chua biet.
+categoryTags         [String]          Nhan y dinh de AI khop tui:
+                                       RICE, NOODLES, SALAD, DRINK, DESSERT,
+                                       BREAKFAST, LUNCH, DINNER, LIGHT_MEAL...
+                                       (mac dinh [] -> AI se khop theo chu
+                                       trong name/summary/contents)
+allergensVerifiedAt  String(ISO) | null  Quan xac minh di ung luc nao.
+allergensVerifiedBy  String | null       Ai xac minh (restaurantId hoac staff).
+(Cac truong co san: allergens{peanut,seafood,gluten,dairy,egg,spicy:
+ true|false|"maybe"}, contents[], name, summary, price, left,
+ pickupWindow... van giu nguyen - bo loc doc truc tiep.)
+
+B1. assistant_conversations  (_id = conversationId, vd "cnv_ab12...")
+---------------------------------------------------------------------
+userId          String   Chu hoi thoai (tu JWT).                [bat buoc]
+title           String   Tieu day lich su (man hinh 11.5).
+emoji           String   Bieu tuong lich su.
+context         Object   Nguyen JSON context cua AI (state, oos_streak,
+                         results_shown, pending, turn, traits, wanted,
+                         conflict_pending, candidate, persistent_diets,
+                         persistent_avoid, persistent_kinds,
+                         pending_unallergy).                     [bat buoc]
+contractVersion String   "1.0".
+lastShownBagIds [String] Cac bagId vua hien (cho cau "cai dau tien", excl...).
+turn            Int      So luot hien tai.
+messageCount    Int      So tin nhan.
+suggestionCount Int      So goi y da hien (cot "suggestionCount" o lich su).
+createdAt       Date
+updatedAt       Date
+expiresAt       Date     TTL - tu xoa (vd 30 ngay sau updatedAt).
+Index: (userId, updatedAt desc); TTL tren expiresAt.
+
+B2. health_profiles  (_id = userId, String)
+---------------------------------------------------------------------
+allergies  [{ item, declaredAt, source:"user_reported" }]
+medical    [{ item, declaredAt, source:"user_reported" }]
+diets      [String]   Che do an nguoi dung tu noi ("an chay") - song sot RESET.
+updatedAt  Date
+Chi la thong tin NGUOI DUNG TU KHAI, khong phai su that y te da xac minh.
+Chi go khi AI tra audit_events ALLERGY_REMOVED (nguoi dung xac nhan "dung").
+
+B3. health_profile_audit  (append-only)
+---------------------------------------------------------------------
+userId          String
+type            String  ALLERGY_ADDED | MEDICAL_RESTRICTION_ADDED |
+                        ALLERGY_REMOVAL_REQUESTED | ALLERGY_REMOVED |
+                        MEDICAL_RESTRICTION_REMOVED
+item            String  muc chuan (canonical), KHONG phai van ban nguoi dung
+conversationId  String
+turn            Int
+at              Date
+Index: (userId, at desc). Chi admin/compliance duoc doc.
+
+
+=====================================================================
+SCRIPT (mongosh)
+=====================================================================
+
+// ---- 0. Chon database cua ban --------------------------------------
+// use user
+
+// ---- A. Them truong cho foodbags (chi them khi chua co) ------------
+db.foodbags.updateMany(
+  { ingredients: { $exists: false } },
+  { $set: { ingredients: null } }
+);
+db.foodbags.updateMany(
+  { dietTags: { $exists: false } },
+  { $set: { dietTags: null } }
+);
+db.foodbags.updateMany(
+  { categoryTags: { $exists: false } },
+  { $set: { categoryTags: [] } }
+);
+db.foodbags.updateMany(
+  { allergensVerifiedAt: { $exists: false } },
+  { $set: { allergensVerifiedAt: null, allergensVerifiedBy: null } }
+);
+
+// Tuy chon: gan categoryTags mau cho du lieu demo (sua theo tui that cua ban)
+// db.foodbags.updateOne({ _id: "bag_01" }, { $set: { categoryTags: ["RICE","LUNCH"] } });
+
+// Validator mem cho cac truong moi (warn = khong chan du lieu cu)
+db.runCommand({
+  collMod: "foodbags",
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      properties: {
+        ingredients: { bsonType: ["array", "null"], items: { bsonType: "string" } },
+        dietTags: { bsonType: ["array", "null"], items: { bsonType: "string" } },
+        categoryTags: { bsonType: "array", items: { bsonType: "string" } },
+        allergensVerifiedAt: { bsonType: ["string", "null"] },
+        allergensVerifiedBy: { bsonType: ["string", "null"] }
+      }
+    }
+  },
+  validationLevel: "moderate",
+  validationAction: "warn"
+});
+
+db.foodbags.createIndex({ categoryTags: 1 });
+db.foodbags.createIndex({ restaurantId: 1, left: 1 });
+
+// ---- B1. assistant_conversations -----------------------------------
+if (!db.getCollectionNames().includes("assistant_conversations")) {
+  db.createCollection("assistant_conversations", {
+    validator: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["userId", "context", "createdAt", "updatedAt", "expiresAt"],
+        properties: {
+          _id: { bsonType: "string" },
+          userId: { bsonType: "string" },
+          title: { bsonType: "string" },
+          emoji: { bsonType: "string" },
+          context: { bsonType: "object" },
+          contractVersion: { bsonType: "string" },
+          lastShownBagIds: { bsonType: "array", items: { bsonType: "string" } },
+          turn: { bsonType: "int" },
+          messageCount: { bsonType: "int" },
+          suggestionCount: { bsonType: "int" },
+          createdAt: { bsonType: "date" },
+          updatedAt: { bsonType: "date" },
+          expiresAt: { bsonType: "date" }
+        }
+      }
+    }
+  });
+}
+db.assistant_conversations.createIndex({ userId: 1, updatedAt: -1 });
+db.assistant_conversations.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+// ---- B2. health_profiles -------------------------------------------
+if (!db.getCollectionNames().includes("health_profiles")) {
+  db.createCollection("health_profiles", {
+    validator: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["allergies", "medical", "diets", "updatedAt"],
+        properties: {
+          _id: { bsonType: "string" },
+          allergies: {
+            bsonType: "array",
+            items: {
+              bsonType: "object",
+              required: ["item", "declaredAt", "source"],
+              properties: {
+                item: { bsonType: "string" },
+                declaredAt: { bsonType: "date" },
+                source: { enum: ["user_reported"] }
+              }
+            }
+          },
+          medical: {
+            bsonType: "array",
+            items: {
+              bsonType: "object",
+              required: ["item", "declaredAt", "source"],
+              properties: {
+                item: { bsonType: "string" },
+                declaredAt: { bsonType: "date" },
+                source: { enum: ["user_reported"] }
+              }
+            }
+          },
+          diets: { bsonType: "array", items: { bsonType: "string" } },
+          updatedAt: { bsonType: "date" }
+        }
+      }
+    }
+  });
+}
+
+// ---- B3. health_profile_audit (chi them, khong sua/xoa) -------------
+if (!db.getCollectionNames().includes("health_profile_audit")) {
+  db.createCollection("health_profile_audit", {
+    validator: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["userId", "type", "item", "at"],
+        properties: {
+          userId: { bsonType: "string" },
+          type: {
+            enum: [
+              "ALLERGY_ADDED",
+              "MEDICAL_RESTRICTION_ADDED",
+              "ALLERGY_REMOVAL_REQUESTED",
+              "ALLERGY_REMOVED",
+              "MEDICAL_RESTRICTION_REMOVED"
+            ]
+          },
+          item: { bsonType: "string" },
+          conversationId: { bsonType: "string" },
+          turn: { bsonType: "int" },
+          at: { bsonType: "date" }
+        }
+      }
+    }
+  });
+}
+db.health_profile_audit.createIndex({ userId: 1, at: -1 });
+
+
+=====================================================================
+VI DU DOCUMENT
+=====================================================================
+
+// foodbags (sau khi them truong)
+{
+  "_id": "bag_01",
+  "restaurantId": "res_01",
+  "name": "Tui com tam",
+  "price": 45000, "originalPrice": 90000, "left": 3,
+  "contents": ["com", "suon", "trung"],
+  "allergens": { "peanut": false, "seafood": false, "gluten": false,
+                 "dairy": false, "egg": true, "spicy": "maybe" },
+  "ingredients": null,                    // chua xac minh -> bo loc coi la "chua biet"
+  "dietTags": null,
+  "categoryTags": ["RICE", "LUNCH"],
+  "allergensVerifiedAt": null,
+  "allergensVerifiedBy": null
+}
+
+// health_profiles
+{
+  "_id": "6650c0ffee0000000000abcd",      // = String(users._id)
+  "allergies": [{ "item": "PEANUT", "declaredAt": ISODate("2026-10-09T08:00:00Z"),
+                  "source": "user_reported" }],
+  "medical": [],
+  "diets": ["VEGETARIAN"],
+  "updatedAt": ISODate("2026-10-09T08:00:00Z")
+}
+
+// assistant_conversations
+{
+  "_id": "cnv_8f3a21",
+  "userId": "6650c0ffee0000000000abcd",
+  "title": "Tui com duoi 60k o Cau Giay",
+  "emoji": "🍚",
+  "context": { "state": { "intent": ["RICE"], "avoid": ["PEANUT"], "price": 60000 },
+               "oos_streak": 0, "results_shown": true, "pending": "", "turn": 2,
+               "traits": [], "wanted": [], "conflict_pending": false, "candidate": null,
+               "persistent_diets": [], "persistent_avoid": ["PEANUT"],
+               "persistent_kinds": { "PEANUT": "allergy" }, "pending_unallergy": [] },
+  "contractVersion": "1.0",
+  "lastShownBagIds": ["bag_01", "bag_04"],
+  "turn": 2, "messageCount": 4, "suggestionCount": 2,
+  "createdAt": ISODate("2026-10-09T08:00:00Z"),
+  "updatedAt": ISODate("2026-10-09T08:02:00Z"),
+  "expiresAt": ISODate("2026-11-08T08:02:00Z")
+}
+
+// health_profile_audit
+{
+  "userId": "6650c0ffee0000000000abcd",
+  "type": "ALLERGY_ADDED",
+  "item": "PEANUT",
+  "conversationId": "cnv_8f3a21",
+  "turn": 1,
+  "at": ISODate("2026-10-09T08:00:00Z")
+}
+
+
+=====================================================================
+GHI CHU
+=====================================================================
+- Ten collection mac dinh cua Mongoose: FoodBag -> `foodbags`. Neu database
+  cua ban dat ten khac, doi `db.foodbags` trong script cho khop.
+- Chua co code NestJS dung cac collection nay (backend/src/assistant/ chua
+  ton tai). File nay chi tao cau truc du lieu; khi viet module se them
+  schema tuong ung vao backend/src/database/schemas.ts.
+- Seed hien tai co du lieu di ung demo (vd tui com co peanut: true). Khi
+  lam that, quan phai xac minh va ghi allergensVerifiedAt/By.
+- Chua co nguyen lieu thit/heo/dau nanh/hat/ruou/ca/hai san => nguoi dung an
+  chay/halal se khong nhan duoc tui nao cho den khi `ingredients`/`dietTags`
+  duoc dien.

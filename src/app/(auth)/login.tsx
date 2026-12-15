@@ -3,7 +3,17 @@ import { useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText, Button, Checkbox, Divider, Header, Input, Screen } from '@/components/common';
-import { FORGOT_PASSWORD_NOTICE, REGISTER_ROUTE, WELCOME_ROUTE, continueWithApple, getDemoHints, login, useAuthGuard } from '@/features/auth';
+import {
+  FORGOT_PASSWORD_NOTICE,
+  GUEST_LOGIN_ENABLED,
+  REGISTER_ROUTE,
+  WELCOME_ROUTE,
+  continueWithApple,
+  getDemoHints,
+  login,
+  loginAsGuest,
+  useAuthGuard,
+} from '@/features/auth';
 import { useBack } from '@/hooks';
 
 /**
@@ -12,6 +22,8 @@ import { useBack } from '@/hooks';
  * "Tiếp tục bằng Apple/iCloud" and "Quên mật khẩu?" are UI-only mocks that show a
  * notice: no Apple OAuth and no reset-password screen exist yet, and neither touches
  * the auth state machine. Demo credentials: see data/mock/auth.ts.
+ * "Trải nghiệm bằng tài khoản khách" (D-38, shown when EXPO_PUBLIC_GUEST_LOGIN=1) signs into the
+ * shared demo account in one tap, for a jury trying the app.
  */
 export default function LoginScreen() {
   const router = useRouter();
@@ -24,8 +36,19 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
   const [notice, setNotice] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
+  const [enteringAsGuest, setEnteringAsGuest] = useState(false);
 
   const canSubmit = identifier.trim().length > 0 && password.length > 0;
+
+  const enterAsGuest = async () => {
+    setErrors({});
+    setNotice(undefined);
+    setEnteringAsGuest(true);
+    const result = await loginAsGuest();
+    setEnteringAsGuest(false);
+    if (result.ok) router.replace(result.route);
+    else setNotice(result.message);
+  };
 
   const submit = async () => {
     setErrors({});
@@ -87,7 +110,22 @@ export default function LoginScreen() {
           </Pressable>
         </View>
       </View>
-      <Button label="Đăng nhập" loading={submitting} disabled={!canSubmit} onPress={submit} />
+      <Button label="Đăng nhập" loading={submitting} disabled={!canSubmit || enteringAsGuest} onPress={submit} />
+      {GUEST_LOGIN_ENABLED ? (
+        <View style={{ gap: 6 }}>
+          <Button
+            label="Trải nghiệm bằng tài khoản khách"
+            variant="soft"
+            icon="account"
+            loading={enteringAsGuest}
+            disabled={submitting}
+            onPress={enterAsGuest}
+          />
+          <AppText variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
+            Vào ngay tài khoản mẫu đã có sẵn đơn hàng, không cần mật khẩu.
+          </AppText>
+        </View>
+      ) : null}
       {notice ? (
         <AppText variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
           {notice}
